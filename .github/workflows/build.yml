@@ -60,12 +60,13 @@ jobs:
             sleep 25
             mkdir shots
             adb exec-out screencap -p > shots/1-home.png
-            adb shell input tap 675 2200; sleep 6; adb exec-out screencap -p > shots/2-matches.png
-            adb shell input tap 405 2200; sleep 6; adb exec-out screencap -p > shots/3-channels.png
-            adb shell input tap 135 2200; sleep 6; adb exec-out screencap -p > shots/4-videos.png
+            adb shell input tap 756 2200; sleep 6; adb exec-out screencap -p > shots/2-matches.png
+            adb shell input tap 540 2200; sleep 6; adb exec-out screencap -p > shots/3-channels.png
+            adb shell input tap 324 2200; sleep 6; adb exec-out screencap -p > shots/4-videos.png
             adb shell input tap 540 900; sleep 8; adb exec-out screencap -p > shots/5-player.png
             adb shell input keyevent KEYCODE_BACK; sleep 3
-            adb shell input tap 945 2200; sleep 5; adb exec-out screencap -p > shots/6-home-again.png
+            adb shell input tap 108 2200; sleep 4; adb exec-out screencap -p > shots/7-share.png; adb shell input keyevent KEYCODE_BACK; sleep 2
+            adb shell input tap 972 2200; sleep 5; adb exec-out screencap -p > shots/6-home-again.png
             adb logcat -d -s AndroidRuntime:E > shots/crash.txt
             aapt2 version || true
       - uses: actions/upload-artifact@v4

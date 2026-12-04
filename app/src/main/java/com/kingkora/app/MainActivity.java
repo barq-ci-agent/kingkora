@@ -36,16 +36,16 @@ public class MainActivity extends Activity {
     static final int VERSION_CODE = 1;
     static final int GREEN = Color.parseColor("#22c55e");
     static final int GREY = Color.parseColor("#94a3b8");
-    static final String[] ROUTES = {"#/", "#/matches", "#/channels", "#/videos"};
-    static final String[] LABELS = {"الرئيسية", "المباريات", "القنوات", "الفيديو"};
-    static final String[] ICONS = {"\u2302", "\uD83D\uDCC5", "\uD83D\uDCFA", "\u25B6"};
+    static final String[] ROUTES = {"#/", "#/matches", "#/channels", "#/videos", "share"};
+    static final String[] LABELS = {"الرئيسية", "المباريات", "القنوات", "الفيديو", "مشاركة"};
+    static final String[] ICONS = {"\u2302", "\uD83D\uDCC5", "\uD83D\uDCFA", "\u25B6", "\u2197"};
 
     WebView web;
     ProgressBar bar;
     LinearLayout offline;
     FrameLayout root;
     LinearLayout nav;
-    TextView[] tabs = new TextView[4];
+    TextView[] tabs = new TextView[5];
     View customView;
     WebChromeClient.CustomViewCallback customCb;
 
@@ -54,10 +54,26 @@ public class MainActivity extends Activity {
         + "var s=document.createElement('style');"
         + "s.textContent='.bn{display:none!important}body{padding-bottom:12px!important}.hr .btn{display:none!important}';"
         + "document.head.appendChild(s);"
+        + "navigator.share=function(o){o=o||{};KK.share(o.title||'',o.text||'',o.url||location.href);return Promise.resolve()};"
+        + "navigator.canShare=function(){return true};"
         + "function r(){try{KK.hash(location.hash||'#/')}catch(e){}}"
         + "window.addEventListener('hashchange',r);r();})();";
 
     public class Bridge {
+        @JavascriptInterface public void share(final String title, final String text, final String url) {
+            runOnUiThread(new Runnable() { public void run() {
+                StringBuilder sb = new StringBuilder();
+                if (title != null && title.length() > 0) sb.append(title).append("\n");
+                if (text != null && text.length() > 0) sb.append(text).append("\n");
+                sb.append(url == null || url.length() == 0 ? SITE : url);
+                sb.append("\n\nحمّل تطبيق كينج كورة: https://barq-ci-agent.github.io/kingkora/kingkora.apk");
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "كينج كورة");
+                i.putExtra(Intent.EXTRA_TEXT, sb.toString());
+                startActivity(Intent.createChooser(i, "مشاركة عبر"));
+            } });
+        }
         @JavascriptInterface public void hash(final String h) {
             runOnUiThread(new Runnable() { public void run() { select(h); } });
         }
@@ -79,7 +95,7 @@ public class MainActivity extends Activity {
         nav.setBackgroundColor(Color.parseColor("#141b29"));
         nav.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int p = (int) (6 * getResources().getDisplayMetrics().density);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             final int idx = i;
             TextView t = new TextView(this);
             t.setText(ICONS[i] + "\n" + LABELS[i]);
@@ -88,7 +104,9 @@ public class MainActivity extends Activity {
             t.setPadding(0, p, 0, p);
             t.setTextColor(GREY);
             t.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { web.loadUrl("javascript:location.hash='" + ROUTES[idx] + "'"); select(ROUTES[idx]); }
+                public void onClick(View v) {
+                    if (idx == 4) { web.evaluateJavascript("KK.share(document.title,'',location.href)", null); return; }
+                    web.loadUrl("javascript:location.hash='" + ROUTES[idx] + "'"); select(ROUTES[idx]); }
             });
             tabs[i] = t;
             nav.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
