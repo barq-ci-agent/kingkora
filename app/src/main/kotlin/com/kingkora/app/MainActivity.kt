@@ -484,9 +484,7 @@ fun PlayerView(act: MainActivity, kind: String, value: String) {
                     override fun onShowCustomView(view: View, cb: CustomViewCallback) { act.showFs(view, cb) }
                     override fun onHideCustomView() { act.hideFs() }
                 }
-                val html = "<html><body style='margin:0;background:#000'><iframe width='100%' height='100%' style='position:absolute;inset:0;border:0' src='$url' " +
-                    "allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen referrerpolicy='strict-origin-when-cross-origin'></iframe></body></html>"
-                loadDataWithBaseURL(SITE_URL, html, "text/html", "utf-8", null)
+                loadUrl(url, mapOf("Referer" to SITE_URL))
             }
         }, onRelease = { it.destroy() })
     }
@@ -500,6 +498,9 @@ fun PlayScreen(act: MainActivity, title: String, kind: String, value: String, mo
         PlayerView(act, kind, value)
         Text(title, color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(16.dp))
         Text("بث رسمي عبر يوتيوب داخل التطبيق", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        Text("إذا لم يعمل الفيديو: افتح في يوتيوب", color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(16.dp).clickable { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(if (kind == "live") "https://www.youtube.com/channel/$value/live" else "https://www.youtube.com/watch?v=$value"))) } catch (e: Exception) {} })
         AdSlot("player_banner")
     }
 }
