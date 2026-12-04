@@ -31,7 +31,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class MainActivity extends Activity {
-    static final String SITE = "https://kingkora-tv.blogspot.com/";
+    static final String SITE = BuildConfig.SITE_URL;
     static final String VERSION_URL = "https://barq-ci-agent.github.io/kingkora/version.json";
     static final int VERSION_CODE = 1;
     static final int GREEN = Color.parseColor("#22c55e");
@@ -131,7 +131,9 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String h = u.getHost() == null ? "" : u.getHost();
-                if (h.endsWith("kingkora-tv.blogspot.com")) return false;
+                if (h.equals(Uri.parse(SITE).getHost()) || h.endsWith("kingkora-tv.blogspot.com")) return false;
+                String sc = u.getScheme() == null ? "" : u.getScheme();
+                if (sc.equals("http") || sc.equals("https")) { openOverlay(u.toString()); return true; }
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) {}
                 return true;
             }
@@ -159,6 +161,43 @@ public class MainActivity extends Activity {
         web.loadUrl(SITE);
         select("#/");
         checkUpdate();
+    }
+
+    LinearLayout overlay;
+    WebView ow;
+
+    void openOverlay(String url) {
+        if (overlay == null) {
+            overlay = new LinearLayout(this);
+            overlay.setOrientation(LinearLayout.VERTICAL);
+            overlay.setBackgroundColor(Color.parseColor("#0b0f17"));
+            overlay.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            LinearLayout top = new LinearLayout(this);
+            top.setBackgroundColor(Color.parseColor("#141b29"));
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            TextView x = new TextView(this);
+            x.setText("\u2715  رجوع");
+            x.setTextColor(Color.WHITE); x.setTextSize(16);
+            x.setPadding(40, 32, 40, 32);
+            x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeOverlay(); } });
+            top.addView(x);
+            overlay.addView(top, new LinearLayout.LayoutParams(-1, -2));
+            ow = new WebView(this);
+            WebSettings s = ow.getSettings();
+            s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(ow, true);
+            ow.setWebViewClient(new WebViewClient());
+            ow.setWebChromeClient(web.getWebChromeClient());
+            overlay.addView(ow, new LinearLayout.LayoutParams(-1, 0, 1f));
+            root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
+        }
+        overlay.setVisibility(View.VISIBLE);
+        ow.loadUrl(url);
+    }
+
+    void closeOverlay() {
+        if (overlay != null) { overlay.setVisibility(View.GONE); ow.loadUrl("about:blank"); }
     }
 
     void hideCustom() {
@@ -203,6 +242,7 @@ public class MainActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (customView != null) { hideCustom(); return; }
+        if (overlay != null && overlay.getVisibility() == View.VISIBLE) { if (ow.canGoBack()) ow.goBack(); else closeOverlay(); return; }
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }

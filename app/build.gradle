@@ -2,12 +2,16 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.kingkora.app'
     compileSdk 34
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'com.kingkora.app'
         minSdk 24
         targetSdk 34
         versionCode 1
         versionName '1.0.0'
+        def site = project.findProperty('siteUrl') ?: 'https://kingkora-tv.blogspot.com/'
+        buildConfigField 'String', 'SITE_URL', '"' + site + '"'
+        manifestPlaceholders = [cleartext: site.startsWith('http://') ? 'true' : 'false']
     }
     signingConfigs {
         release {

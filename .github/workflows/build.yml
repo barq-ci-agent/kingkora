@@ -22,12 +22,20 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle --no-daemon assembleRelease
       - run: cp app/build/outputs/apk/release/app-release.apk kingkora.apk
+      - name: Test build (local mirror of the site)
+        env:
+          KS_PATH: ${{ runner.temp }}/kk.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle --no-daemon assembleRelease -PsiteUrl=http://10.0.2.2:8000/ && cp app/build/outputs/apk/release/app-release.apk testbuild.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: kingkora.apk }
+        with: { name: apk, path: |
+            kingkora.apk
+            testbuild.apk }
   test:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - name: KVM
@@ -40,9 +48,12 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_5
+          emulator-options: -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect
           disable-animations: true
           script: |
-            adb install -r kingkora.apk
+            (cd test && python3 -m http.server 8000 >/dev/null 2>&1 &)
+            sleep 2
+            adb install -r testbuild.apk
             adb shell am start -n com.kingkora.app/.MainActivity
             sleep 25
             mkdir shots
