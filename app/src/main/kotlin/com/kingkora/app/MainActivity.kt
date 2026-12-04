@@ -32,6 +32,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -132,6 +136,18 @@ class MainActivity : ComponentActivity() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
     }
 
+    var landscape = false
+    fun toggleRotate() {
+        landscape = !landscape
+        requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+    fun setFull(on: Boolean) {
+        requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        landscape = on
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (on) View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY else View.SYSTEM_UI_FLAG_VISIBLE
+    }
+
     fun hideFs() {
         fsView = null; fsCb?.onCustomViewHidden(); fsCb = null
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -219,8 +235,8 @@ fun AppRoot(act: MainActivity) {
         }
         return
     }
-    val all = mapOf("home" to ("الرئيسية" to "\u2302"), "matches" to ("المباريات" to "\uD83D\uDCC5"), "channels" to ("القنوات" to "\uD83D\uDCFA"),
-        "videos" to ("الفيديو" to "\u25B6"), "more" to ("المزيد" to "\u2630"))
+    val all = mapOf("home" to ("الرئيسية" to Icons.Filled.Home), "matches" to ("المباريات" to Icons.Filled.DateRange), "channels" to ("القنوات" to Icons.Filled.List),
+        "videos" to ("الفيديو" to Icons.Filled.PlayArrow), "more" to ("المزيد" to Icons.Filled.Menu))
     val ids = remote.tabs.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") }
     val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
@@ -228,15 +244,21 @@ fun AppRoot(act: MainActivity) {
         bottomBar = {
             Column {
                 AdSlot("bottom_banner")
-                NavigationBar(containerColor = CARD) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
+                    .shadow(18.dp, RoundedCornerShape(32.dp), ambientColor = ACC, spotColor = Color.Black)
+                    .clip(RoundedCornerShape(32.dp)).background(Color(0xF2141B29))
+                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(32.dp)).padding(6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     ids.forEach { id ->
                         val (l, ic) = all[id]!!
-                        NavigationBarItem(
-                            selected = cur == id, onClick = { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } },
-                            icon = { Text(ic, fontSize = 20.sp) },
-                            label = { Text(l, fontSize = 11.sp) },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = ACC, selectedTextColor = ACC, indicatorColor = Color(0xFF1A2A22), unselectedIconColor = MUTED, unselectedTextColor = MUTED)
-                        )
+                        val on = cur == id
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
+                            .background(if (on) ACC.copy(alpha = 0.18f) else Color.Transparent)
+                            .clickable { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } }
+                            .padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(ic, contentDescription = l, tint = if (on) ACC else MUTED, modifier = Modifier.size(if (on) 28.dp else 25.dp))
+                            Text(l, color = if (on) ACC else MUTED, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+                        }
                     }
                 }
             }
@@ -469,7 +491,7 @@ fun embedUrl(kind: String, v: String): String = when (kind) {
 }
 
 @Composable
-fun PlayerView(act: MainActivity, kind: String, value: String) {
+fun YtPlayer(act: MainActivity, kind: String, value: String) {
     val url = embedUrl(kind, value)
     key(url) {
         AndroidView(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), factory = { c ->
@@ -495,7 +517,9 @@ fun PlayScreen(act: MainActivity, title: String, kind: String, value: String, mo
     LaunchedEffect(Unit) { Ads.onPlayerOpened() }
     Column(Modifier.fillMaxSize().background(BG)) {
         TopBar(title, back)
-        PlayerView(act, kind, value)
+        var rt by remember { mutableStateOf(0) }
+        key(rt) { YtPlayer(act, kind, value) }
+        CtlBtn("\u21BB إعادة المحاولة", 14) { rt++ }
         Text(title, color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(16.dp))
         Text("بث رسمي عبر يوتيوب داخل التطبيق", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -511,16 +535,34 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
     val servers = Repo.serversFor(d, c)
     var sel by remember { mutableStateOf(0) }
     var vid by remember { mutableStateOf<String?>(null) }
+    var full by remember { mutableStateOf(false) }
+    var retry by remember { mutableStateOf(0) }
     val s = servers[sel]
+    val native = s.type == "hls" || s.type == "mp4"
+    BackHandler(enabled = full) { full = false; act.setFull(false) }
+    DisposableEffect(Unit) { onDispose { act.setFull(false) } }
+    if (full && native) {
+        NativePlayer(act, s.value, true, { full = it; act.setFull(it) }, Modifier.fillMaxSize())
+        return
+    }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().background(BG)) {
         TopBar(c.name, back)
         if (s.type == "link") {
             Text("هذا المصدر يفتح في المتصفح الداخلي", color = MUTED, modifier = Modifier.padding(16.dp))
+        } else if (native) {
+            key(retry) { NativePlayer(act, s.value, false, { full = it; act.setFull(it) }, Modifier.fillMaxWidth().aspectRatio(16f / 9f)) }
         } else {
             val ids = if (s.type == "ids") s.value.split(",").map { it.trim() } else emptyList()
             val kind = if (s.type == "ids") "yt" else s.type
             val value = if (s.type == "ids") (vid ?: ids.first()) else s.value
-            PlayerView(act, kind, value)
+            key(retry) { YtPlayer(act, kind, value) }
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                CtlBtn("\u21BB إعادة المحاولة", 14) { retry++ }
+                CtlBtn("فتح في يوتيوب", 14) {
+                    try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(if (kind == "live") "https://www.youtube.com/channel/$value/live" else "https://www.youtube.com/watch?v=$value"))) } catch (e: Exception) {}
+                }
+            }
         }
         LazyRow(contentPadding = PaddingValues(12.dp)) {
             items(servers.size) { i ->
