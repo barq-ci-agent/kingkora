@@ -1,0 +1,80 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Keystore
+        run: echo "${{ secrets.KS_B64 }}" | base64 -d > $RUNNER_TEMP/kk.jks
+      - name: Build
+        env:
+          KS_PATH: ${{ runner.temp }}/kk.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle --no-daemon assembleRelease
+      - run: cp app/build/outputs/apk/release/app-release.apk kingkora.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: kingkora.apk }
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            adb install -r kingkora.apk
+            adb shell am start -n com.kingkora.app/.MainActivity
+            sleep 25
+            mkdir shots
+            adb exec-out screencap -p > shots/1-home.png
+            adb shell input tap 675 2200; sleep 6; adb exec-out screencap -p > shots/2-matches.png
+            adb shell input tap 405 2200; sleep 6; adb exec-out screencap -p > shots/3-channels.png
+            adb shell input tap 135 2200; sleep 6; adb exec-out screencap -p > shots/4-videos.png
+            adb shell input tap 540 900; sleep 8; adb exec-out screencap -p > shots/5-player.png
+            adb shell input keyevent KEYCODE_BACK; sleep 3
+            adb shell input tap 945 2200; sleep 5; adb exec-out screencap -p > shots/6-home-again.png
+            adb logcat -d -s AndroidRuntime:E > shots/crash.txt
+            aapt2 version || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: Publish to gh-pages
+        run: |
+          mkdir site && cp kingkora.apk site/
+          VC=$(( ${{ github.run_number }} ))
+          echo '{"versionCode":1,"versionName":"1.0.0","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
+          cat > site/index.html <<'EOT'
+          <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>كينج كورة</title>
+          <body style="background:#0b0f17;color:#fff;font-family:sans-serif;text-align:center;padding:60px" dir=rtl>
+          <h1>كينج كورة</h1><p><a style="background:#22c55e;color:#0b0f17;padding:14px 30px;border-radius:30px;text-decoration:none;font-weight:bold" href="kingkora.apk" download>تحميل التطبيق</a></p>
+          EOT
+          touch site/.nojekyll
+          cd site && git init -q -b gh-pages && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "publish"
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git gh-pages
