@@ -1,6 +1,8 @@
 package com.kingkora.app
 
 import android.app.Activity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.view.View
 import com.unity3d.mediation.LevelPlay
 import com.unity3d.mediation.LevelPlayAdError
