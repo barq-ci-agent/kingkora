@@ -3,7 +3,6 @@ package com.kingkora.app
 import android.app.Activity
 import android.view.View
 import com.unity3d.mediation.LevelPlay
-import com.unity3d.mediation.LevelPlayAdSize
 import com.unity3d.mediation.LevelPlayConfiguration
 import com.unity3d.mediation.LevelPlayInitError
 import com.unity3d.mediation.LevelPlayInitListener
@@ -45,7 +44,6 @@ object AdsManager {
         banner?.let { return it }
         return try {
             val b = LevelPlayBannerAdView(act, BANNER_ID)
-            LevelPlayAdSize.createAdaptiveAdSize(act)?.let { b.setAdSize(it) }
             b.loadAd()
             banner = b
             b
