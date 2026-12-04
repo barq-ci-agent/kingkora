@@ -266,9 +266,9 @@ fun AppRoot(act: MainActivity) {
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             val openChannel: (Channel) -> Unit = { c ->
-                if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url)
+                AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
             }
-            val openVideo: (Video) -> Unit = { v -> screen = Screen.Play(v.title, "yt", v.id) }
+            val openVideo: (Video) -> Unit = { v -> AdsManager.beforePlay(act, remote) { screen = Screen.Play(v.title, "yt", v.id) } }
             when (cur) {
                 "home" -> HomeScreen(d, remote, matches, openChannel, openVideo, { tab = "matches" }, { tab = "channels" }, { tab = "videos" }, { screen = Screen.Browser("كينج كورة", it) })
                 "matches" -> MatchesScreen(matches, failed) { reload++ }

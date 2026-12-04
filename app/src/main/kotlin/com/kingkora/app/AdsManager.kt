@@ -3,7 +3,10 @@ package com.kingkora.app
 import android.app.Activity
 import android.view.View
 import com.unity3d.mediation.LevelPlay
+import com.unity3d.mediation.LevelPlayAdError
+import com.unity3d.mediation.LevelPlayAdInfo
 import com.unity3d.mediation.LevelPlayConfiguration
+import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
 import com.unity3d.mediation.LevelPlayInitError
 import com.unity3d.mediation.LevelPlayInitListener
 import com.unity3d.mediation.LevelPlayInitRequest
@@ -30,7 +33,18 @@ object AdsManager {
                     act.runOnUiThread {
                         ready = true
                         try {
-                            inter = LevelPlayInterstitialAd(INTER_ID).also { it.loadAd() }
+                            inter = LevelPlayInterstitialAd(INTER_ID).also {
+                                it.setListener(object : LevelPlayInterstitialAdListener {
+                                    override fun onAdLoaded(i: LevelPlayAdInfo) {}
+                                    override fun onAdLoadFailed(e: LevelPlayAdError) {}
+                                    override fun onAdDisplayed(i: LevelPlayAdInfo) {}
+                                    override fun onAdDisplayFailed(e: LevelPlayAdError, i: LevelPlayAdInfo) { finishAd() }
+                                    override fun onAdClicked(i: LevelPlayAdInfo) {}
+                                    override fun onAdClosed(i: LevelPlayAdInfo) { finishAd() }
+                                    override fun onAdInfoChanged(i: LevelPlayAdInfo) {}
+                                })
+                                it.loadAd()
+                            }
                         } catch (e: Throwable) {}
                     }
                 }
@@ -48,6 +62,26 @@ object AdsManager {
             banner = b
             b
         } catch (e: Throwable) { null }
+    }
+
+    private var pending: (() -> Unit)? = null
+    private var plays = 0
+
+    private fun finishAd() {
+        val p = pending; pending = null
+        try { inter?.loadAd() } catch (e: Throwable) {}
+        p?.invoke()
+    }
+
+    /** Pre-roll: show an interstitial before a video opens. Never blocks playback if no ad is ready. */
+    fun beforePlay(act: Activity, rm: Remote, proceed: () -> Unit) {
+        plays++
+        val n = if (rm.adBeforePlayEvery < 1) 1 else rm.adBeforePlayEvery
+        val i = inter
+        if (!rm.adsEnabled || !rm.adBeforePlay || !ready || i == null || (plays - 1) % n != 0) { proceed(); return }
+        try {
+            if (i.isAdReady()) { pending = proceed; i.showAd(act) } else { i.loadAd(); proceed() }
+        } catch (e: Throwable) { pending = null; proceed() }
     }
 
     /** Called on tab switches only (a natural break). Never on app open. */

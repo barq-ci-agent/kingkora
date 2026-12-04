@@ -8,6 +8,8 @@ const val REMOTE_URL = "https://barq-ci-agent.github.io/kingkora/remote.json"
 data class Remote(
     val adsEnabled: Boolean = true,
     val interstitialEvery: Int = 4,
+    val adBeforePlay: Boolean = true,
+    val adBeforePlayEvery: Int = 2,
     val accent: String = "#22c55e",
     val tabs: List<String> = listOf("home", "matches", "channels", "videos", "more"),
     val texts: Map<String, String> = emptyMap(),
@@ -29,7 +31,7 @@ data class Remote(
             j.optJSONObject("texts")?.let { o -> for (k in o.keys()) tx[k] = o.optString(k) }
             val b = j.optJSONObject("banner")
             return Remote(
-                j.optBoolean("adsEnabled", true), j.optInt("interstitialEvery", 4), j.optString("accent", "#22c55e"),
+                j.optBoolean("adsEnabled", true), j.optInt("interstitialEvery", 4), j.optBoolean("adBeforePlay", true), j.optInt("adBeforePlayEvery", 2), j.optString("accent", "#22c55e"),
                 if (tabs.isEmpty()) Remote().tabs else tabs, tx,
                 b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
                 j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", "")

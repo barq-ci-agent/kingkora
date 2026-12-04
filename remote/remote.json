@@ -2,6 +2,8 @@
   "version": 1,
   "adsEnabled": true,
   "interstitialEvery": 4,
+  "adBeforePlay": true,
+  "adBeforePlayEvery": 2,
   "accent": "#22c55e",
   "tabs": ["home", "matches", "channels", "videos", "more"],
   "texts": {
