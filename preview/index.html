@@ -1,0 +1,108 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>كينج كورة - معاينة التطبيق</title>
+<style>
+:root{--bg:#0b0f17;--card:#141b29;--muted:#94a3b8;--acc:#22c55e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#05070b;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:420px;height:100dvh;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:600px){body{align-items:center;min-height:100vh}#app{height:min(880px,96vh);border-radius:38px;border:10px solid #1e2533;box-shadow:0 20px 80px #000}}
+.hdr{background:var(--card);padding:14px 16px;font-size:20px;font-weight:800;display:flex;gap:8px;align-items:center}.hdr b{color:#facc15}
+#main{flex:1;overflow:auto;padding-bottom:8px}
+.off{background:#b45309;font-size:12px;text-align:center;padding:6px}
+.sec{display:flex;padding:12px 16px 6px;font-weight:700;font-size:17px}.sec a{margin-right:auto;color:var(--acc);font-size:13px;font-weight:400;cursor:pointer}
+.mc{background:var(--card);margin:5px 12px;border-radius:16px;padding:12px}.mc.live{background:#1a2a22}
+.mr{display:flex;align-items:center}.mr>div{flex:1;text-align:center;font-size:13px}.mr .mid{flex:.9}
+.lg{width:40px;height:40px;border-radius:50%;background:#fff;object-fit:contain;padding:4px;display:block;margin:0 auto 4px}
+.bd{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-weight:700;font-size:13px}
+.sc{font-size:22px;font-weight:800}.tm{color:var(--acc);font-size:18px;font-weight:800}.sm{font-size:11px;color:var(--muted)}
+.tv{text-align:center;font-size:12px;margin-top:8px;color:var(--acc)}.tv.n{color:var(--muted)}
+.lgt{color:var(--acc);font-weight:700;font-size:14px;padding:10px 16px 2px}
+.chips{display:flex;overflow:auto;padding:8px 10px;gap:8px}.chip{background:var(--card);padding:8px 14px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.chip.on{background:var(--acc);color:var(--bg)}
+.ch{display:flex;align-items:center;gap:12px;background:var(--card);margin:4px 12px;padding:12px;border-radius:14px;cursor:pointer}.ch .t{flex:1}.ch small{display:block;color:var(--muted);font-size:12px}
+.row{display:flex;overflow:auto;padding:0 12px;gap:8px}.cs{width:80px;text-align:center;font-size:11px;cursor:pointer;flex:none}
+.vc{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;flex:none}.vc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.vc div{padding:6px 8px;font-size:12px}.vc small{color:var(--muted);display:block;font-size:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.more{background:var(--card);margin:6px 12px;padding:16px;border-radius:14px;cursor:pointer}.more small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+#ad{display:none;height:50px;margin:0 auto;width:320px;max-width:100%;background:repeating-linear-gradient(45deg,#1f2937,#1f2937 10px,#111827 10px,#111827 20px);color:#9ca3af;font-size:11px;align-items:center;justify-content:center;border:1px dashed #4b5563}
+#nav{margin:6px 18px 12px;background:#141b29f2;border:1px solid #ffffff33;border-radius:32px;padding:6px;display:flex;box-shadow:0 8px 24px #000a}
+#nav div{flex:1;text-align:center;padding:7px 0;border-radius:26px;color:var(--muted);font-size:11px;cursor:pointer}#nav div.on{color:var(--acc);background:#22c55e2e;font-weight:700}#nav i{display:block;font-style:normal;font-size:20px}
+.top{background:var(--card);padding:10px 8px;display:flex;align-items:center;font-weight:700;font-size:16px}.top a{font-size:24px;padding:0 12px;cursor:pointer}
+.pl{aspect-ratio:16/9;background:#000;position:relative}.pl iframe,.pl video{width:100%;height:100%;border:0;display:block}
+.btn{display:inline-block;background:var(--acc);color:var(--bg);font-weight:700;padding:8px 20px;border-radius:20px;cursor:pointer;margin:8px 4px}
+#ov{position:absolute;inset:0;background:#000d;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#tag{position:absolute;top:6px;left:6px;z-index:8;background:#000a;font-size:10px;padding:3px 8px;border-radius:10px;color:#facc15}
+</style></head><body><div id="app"><div id="tag">معاينة · v<span id="ver">-</span></div><div id="scr" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div id="ad">إعلان Banner (Unity LevelPlay)</div><div id="nav"></div><div id="ov"></div></div>
+<script>
+const ESPN="https://site.api.espn.com/apis/site/v2/sports/soccer/all/";
+let D,R={},M=[],tab="home",view=null,sw=0,plays=0,sel=0,off=false,dayI=0;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines=s=>(s||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));
+const cairo=(t,o)=>new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",...o}).format(new Date(t));
+const key=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date(t));
+function parse(j){return{ch:lines(j.chs).filter(c=>c.length>=4).map(c=>({name:c[0],cat:c[1],logo:c[2],url:c[3],desc:c[4]||""})),sv:lines(j.srv).filter(c=>c.length>=4).map(c=>({ch:c[0],name:c[1],type:c[2],val:c[3]})),vd:lines(j.vid).filter(c=>c.length>=3).map(c=>({title:c[0],id:c[1],src:c[2]})),site:lines(j.site)[0]?.[0]||"كينج كورة"}}
+function applyRemote(d){const o=JSON.parse(JSON.stringify(d));
+ if((R.channels||"").trim())o.ch=lines(R.channels).filter(c=>c.length>=4).map(c=>({name:c[0],cat:c[1],logo:c[2],url:c[3],desc:c[4]||""}));
+ if((R.servers||"").trim())o.sv=lines(R.servers).filter(c=>c.length>=4).map(c=>({ch:c[0],name:c[1],type:c[2],val:c[3]}));
+ if((R.videos||"").trim())o.vd=lines(R.videos).filter(c=>c.length>=3).map(c=>({title:c[0],id:c[1],src:c[2]}));
+ return o}
+const T=(k,d)=>(R.texts&&R.texts[k])||d;
+let A={};
+function logoFor(c){if(c.logo)return c.logo;const n=c.name.toLowerCase();if(n.startsWith("bein"))return A["UCJUCcJUeh0Cz2xyKwkw5Q1w"]||"";const s=D.sv.find(s=>s.ch.toLowerCase()==n&&A[s.val]);if(s)return A[s.val];const m=/channel\/(UC[\w-]{22})/.exec(c.url);return m&&A[m[1]]||""}
+const BC=["#16a34a","#2563eb","#d97706","#9333ea","#dc2626","#0891b2","#db2777","#4d7c0f"];
+function logo(u,n,s=44){if(u)return`<img class=lg style="width:${s}px;height:${s}px" src="${esc(u)}" loading=lazy onerror="this.outerHTML='<div class=bd style=\\'background:#555;width:${s}px;height:${s}px\\'>${esc((n||"TV").slice(0,2))}</div>'">`;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return`<div class=bd style="background:${BC[h%8]};width:${s}px;height:${s}px">${esc((n.replace(/[^\p{L}\p{N}]/gu,"").slice(0,2)||"TV").toUpperCase())}</div>`}
+function mcard(m){const live=m.state=="in",fin=m.state=="post";return`<div class="mc ${live?"live":""}"><div class=mr><div>${logo(m.hl,m.home,40)}${esc(m.home)}</div><div class=mid>${live||fin?`<div class=sc>${esc(m.hs)} - ${esc(m.as)}</div><div class=sm style="color:${live?"#ef4444":"#94a3b8"}">${live?"مباشر "+esc(m.clock):"انتهت"}</div>`:`<div class=tm>${cairo(m.t,{hour:"2-digit",minute:"2-digit"})}</div><div class=sm>بتوقيت القاهرة</div>`}</div><div>${logo(m.al,m.away,40)}${esc(m.away)}</div></div><div class="tv ${m.tv?"":"n"}">${esc(m.tv||"القناة غير معلنة")}</div></div>`}
+function vcard(v,i){return`<div class=vc data-v="${i}"><img src="https://img.youtube.com/vi/${esc(v.id)}/mqdefault.jpg" loading=lazy><div>${esc(v.title)}<small>${esc(v.src)}</small></div></div>`}
+function head(t){return`<div class=hdr><b>♛</b>${esc(t)}</div>`}
+function render(){
+ $("#ver").textContent=window.VER||"";
+ const tabs=(R.tabs||["home","matches","channels","videos","more"]),names={home:["الرئيسية","⌂"],matches:["المباريات","▦"],channels:["القنوات","☰"],videos:["الفيديو","▶"],more:["المزيد","≡"]};
+ const ids=tabs.filter(t=>names[t]);if(!ids.includes(tab))tab=ids[0]||"home";
+ document.documentElement.style.setProperty("--acc",R.accent||"#22c55e");
+ $("#ad").style.display=(R.adsEnabled!==false&&!view)?"flex":"none";
+ $("#nav").style.display=view?"none":"flex";
+ $("#nav").innerHTML=ids.map(i=>`<div data-t="${i}" class="${i==tab?"on":""}"><i>${names[i][1]}</i>${names[i][0]}</div>`).join("");
+ const S=$("#scr");const bar=off?`<div class=off>${navigator.onLine?"تعذر تحديث البيانات. نعيد المحاولة تلقائيًا":"أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة"}</div>`:"";
+ if(view){S.innerHTML=playerView();return}
+ const d=applyRemote(D);let h=bar;
+ if(tab=="home"){const today=key(Date.now()),ts=M.filter(m=>key(m.t)==today);
+  h+=head(d.site)+`<div id=main>`+(R.notice?`<div class=mc style="background:#1a2a22;font-size:13px">${esc(R.notice)}</div>`:"")+(R.banner&&R.banner.text?`<div class=mc style="background:var(--acc);color:var(--bg);text-align:center;font-weight:700">${esc(R.banner.text)}</div>`:"")
+  +`<div class=sec>${esc(T("home_matches","مباريات اليوم"))}<a data-t=matches>الكل ←</a></div>`+(M.length?(ts.length?ts.slice(0,6).map(mcard).join(""):`<div class=sm style="padding:16px">لا توجد مباريات اليوم</div>`):`<div class=sm style="padding:16px">جاري التحميل…</div>`)
+  +`<div class=sec>${esc(T("home_channels","القنوات"))}<a data-t=channels>الكل ←</a></div><div class=row>${d.ch.slice(0,12).map((c,i)=>`<div class=cs data-c="${i}">${logo(logoFor(c),c.name,52)}${esc(c.name)}</div>`).join("")}</div>`
+  +`<div class=sec>${esc(T("home_videos","أحدث الفيديوهات"))}<a data-t=videos>الكل ←</a></div><div class=row>${d.vd.slice(0,10).map((v,i)=>`<div style="width:200px;flex:none">${vcard(v,i)}</div>`).join("")}</div></div>`}
+ else if(tab=="matches"){const days=[...new Set(M.map(m=>key(m.t)))];if(dayI>=days.length)dayI=0;h+=head("المباريات")+`<div id=main>`+(M.length?`<div class=chips>${days.map((k,i)=>`<div class="chip ${i==dayI?"on":""}" data-d="${i}">${cairo(k+"T12:00:00Z",{weekday:"short",day:"numeric",month:"short"})}</div>`).join("")}</div>`+Object.entries(M.filter(m=>key(m.t)==days[dayI]).reduce((a,m)=>((a[m.lg]=a[m.lg]||[]).push(m),a),{})).map(([l,ms])=>`<div class=lgt>${esc(l)}</div>`+ms.map(mcard).join("")).join(""):`<div class=sm style="padding:16px">${off?"لا يوجد اتصال أو تعذر تحميل المباريات":"جاري التحميل…"}</div>`)+`</div>`}
+ else if(tab=="channels"){const g={};d.ch.forEach((c,i)=>(g[c.cat]=g[c.cat]||[]).push([c,i]));h+=head("القنوات")+`<div id=main>`+Object.entries(g).map(([k,a])=>`<div class=lgt>${esc(k)}</div>`+a.map(([c,i])=>`<div class=ch data-c="${i}">${logo(logoFor(c),c.name,46)}<div class=t><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></div><span style="color:var(--acc)">▶</span></div>`).join("")).join("")+`</div>`}
+ else if(tab=="videos")h+=head("الفيديو والملخصات")+`<div id=main><div class=grid>${d.vd.map(vcard).join("")}</div></div>`;
+ else h+=head("المزيد")+`<div id=main><div class=more data-x=share>مشاركة التطبيق<small>شارك كينج كورة مع أصدقائك</small></div><div class=more>التحقق من التحديث<small>الإصدار الحالي ${esc(window.VER||"")}</small></div><div class=more>عن التطبيق<small>${esc(T("about","كينج كورة. مصادر رسمية فقط."))}</small></div></div>`;
+ S.innerHTML=h}
+function embed(s){const o="https://kingkora-tv.blogspot.com",p=`autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${o}`;
+ if(s.kind=="live")return s.val?`https://www.youtube.com/embed/live_stream?channel=${s.val}&${p}`:"";
+ if(s.kind=="list")return`https://www.youtube.com/embed/videoseries?list=${s.val}&${p}`;if(s.kind=="iframe")return s.val;return`https://www.youtube.com/embed/${s.val}?${p}`}
+function playerView(){const v=view,d=applyRemote(D);let body="";
+ if(v.type=="video")body=`<div class=pl><iframe allow="autoplay;encrypted-media;fullscreen" allowfullscreen src="${esc(embed({kind:"yt",val:v.id}))}"></iframe></div>`;
+ else{const sv=d.sv.filter(s=>s.ch.toLowerCase()==v.ch.name.toLowerCase());if(!sv.length)return`<div class=top><a data-back>→</a>${esc(v.ch.name)}</div><div style="padding:30px;text-align:center"><p class=sm>هذه القناة تُفتح في موقعها الرسمي</p><a class=btn href="${esc(v.ch.url)}" target=_blank rel=noopener>فتح الموقع الرسمي</a></div>`;
+  const s=sv[Math.min(sel,sv.length-1)];let inner="";
+  if(s.type=="hls"||s.type=="mp4")inner=`<video controls autoplay playsinline src="${esc(s.val)}"></video>`;
+  else if(s.type=="link")inner=`<div style="padding:30px;text-align:center"><a class=btn href="${esc(s.val)}" target=_blank rel=noopener>فتح المصدر</a></div>`;
+  else{const ids=s.type=="ids"?s.val.split(",").map(x=>x.trim()):[];const u=embed({kind:s.type=="ids"?"yt":s.type,val:s.type=="ids"?(v.vid||ids[0]):s.val});inner=u?`<iframe allow="autoplay;encrypted-media;fullscreen" allowfullscreen src="${esc(u)}"></iframe>`:`<div style="padding:30px;text-align:center" class=sm>هذا البث غير متاح حاليًا</div>`}
+  body=`<div class=pl>${inner}</div><div class=chips>${sv.map((x,i)=>`<div class="chip ${i==sel?"on":""}" data-s="${i}">${esc(x.name)}</div>`).join("")}</div>`+(s.type=="ids"?`<div class=row>${s.val.split(",").map(x=>`<img data-id="${x.trim()}" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;cursor:pointer" src="https://img.youtube.com/vi/${x.trim()}/mqdefault.jpg">`).join("")}</div>`:"")+`<p class=sm style="padding:16px">${esc(v.ch.desc)}</p>`}
+ return`<div class=top><a data-back>→</a>${esc(v.title)}</div>${body}<div id=ad style="display:${R.adsEnabled!==false?"flex":"none"};margin-top:auto">إعلان Banner (Unity LevelPlay)</div>`}
+function adOverlay(msg,done){const o=$("#ov");let n=3;o.style.display="flex";const draw=()=>o.innerHTML=`<div class=sm>${msg}</div><h2>إعلان تجريبي</h2><p class=sm>هنا يظهر إعلان Unity LevelPlay في التطبيق</p>${n>0?`<p>يمكن الإغلاق بعد ${n}</p>`:`<div class=btn id=xad>إغلاق ✕</div>`}`;draw();const t=setInterval(()=>{n--;draw();if(n<=0){clearInterval(t);draw();$("#xad").onclick=()=>{o.style.display="none";done()}}},1000)}
+function open_(v){const go=()=>{view=v;sel=0;render()};plays++;const n=Math.max(1,R.adBeforePlayEvery||2);if(R.adsEnabled!==false&&R.adBeforePlay!==false&&(plays-1)%n==0)adOverlay("إعلان قبل التشغيل (يُتخطى تلقائيًا في التطبيق لو غير جاهز)",go);else go()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-t],[data-c],[data-v],[data-d],[data-s],[data-back],[data-id],[data-x]");if(!t)return;const d=t.dataset;
+ if(d.back!==undefined){view=null;render()}else if(d.t){if(tab!=d.t){tab=d.t;sw++;const n=R.interstitialEvery||4;if(R.adsEnabled!==false&&n>0&&sw%n==0)adOverlay("إعلان بيني (كل "+n+" تنقلات)",()=>{});render()}}
+ else if(d.c!==undefined){const c=applyRemote(D).ch[+d.c];open_({type:"ch",ch:c,title:c.name})}
+ else if(d.v!==undefined){const v=applyRemote(D).vd[+d.v];open_({type:"video",id:v.id,title:v.title})}
+ else if(d.d!==undefined){dayI=+d.d;render()}else if(d.s!==undefined){sel=+d.s;view.vid=null;render()}else if(d.id){view.vid=d.id;render()}
+ else if(d.x=="share"){const t="كينج كورة: جدول المباريات والقنوات الرسمية\nhttps://kingkora-tv.blogspot.com/";if(navigator.share)navigator.share({title:"كينج كورة",text:t}).catch(()=>{});else open("https://wa.me/?text="+encodeURIComponent(t))}});
+addEventListener("popstate",()=>{if(view){view=null;render()}});
+const LG=()=>JSON.parse(localStorage.getItem("kk_m")||"null");
+async function matches(){const f=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"});let ok=0,all=[],seen=new Set();
+ await Promise.all([...Array(8)].map(async(_,i)=>{try{const k=f.format(Date.now()+i*864e5).replace(/-/g,"");const j=await (await fetch(ESPN+"scoreboard?dates="+k+"&limit=300")).json();ok++;
+  for(const e of j.events||[]){const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway=="home"),w=c.competitors.find(x=>x.homeAway=="away");if(!h||!w||seen.has(e.id))continue;seen.add(e.id);
+   let s=(e.season?.slug||"").replace(/^\d{4}(-\d{2,4})?-/,"");let lg=D.lgn[s]||Object.entries(D.lgn).find(([k])=>s.includes(k))?.[1]||c.altGameNote||s.replace(/-/g," ")||"مباريات أخرى";
+   const tm=n=>D.tmn[n]||n;all.push({id:e.id,t:Date.parse(e.date),lg,home:tm(h.team.displayName),away:tm(w.team.displayName),hs:h.score||"",as:w.score||"",hl:h.team.logo||"",al:w.team.logo||"",state:e.status.type.state,clock:e.status.displayClock,tv:[...new Set((c.geoBroadcasts||[]).map(g=>g.media?.shortName).filter(Boolean))].join("، ")})}}catch(e){}}));
+ if(!ok){off=true;return}all.sort((a,b)=>a.t-b.t);M=all;off=false;localStorage.setItem("kk_m",JSON.stringify(all))}
+async function remote(){try{R=await (await fetch("../remote.json?t="+Date.now())).json();localStorage.setItem("kk_r",JSON.stringify(R))}catch(e){R=JSON.parse(localStorage.getItem("kk_r")||"{}")}}
+async function tick(){await remote();await matches();render()}
+(async()=>{D=await (await fetch("data.json")).json();A=D.av;const p=parse(D.kkd);D={...p,lgn:D.lgn,tmn:D.tmn,av:D.av};window.VER=(await (await fetch("../version.json")).json().catch(()=>({}))).versionName||"";
+ M=(LG()||[]).filter(m=>key(m.t)>=key(Date.now()));R=JSON.parse(localStorage.getItem("kk_r")||"{}");render();tick();setInterval(tick,60000);addEventListener("online",tick);addEventListener("offline",()=>{off=true;render()})})();
+</script></body></html>
