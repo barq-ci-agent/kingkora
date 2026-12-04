@@ -750,15 +750,31 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
 
 @Composable
 fun BrowserScreen(title: String, url: String, back: () -> Unit) {
+    var err by remember { mutableStateOf(false) }
+    var nonce by remember { mutableStateOf(0) }
+    LaunchedEffect(Net.online) { if (Net.online && err) { err = false; nonce++ } }
     Column(Modifier.fillMaxSize().background(BG)) {
         TopBar(title, back)
-        AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-            WebView(c).apply {
-                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                webViewClient = WebViewClient()
-                loadUrl(url)
+        Box(Modifier.fillMaxSize()) {
+            key(nonce) {
+                AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
+                    WebView(c).apply {
+                        settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+                        CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                        webViewClient = object : WebViewClient() {
+                            override fun onReceivedError(v: WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) {
+                                if (r.isForMainFrame) err = true
+                            }
+                        }
+                        loadUrl(url)
+                    }
+                }, onRelease = { it.destroy() })
             }
-        }, onRelease = { it.destroy() })
+            if (err) Column(Modifier.fillMaxSize().background(BG).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("تعذر فتح الصفحة. تأكد من الاتصال بالإنترنت", color = Color.White, textAlign = TextAlign.Center)
+                Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(20.dp)).background(ACC).clickable { err = false; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
+            }
+        }
     }
 }
