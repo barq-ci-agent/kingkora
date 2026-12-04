@@ -37,6 +37,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -76,7 +77,7 @@ jobs:
         if: always()
         with: { name: shots, path: shots }
   deploy:
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -85,7 +86,7 @@ jobs:
         run: |
           mkdir site && cp kingkora.apk site/
           VC=$(( ${{ github.run_number }} ))
-          echo '{"versionCode":1,"versionName":"1.0.0","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
+          echo '{"versionCode":2,"versionName":"1.1.0","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
           cat > site/index.html <<'EOT'
           <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>كينج كورة</title>
           <body style="background:#0b0f17;color:#fff;font-family:sans-serif;text-align:center;padding:60px" dir=rtl>

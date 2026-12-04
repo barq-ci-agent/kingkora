@@ -33,7 +33,7 @@ import java.net.URL;
 public class MainActivity extends Activity {
     static final String SITE = BuildConfig.SITE_URL;
     static final String VERSION_URL = "https://barq-ci-agent.github.io/kingkora/version.json";
-    static final int VERSION_CODE = 1;
+    static final int VERSION_CODE = 2;
     static final int GREEN = Color.parseColor("#22c55e");
     static final int GREY = Color.parseColor("#94a3b8");
     static final String[] ROUTES = {"#/", "#/matches", "#/channels", "#/videos", "share"};
