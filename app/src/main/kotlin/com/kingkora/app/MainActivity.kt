@@ -100,18 +100,18 @@ fun installCrashGuard(c: Context) {
     }
 }
 
-val ScreenSaver: androidx.compose.runtime.saveable.Saver<MutableState<Screen?>, Any> = androidx.compose.runtime.saveable.Saver(
-    save = { st -> when (val s = st.value) {
+val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = androidx.compose.runtime.saveable.Saver(
+    save = { s -> when (s) {
         is Screen.Watch -> arrayListOf("w", s.channel.name, s.channel.cat, s.channel.logo, s.channel.url, s.channel.desc)
         is Screen.Play -> arrayListOf("p", s.title, s.kind, s.value)
         is Screen.Browser -> arrayListOf("b", s.title, s.url)
         null -> arrayListOf("n") } },
     restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
-        mutableStateOf<Screen?>(when (l[0]) {
+        when (l[0]) {
             "w" -> Screen.Watch(Channel(l[1], l[2], l[3], l[4], l[5]))
             "p" -> Screen.Play(l[1], l[2], l[3])
             "b" -> Screen.Browser(l[1], l[2])
-            else -> null }) })
+            else -> null } })
 
 object Ads {
     var enabled by mutableStateOf(false)
