@@ -6,7 +6,7 @@ const val REMOTE_URL = "https://barq-ci-agent.github.io/kingkora/remote.json"
 
 /** Remote-controlled settings. Edit remote.json on the Pages site and the app applies it on next open. */
 data class Remote(
-    val adsEnabled: Boolean = false,
+    val adsEnabled: Boolean = true,
     val interstitialEvery: Int = 4,
     val accent: String = "#22c55e",
     val tabs: List<String> = listOf("home", "matches", "channels", "videos", "more"),
@@ -29,7 +29,7 @@ data class Remote(
             j.optJSONObject("texts")?.let { o -> for (k in o.keys()) tx[k] = o.optString(k) }
             val b = j.optJSONObject("banner")
             return Remote(
-                j.optBoolean("adsEnabled", false), j.optInt("interstitialEvery", 4), j.optString("accent", "#22c55e"),
+                j.optBoolean("adsEnabled", true), j.optInt("interstitialEvery", 4), j.optString("accent", "#22c55e"),
                 if (tabs.isEmpty()) Remote().tabs else tabs, tx,
                 b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
                 j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", "")
