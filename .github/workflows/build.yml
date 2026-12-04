@@ -63,13 +63,14 @@ jobs:
         run: |
           mkdir site && cp kingkora.apk site/
           VC=$(( ${{ github.run_number }} ))
-          echo '{"versionCode":5,"versionName":"2.1.0","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
+          echo '{"versionCode":6,"versionName":"2.1.1","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
           cat > site/index.html <<'EOT'
           <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>كينج كورة</title>
           <body style="background:#0b0f17;color:#fff;font-family:sans-serif;text-align:center;padding:60px" dir=rtl>
           <h1>كينج كورة</h1><p><a style="background:#22c55e;color:#0b0f17;padding:14px 30px;border-radius:30px;text-decoration:none;font-weight:bold" href="kingkora.apk" download>تحميل التطبيق</a></p>
           EOT
           curl -fsS https://barq-ci-agent.github.io/kingkora/remote.json -o site/remote.json || cp remote/remote.json site/remote.json
+          mkdir site/preview && cp preview/index.html preview/data.json site/preview/
           touch site/.nojekyll
           cd site && git init -q -b gh-pages && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "publish"

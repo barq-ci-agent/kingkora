@@ -52,8 +52,8 @@ data class Remote(
 /** Applies remote channel/server/video overrides on top of the site config. */
 fun AppData.withRemote(r: Remote): AppData {
     fun lines(s: String) = s.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }.map { l -> l.split("|").map { it.trim() } }
-    val ch = if (r.channels.isNotBlank()) lines(r.channels).filter { it.size >= 4 }.map { Channel(it[0], it[1], it[2], it[3], it.getOrElse(4) { "" }) } else channels
-    val sv = if (r.servers.isNotBlank()) lines(r.servers).filter { it.size >= 4 }.map { Server(it[0], it[1], it[2], it[3]) } else servers
-    val vd = if (r.videos.isNotBlank()) lines(r.videos).filter { it.size >= 3 }.map { Video(it[0], it[1], it[2]) } else videos
+    val ch = (if (r.channels.isNotBlank()) lines(r.channels).filter { it.size >= 4 }.map { Channel(it[0], it[1], it[2], it[3], it.getOrElse(4) { "" }) } else channels).ifEmpty { channels }
+    val sv = (if (r.servers.isNotBlank()) lines(r.servers).filter { it.size >= 4 }.map { Server(it[0], it[1], it[2], it[3]) } else servers).ifEmpty { servers }
+    val vd = (if (r.videos.isNotBlank()) lines(r.videos).filter { it.size >= 3 }.map { Video(it[0], it[1], it[2]) } else videos).ifEmpty { videos }
     return copy(channels = ch, servers = sv, videos = vd, siteName = r.t("app_title", siteName))
 }

@@ -100,6 +100,19 @@ fun installCrashGuard(c: Context) {
     }
 }
 
+val ScreenSaver: androidx.compose.runtime.saveable.Saver<MutableState<Screen?>, Any> = androidx.compose.runtime.saveable.Saver(
+    save = { st -> when (val s = st.value) {
+        is Screen.Watch -> arrayListOf("w", s.channel.name, s.channel.cat, s.channel.logo, s.channel.url, s.channel.desc)
+        is Screen.Play -> arrayListOf("p", s.title, s.kind, s.value)
+        is Screen.Browser -> arrayListOf("b", s.title, s.url)
+        null -> arrayListOf("n") } },
+    restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
+        mutableStateOf<Screen?>(when (l[0]) {
+            "w" -> Screen.Watch(Channel(l[1], l[2], l[3], l[4], l[5]))
+            "p" -> Screen.Play(l[1], l[2], l[3])
+            "b" -> Screen.Browser(l[1], l[2])
+            else -> null }) })
+
 object Ads {
     var enabled by mutableStateOf(false)
     var act: MainActivity? = null
@@ -310,7 +323,7 @@ fun AppRoot(act: MainActivity) {
     var loading by remember { mutableStateOf(true) }
     var refreshErr by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf("home") }
-    var screen by remember { mutableStateOf<Screen?>(null) }
+    var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen?>(null) }
     var reload by remember { mutableStateOf(0) }
     var firstNet by remember { mutableStateOf(true) }
     LaunchedEffect(reload, Net.online) {
@@ -627,6 +640,12 @@ class YtBridge(val onReady: () -> Unit, val onErr: (Int) -> Unit) {
 /** YouTube IFrame Player API inside a WebView with a proper origin/referrer. Errors are shown with an in-app retry. */
 @Composable
 fun YtPlayer(act: MainActivity, kind: String, value: String) {
+    if (value.isBlank()) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), contentAlignment = Alignment.Center) {
+            Text("هذا البث غير متاح حاليًا", color = Color.White, fontSize = 14.sp)
+        }
+        return
+    }
     var nonce by remember { mutableStateOf(0) }
     var err by remember { mutableStateOf<String?>(null) }
     var ready by remember { mutableStateOf(false) }

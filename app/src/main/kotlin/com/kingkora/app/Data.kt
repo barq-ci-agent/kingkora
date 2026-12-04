@@ -98,8 +98,10 @@ object Repo {
         val e = html.indexOf("\n", i)
         val raw = html.substring(i + 8, e).trim().trimEnd(';')
         val j = JSONObject(raw)
+        val parsed = parseConfig(j)
+        require(parsed.channels.isNotEmpty()) { "empty config" }
         ctx.getSharedPreferences("kk", 0).edit().putString("cfg", raw).apply()
-        return parseConfig(j)
+        return parsed
     }
 
     private val cairo = TimeZone.getTimeZone("Africa/Cairo")
@@ -188,9 +190,11 @@ object Repo {
             })
         }
         val seen = HashSet<String>(); val all = ArrayList<Match>()
-        var okDays = 0
-        for (f in futs) { val r = try { f.get() } catch (e: Exception) { null }; if (r != null) { okDays++; for (m in r) if (seen.add(m.id)) all.add(m) } }
+        var okDays = 0; val okKeys = HashSet<String>()
+        for (f in futs) { val r = try { f.get() } catch (e: Exception) { null }; if (r != null) { okDays++; for (m in r) { okKeys.add(cairoKey(m.time)); if (seen.add(m.id)) all.add(m) } } }
         if (okDays == 0) return null
+        // days that failed this round keep their last known matches instead of vanishing
+        if (okDays < 8) cachedMatches()?.forEach { if (!okKeys.contains(cairoKey(it.time)) && seen.add(it.id)) all.add(it) }
         all.sortBy { it.time }
         return all
     }
