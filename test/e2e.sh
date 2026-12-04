@@ -1,0 +1,31 @@
+#!/bin/bash
+P=com.kingkora.app
+mkdir -p shots
+shot(){ adb exec-out screencap -p > shots/$1.png; }
+adb install -r kingkora.apk
+adb shell am start -n $P/.MainActivity; sleep 25
+shot 01-online-home
+adb shell input tap 756 2200; sleep 6; shot 02-online-matches
+# airplane mode ON
+adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 8
+shot 03-airplane-matches-offline-banner
+adb shell input tap 540 2200; sleep 3; shot 04-airplane-channels
+adb shell input tap 300 520; sleep 20; shot 05-airplane-player-error
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot 06-back-from-player
+# cold start while offline
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
+shot 07-coldstart-offline-cached
+# rotation
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4; shot 08-rotated-landscape
+adb shell settings put system user_rotation 0; sleep 3; shot 09-rotated-back
+# process death
+adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am kill $P; sleep 2
+adb shell am start -n $P/.MainActivity; sleep 8; shot 10-after-process-death
+# airplane OFF
+adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; adb shell svc data enable; sleep 25
+shot 11-network-back-auto-refresh
+adb shell input tap 756 2200; sleep 5; shot 12-matches-online-again
+adb shell input tap 300 520; sleep 15; shot 13-player-online
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot 14-back-to-list
+adb logcat -d -s AndroidRuntime:E > shots/crash.txt
+adb logcat -d | grep -i "ANR in" > shots/anr.txt || true

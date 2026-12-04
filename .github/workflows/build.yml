@@ -30,7 +30,7 @@ jobs:
   test:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -47,21 +47,7 @@ jobs:
           target: google_apis
           profile: pixel_5
           disable-animations: true
-          script: |
-            adb install -r kingkora.apk
-            adb shell am start -n com.kingkora.app/.MainActivity
-            sleep 25
-            mkdir shots
-            adb exec-out screencap -p > shots/1-home.png
-            adb shell input tap 756 2200; sleep 6; adb exec-out screencap -p > shots/2-matches.png
-            adb shell input tap 540 2200; sleep 6; adb exec-out screencap -p > shots/3-channels.png
-            adb shell input tap 324 2200; sleep 6; adb exec-out screencap -p > shots/4-videos.png
-            adb shell input tap 300 520; sleep 12; adb exec-out screencap -p > shots/5-player.png; sleep 25; adb exec-out screencap -p > shots/5b-player-later.png
-            adb shell input keyevent KEYCODE_BACK; sleep 3
-            adb shell input tap 108 2200; sleep 4; adb exec-out screencap -p > shots/7-more.png
-            adb shell input tap 972 2200; sleep 5; adb exec-out screencap -p > shots/6-home-again.png
-            adb logcat -d -s AndroidRuntime:E > shots/crash.txt
-            aapt2 version || true
+          script: bash test/e2e.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
@@ -77,7 +63,7 @@ jobs:
         run: |
           mkdir site && cp kingkora.apk site/
           VC=$(( ${{ github.run_number }} ))
-          echo '{"versionCode":4,"versionName":"2.0.1","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
+          echo '{"versionCode":5,"versionName":"2.1.0","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
           cat > site/index.html <<'EOT'
           <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>كينج كورة</title>
           <body style="background:#0b0f17;color:#fff;font-family:sans-serif;text-align:center;padding:60px" dir=rtl>

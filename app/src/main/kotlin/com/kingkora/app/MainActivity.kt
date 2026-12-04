@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +68,38 @@ sealed class Screen {
     data class Browser(val title: String, val url: String) : Screen()
 }
 
+object Net {
+    var online by mutableStateOf(true)
+    fun init(c: Context) {
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        try {
+            val cm = c.getSystemService(android.net.ConnectivityManager::class.java)
+            online = cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(n: android.net.Network) { h.post { online = true } }
+                override fun onLost(n: android.net.Network) { h.post { online = false } }
+            })
+        } catch (e: Exception) {}
+    }
+}
+
+fun installCrashGuard(c: Context) {
+    val prev = Thread.getDefaultUncaughtExceptionHandler()
+    Thread.setDefaultUncaughtExceptionHandler { t, e ->
+        try {
+            val sp = c.getSharedPreferences("kk", 0)
+            val last = sp.getLong("crashAt", 0L)
+            sp.edit().putLong("crashAt", System.currentTimeMillis()).putString("crash", android.util.Log.getStackTraceString(e).take(4000)).commit()
+            if (System.currentTimeMillis() - last > 20000) {
+                val pi = android.app.PendingIntent.getActivity(c, 7, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    android.app.PendingIntent.FLAG_ONE_SHOT or android.app.PendingIntent.FLAG_IMMUTABLE)
+                (c.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager).set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 800, pi)
+            }
+        } catch (_: Throwable) {}
+        prev?.uncaughtException(t, e)
+    }
+}
+
 object Ads {
     var enabled by mutableStateOf(false)
     var act: MainActivity? = null
@@ -94,6 +127,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Repo.init(this)
+        Net.init(applicationContext)
+        installCrashGuard(applicationContext)
         if (!Integrity.ok(this)) {
             setContent { Box(Modifier.fillMaxSize().background(BG), contentAlignment = Alignment.Center) {
                 Text("هذه النسخة غير أصلية. حمّل التطبيق الرسمي من الموقع.", color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
@@ -123,7 +158,7 @@ class MainActivity : ComponentActivity() {
                                     LinearProgressIndicator(progress = { pr }, modifier = Modifier.fillMaxWidth(), color = ACC)
                                     Text("${(pr * 100).toInt()}%", modifier = Modifier.padding(top = 6.dp))
                                 } },
-                                confirmButton = {}
+                                confirmButton = { TextButton(onClick = { dlCancel = true }) { Text("إلغاء") } }
                             )
                         }
                         update?.let { u ->
@@ -170,10 +205,10 @@ class MainActivity : ComponentActivity() {
     fun checkUpdate(manual: Boolean) {
         Repo.pool.execute {
             try {
-                val j = JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/2.0"))
+                val j = JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/2.1"))
                 val code = j.getInt("versionCode")
                 runOnUiThread {
-                    if (code > BuildConfig.VERSION_CODE) { update = Pair(code, j.optString("url", APK_URL)); updateMsg = "" }
+                    if (code > BuildConfig.VERSION_CODE) { if (dlProgress == null) { update = Pair(code, j.optString("url", APK_URL)); updateMsg = "" } }
                     else if (manual) updateMsg = "أنت على آخر إصدار (${BuildConfig.VERSION_NAME})"
                 }
             } catch (e: Exception) { if (manual) runOnUiThread { updateMsg = "تعذر التحقق من التحديث. تأكد من الإنترنت" } }
@@ -183,31 +218,61 @@ class MainActivity : ComponentActivity() {
     var dlProgress by mutableStateOf<Float?>(null)
     var dlMsg by mutableStateOf("")
     var pendingApk: File? = null
+    @Volatile var dlCancel = false
 
-    /** In-app update: download with progress, then open the package installer directly. */
+    /** In-app update: resumable download (Range) with progress, retries on network drops, then the package installer. */
     fun download(url: String) {
         if (dlProgress != null) return
-        dlProgress = 0f; dlMsg = "جاري تحميل التحديث…"
-        val f = File(getExternalFilesDir(null), "kingkora-update.apk")
+        dlCancel = false; dlProgress = 0f; dlMsg = "جاري تحميل التحديث…"
+        val dir = getExternalFilesDir(null) ?: filesDir
+        val part = File(dir, "kingkora-update.part"); val f = File(dir, "kingkora-update.apk")
         Repo.pool.execute {
-            try {
-                if (f.exists()) f.delete()
-                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                c.connectTimeout = 15000; c.readTimeout = 30000
-                val total = c.contentLengthLong
-                c.inputStream.use { ins -> f.outputStream().use { out ->
-                    val buf = ByteArray(32 * 1024); var done = 0L
-                    while (true) {
-                        val n = ins.read(buf); if (n < 0) break
-                        out.write(buf, 0, n); done += n
-                        if (total > 0) { val pr = done.toFloat() / total; runOnUiThread { dlProgress = pr } }
-                    }
-                } }
-                if (f.length() < 500_000) throw java.io.IOException("bad file")
-                runOnUiThread { dlProgress = null; installApk(f) }
-            } catch (e: Exception) {
-                runOnUiThread { dlProgress = null; dlMsg = "تعذر تحميل التحديث. حاول مرة أخرى"; update = Pair(0, url) }
+            var ok = false; var attempt = 0
+            while (!ok && !dlCancel && attempt < 8) {
+                attempt++
+                try {
+                    var have = if (part.exists()) part.length() else 0L
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 15000; c.readTimeout = 20000
+                    c.setRequestProperty("User-Agent", "KingKora/2.1")
+                    if (have > 0) c.setRequestProperty("Range", "bytes=$have-")
+                    val code = c.responseCode
+                    if (code == 416 && have > 500_000) { c.disconnect(); ok = true; break }
+                    if (code == 200) { have = 0; part.delete() } else if (code != 206) throw java.io.IOException("HTTP $code")
+                    val len = c.contentLengthLong
+                    val total = if (len > 0) have + len else -1L
+                    var done = have
+                    runOnUiThread { dlMsg = "جاري تحميل التحديث…" }
+                    c.inputStream.use { ins -> java.io.FileOutputStream(part, have > 0).use { out ->
+                        val buf = ByteArray(32 * 1024); var lastUi = 0L
+                        while (!dlCancel) {
+                            val n = ins.read(buf); if (n < 0) break
+                            out.write(buf, 0, n); done += n
+                            val now = System.currentTimeMillis()
+                            if (total > 0 && now - lastUi > 150) { lastUi = now; val pr = done.toFloat() / total; runOnUiThread { dlProgress = pr } }
+                        }
+                    } }
+                    c.disconnect()
+                    if (dlCancel) break
+                    if (total > 0 && part.length() != total) throw java.io.IOException("short")
+                    ok = true
+                } catch (e: Exception) {
+                    if (!dlCancel) { runOnUiThread { dlMsg = "انقطع الاتصال. سيُستكمل التحميل تلقائيًا…" }; try { Thread.sleep(3000) } catch (_: InterruptedException) {} }
+                }
             }
+            if (dlCancel) { runOnUiThread { dlProgress = null; dlMsg = ""; update = Pair(0, url) }; return@execute }
+            if (!ok || part.length() < 500_000) {
+                runOnUiThread { dlProgress = null; dlMsg = "تعذر تحميل التحديث. تأكد من الإنترنت وحاول مرة أخرى، سيُستكمل التحميل من حيث توقف"; update = Pair(0, url) }
+                return@execute
+            }
+            f.delete(); part.renameTo(f)
+            val info = try { packageManager.getPackageArchiveInfo(f.path, 0) } catch (e: Exception) { null }
+            if (info == null || info.packageName != packageName) {
+                f.delete()
+                runOnUiThread { dlProgress = null; dlMsg = "تعذر التحقق من ملف التحديث. حاول مرة أخرى"; update = Pair(0, url) }
+                return@execute
+            }
+            runOnUiThread { dlProgress = null; installApk(f) }
         }
     }
 
@@ -241,23 +306,32 @@ class MainActivity : ComponentActivity() {
 fun AppRoot(act: MainActivity) {
     var base by remember { mutableStateOf(Repo.cached() ?: Repo.bundled()) }
     var remote by remember { mutableStateOf(Remote.cached()) }
-    var matches by remember { mutableStateOf<List<Match>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf("home") }
+    var matches by remember { mutableStateOf(Repo.cachedMatches()) }
+    var loading by remember { mutableStateOf(true) }
+    var refreshErr by remember { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf("home") }
     var screen by remember { mutableStateOf<Screen?>(null) }
     var reload by remember { mutableStateOf(0) }
-    LaunchedEffect(reload) {
-        Repo.pool.execute {
-            try { val d = Repo.loadConfig(); act.runOnUiThread { base = d } } catch (e: Exception) {}
-        }
-        Repo.pool.execute {
-            try { val r = Remote.fetch(); act.runOnUiThread { remote = r } } catch (e: Exception) {}
-        }
-        Repo.pool.execute {
-            val m = Repo.loadMatches()
-            act.runOnUiThread { matches = m; failed = m.isEmpty() }
+    var firstNet by remember { mutableStateOf(true) }
+    LaunchedEffect(reload, Net.online) {
+        if (!Net.online) { refreshErr = true; loading = false; return@LaunchedEffect }
+        if (!firstNet) AdsManager.onNetBack(act)
+        firstNet = false
+        var n = 0
+        while (true) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                try { val d = Repo.loadConfig(); if (d != base) base = d } catch (e: Exception) {}
+                try { val r = Remote.fetch(); if (r != remote) remote = r } catch (e: Exception) {}
+                val m = try { Repo.loadMatches() } catch (e: Exception) { null }
+                if (m != null) { Repo.saveMatches(m); matches = m; refreshErr = false } else refreshErr = true
+            }
+            loading = false
+            if (n % 10 == 0 && act.update == null && act.dlProgress == null) act.checkUpdate(false)
+            n++
+            kotlinx.coroutines.delay(60_000)
         }
     }
+    val failed = matches == null && !loading
     ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
     Ads.enabled = remote.adsEnabled
     if (remote.adsEnabled) AdsManager.start(act)
@@ -302,7 +376,11 @@ fun AppRoot(act: MainActivity) {
             }
         }
     ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
+        Column(Modifier.padding(pad).fillMaxSize()) {
+        if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
+            color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             val openChannel: (Channel) -> Unit = { c ->
                 AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
             }
@@ -314,6 +392,7 @@ fun AppRoot(act: MainActivity) {
                 "videos" -> VideosScreen(d, openVideo)
                 else -> MoreScreen(act, remote)
             }
+        }
         }
     }
 }
@@ -406,7 +485,7 @@ fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) 
                     items(d.videos.take(10)) { v -> VideoCard(v, Modifier.width(210.dp).padding(end = 8.dp)) { openVid(v) } }
                 }
             }
-            item { Spacer(Modifier.height(12.dp)); AdSlot("home_banner") }
+            item { Spacer(Modifier.height(12.dp)) }
         }
     }
 }
@@ -428,15 +507,15 @@ fun VideoCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
 fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Header("المباريات")
-        if (matches == null) { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)); return }
-        if (failed) {
+        if (matches == null && !failed) { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)); return }
+        if (matches == null) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("تعذر تحميل المباريات", color = Color.White)
+                Text("لا يوجد اتصال أو تعذر تحميل المباريات", color = Color.White)
                 Button(onClick = retry, modifier = Modifier.padding(12.dp)) { Text("إعادة المحاولة") }
             }
             return
         }
-        val days = matches.map { Repo.cairoKey(it.time) }.distinct()
+        val days = matches!!.map { Repo.cairoKey(it.time) }.distinct()
         var sel by remember { mutableStateOf(0) }
         if (sel >= days.size) sel = 0
         LazyRow(contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
@@ -446,7 +525,7 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
                         .clickable { sel = i }.padding(horizontal = 14.dp, vertical = 8.dp))
             }
         }
-        val list = matches.filter { Repo.cairoKey(it.time) == days[sel] }.groupBy { it.league }
+        val list = matches!!.filter { Repo.cairoKey(it.time) == days[sel] }.groupBy { it.league }
         LazyColumn(Modifier.weight(1f)) {
             list.forEach { (lg, ms) ->
                 item { Text(lg, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 10.dp, 16.dp, 2.dp)) }
@@ -508,8 +587,6 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
         }
         Row1("التحقق من التحديث", if (act.updateMsg.isNotEmpty()) act.updateMsg else "الإصدار الحالي ${BuildConfig.VERSION_NAME}") { act.checkUpdate(true) }
         Row1("عن التطبيق", rm.t("about", "كينج كورة. مصادر رسمية فقط.")) {}
-        Spacer(Modifier.weight(1f))
-        AdSlot("more_banner")
     }
 }
 
@@ -521,32 +598,80 @@ fun TopBar(title: String, back: () -> Unit) {
     }
 }
 
-fun embedUrl(kind: String, v: String): String = when (kind) {
-    "live" -> "https://www.youtube.com/embed/live_stream?channel=$v&autoplay=1&playsinline=1&rel=0"
-    "list" -> "https://www.youtube.com/embed/videoseries?list=$v&autoplay=1&playsinline=1"
-    "iframe" -> v
-    else -> "https://www.youtube.com/embed/$v?autoplay=1&playsinline=1&rel=0"
+const val ORIGIN = "https://kingkora-tv.blogspot.com"
+
+fun embedUrl(kind: String, v: String, host: String = "www.youtube.com"): String {
+    val p = "autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=$ORIGIN&widget_referrer=$ORIGIN"
+    return when (kind) {
+        "live" -> "https://$host/embed/live_stream?channel=$v&$p"
+        "list" -> "https://$host/embed/videoseries?list=$v&$p"
+        "iframe" -> if (v.contains("youtube.com/embed") && !v.contains("enablejsapi")) v + (if (v.contains("?")) "&" else "?") + p else v
+        else -> "https://$host/embed/$v?$p"
+    }
 }
 
+fun ytErrorText(c: Int): String = when (c) {
+    2 -> "رابط الفيديو غير صالح"
+    5 -> "تعذر تشغيل الفيديو على هذا الجهاز"
+    100 -> "الفيديو غير متاح أو تم حذفه"
+    101, 150 -> "صاحب الفيديو لا يسمح بتشغيله داخل التطبيقات"
+    152, 153 -> "تعذر التشغيل داخل التطبيق بسبب قيود المصدر، جرّب إعادة المحاولة"
+    else -> "حدث خطأ أثناء التشغيل (رمز $c)"
+}
+
+class YtBridge(val onReady: () -> Unit, val onErr: (Int) -> Unit) {
+    @android.webkit.JavascriptInterface fun ready() = onReady()
+    @android.webkit.JavascriptInterface fun error(c: Int) = onErr(c)
+}
+
+/** YouTube IFrame Player API inside a WebView with a proper origin/referrer. Errors are shown with an in-app retry. */
 @Composable
 fun YtPlayer(act: MainActivity, kind: String, value: String) {
-    val url = embedUrl(kind, value)
-    key(url) {
-        AndroidView(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), factory = { c ->
-            WebView(c).apply {
-                setBackgroundColor(android.graphics.Color.BLACK)
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.mediaPlaybackRequiresUserGesture = false
-                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                webViewClient = WebViewClient()
-                webChromeClient = object : WebChromeClient() {
-                    override fun onShowCustomView(view: View, cb: CustomViewCallback) { act.showFs(view, cb) }
-                    override fun onHideCustomView() { act.hideFs() }
+    var nonce by remember { mutableStateOf(0) }
+    var err by remember { mutableStateOf<String?>(null) }
+    var ready by remember { mutableStateOf(false) }
+    val isYt = kind != "iframe" || value.contains("youtube.com") || value.contains("youtu.be")
+    LaunchedEffect(nonce) {
+        ready = false
+        if (isYt) { kotlinx.coroutines.delay(15000); if (!ready && err == null) err = "تعذر تحميل المشغل. تأكد من الاتصال ثم أعد المحاولة" }
+    }
+    LaunchedEffect(Net.online) { if (Net.online && err != null) { err = null; nonce++ } }
+    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+        key(nonce) {
+            val host = if (nonce % 2 == 1) "www.youtube-nocookie.com" else "www.youtube.com"
+            val src = embedUrl(kind, value, host)
+            AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
+                WebView(c).apply {
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    addJavascriptInterface(YtBridge({ ready = true; err = null }, { code -> err = ytErrorText(code) }), "KK")
+                    webViewClient = object : WebViewClient() {
+                        override fun onReceivedError(v: WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) {
+                            if (r.isForMainFrame) err = "لا يوجد اتصال بالإنترنت"
+                        }
+                    }
+                    webChromeClient = object : WebChromeClient() {
+                        override fun onShowCustomView(view: View, cb: CustomViewCallback) { act.showFs(view, cb) }
+                        override fun onHideCustomView() { act.hideFs() }
+                    }
+                    if (isYt) {
+                        val html = "<html><head><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;background:#000}iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}</style></head><body>" +
+                            "<iframe id=p src='" + src.replace("'", "%27") + "' allow='autoplay; encrypted-media; fullscreen; picture-in-picture' allowfullscreen></iframe>" +
+                            "<script>var t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t);" +
+                            "function onYouTubeIframeAPIReady(){new YT.Player('p',{events:{onReady:function(e){KK.ready()},onError:function(e){KK.error(e.data)}}});}</script></body></html>"
+                        loadDataWithBaseURL(ORIGIN + "/", html, "text/html", "utf-8", null)
+                    } else loadUrl(src, mapOf("Referer" to SITE_URL))
                 }
-                loadUrl(url, mapOf("Referer" to SITE_URL))
-            }
-        }, onRelease = { it.destroy() })
+            }, onRelease = { it.destroy() })
+        }
+        if (err != null) Column(Modifier.fillMaxSize().background(Color(0xEE000000)).padding(16.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(err!!, color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center)
+            Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(20.dp)).background(ACC).clickable { err = null; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
+        }
     }
 }
 

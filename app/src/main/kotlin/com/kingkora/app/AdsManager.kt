@@ -18,7 +18,7 @@ object AdsManager {
     private const val APP_KEY = "2a3875785"
     private const val BANNER_ID = "z9i99blz8qptcyso"
     private const val INTER_ID = "ix1ceqhzuxpv4sct"
-    @Volatile var ready = false
+    var ready by androidx.compose.runtime.mutableStateOf(false)
     private var started = false
     private var inter: LevelPlayInterstitialAd? = null
     private var switches = 0
@@ -36,7 +36,7 @@ object AdsManager {
                             inter = LevelPlayInterstitialAd(INTER_ID).also {
                                 it.setListener(object : LevelPlayInterstitialAdListener {
                                     override fun onAdLoaded(i: LevelPlayAdInfo) {}
-                                    override fun onAdLoadFailed(e: LevelPlayAdError) {}
+                                    override fun onAdLoadFailed(e: LevelPlayAdError) { retryLoad() }
                                     override fun onAdDisplayed(i: LevelPlayAdInfo) {}
                                     override fun onAdDisplayFailed(e: LevelPlayAdError, i: LevelPlayAdInfo) { finishAd() }
                                     override fun onAdClicked(i: LevelPlayAdInfo) {}
@@ -48,9 +48,25 @@ object AdsManager {
                         } catch (e: Throwable) {}
                     }
                 }
-                override fun onInitFailed(e: LevelPlayInitError) { ready = false }
+                override fun onInitFailed(e: LevelPlayInitError) { ready = false; started = false }
             })
         } catch (e: Throwable) { ready = false }
+    }
+
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var retries = 0
+    private fun retryLoad() {
+        if (retries++ > 8) return
+        handler.postDelayed({ try { inter?.loadAd() } catch (e: Throwable) {} }, 30000L)
+    }
+
+    /** Network came back: retry init if it failed, reload banner and interstitial. Never blocks the UI. */
+    fun onNetBack(act: Activity) {
+        retries = 0
+        try {
+            if (!ready) { started = false; start(act) }
+            else { banner?.loadAd(); inter?.let { if (!it.isAdReady()) it.loadAd() } }
+        } catch (e: Throwable) {}
     }
 
     fun bannerView(act: Activity): View? {

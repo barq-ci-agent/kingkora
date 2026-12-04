@@ -1,6 +1,7 @@
 package com.kingkora.app
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -29,11 +30,24 @@ data class AppData(
     val av: Map<String, String>, val siteName: String
 )
 
-fun http(url: String, ua: String = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"): String {
-    val c = URL(url).openConnection() as HttpURLConnection
-    c.connectTimeout = 10000; c.readTimeout = 15000
-    c.setRequestProperty("User-Agent", ua)
-    return c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+fun http(url: String, ua: String = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36", tries: Int = 3): String {
+    var last: Exception? = null
+    for (i in 0 until tries) {
+        try {
+            val c = URL(url).openConnection() as HttpURLConnection
+            c.connectTimeout = 8000; c.readTimeout = 12000
+            c.setRequestProperty("User-Agent", ua)
+            try {
+                val code = c.responseCode
+                if (code !in 200..299) throw java.io.IOException("HTTP $code")
+                return c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } finally { c.disconnect() }
+        } catch (e: Exception) {
+            last = e
+            if (i < tries - 1) try { Thread.sleep(600L * (i + 1)) } catch (_: InterruptedException) {}
+        }
+    }
+    throw last ?: java.io.IOException("network")
 }
 
 private fun jsonMap(s: String): Map<String, String> {
@@ -106,16 +120,40 @@ object Repo {
         return if (note.isNotEmpty()) note else if (s.isNotEmpty()) s.replace("-", " ") else "مباريات أخرى"
     }
 
-    fun loadMatches(): List<Match> {
+    fun saveMatches(m: List<Match>) {
+        try {
+            val a = JSONArray()
+            for (x in m) a.put(JSONObject().put("id", x.id).put("t", x.time).put("lg", x.league).put("h", x.home).put("a", x.away)
+                .put("hs", x.hs).put("as", x.aws).put("hl", x.hl).put("al", x.al).put("st", x.state).put("ck", x.clock).put("dt", x.detail).put("tv", x.tv))
+            ctx.getSharedPreferences("kk", 0).edit().putString("matches", a.toString()).apply()
+        } catch (e: Exception) {}
+    }
+
+    fun cachedMatches(): List<Match>? = try {
+        val s = ctx.getSharedPreferences("kk", 0).getString("matches", null)
+        if (s == null) null else {
+            val a = JSONArray(s); val today = cairoKey(System.currentTimeMillis()); val out = ArrayList<Match>()
+            for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                val m = Match(o.getString("id"), o.getLong("t"), o.getString("lg"), o.getString("h"), o.getString("a"), o.getString("hs"), o.getString("as"),
+                    o.getString("hl"), o.getString("al"), o.getString("st"), o.getString("ck"), o.getString("dt"), o.getString("tv"))
+                if (cairoKey(m.time) >= today) out.add(m)
+            }
+            if (out.isEmpty()) null else out
+        }
+    } catch (e: Exception) { null }
+
+    /** Returns null when every day failed (offline / blocked), so the caller keeps showing cached data. */
+    fun loadMatches(): List<Match>? {
         val fmt = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = cairo }
         val base = System.currentTimeMillis()
-        val futs = ArrayList<Future<List<Match>>>()
+        val futs = ArrayList<Future<List<Match>?>>()
         for (i in 0 until 8) {
             val k = fmt.format(Date(base + i * 86400000L))
-            futs.add(pool.submit<List<Match>> {
+            futs.add(pool.submit<List<Match>?> {
                 try {
                     val j = JSONObject(http(ESPN + "scoreboard?dates=$k&limit=300", "KingKora/2.0"))
-                    val ev = j.optJSONArray("events") ?: return@submit emptyList()
+                    val ev = j.optJSONArray("events") ?: return@submit emptyList<Match>()
                     val out = ArrayList<Match>()
                     for (x in 0 until ev.length()) {
                         val e = ev.getJSONObject(x)
@@ -146,11 +184,13 @@ object Repo {
                         ))
                     }
                     out
-                } catch (e: Exception) { emptyList() }
+                } catch (e: Exception) { null }
             })
         }
         val seen = HashSet<String>(); val all = ArrayList<Match>()
-        for (f in futs) for (m in f.get()) if (seen.add(m.id)) all.add(m)
+        var okDays = 0
+        for (f in futs) { val r = try { f.get() } catch (e: Exception) { null }; if (r != null) { okDays++; for (m in r) if (seen.add(m.id)) all.add(m) } }
+        if (okDays == 0) return null
         all.sortBy { it.time }
         return all
     }
