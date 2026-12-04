@@ -1,6 +1,5 @@
 package com.kingkora.app
 
-import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -114,11 +113,24 @@ class MainActivity : ComponentActivity() {
                             BackHandler { hideFs() }
                             AndroidView(factory = { (v.parent as? ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize().background(Color.Black))
                         }
+                        dlProgress?.let { pr ->
+                            AlertDialog(
+                                onDismissRequest = {},
+                                title = { Text("تحديث كينج كورة") },
+                                text = { Column {
+                                    Text(dlMsg)
+                                    Spacer(Modifier.height(12.dp))
+                                    LinearProgressIndicator(progress = { pr }, modifier = Modifier.fillMaxWidth(), color = ACC)
+                                    Text("${(pr * 100).toInt()}%", modifier = Modifier.padding(top = 6.dp))
+                                } },
+                                confirmButton = {}
+                            )
+                        }
                         update?.let { u ->
                             AlertDialog(
                                 onDismissRequest = { update = null },
                                 title = { Text("تحديث جديد") },
-                                text = { Text("يتوفر إصدار جديد من كينج كورة. هل تريد تحميله وتثبيته الآن؟") },
+                                text = { Text(if (dlMsg.startsWith("تعذر")) dlMsg else "يتوفر إصدار جديد من كينج كورة. سيتم تحميله وتثبيته داخل التطبيق.") },
                                 confirmButton = { TextButton(onClick = { download(u.second); update = null }) { Text("تحميل وتثبيت") } },
                                 dismissButton = { TextButton(onClick = { update = null }) { Text("لاحقًا") } }
                             )
@@ -168,28 +180,54 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    var dlProgress by mutableStateOf<Float?>(null)
+    var dlMsg by mutableStateOf("")
+    var pendingApk: File? = null
+
+    /** In-app update: download with progress, then open the package installer directly. */
     fun download(url: String) {
-        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
-            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-        }
+        if (dlProgress != null) return
+        dlProgress = 0f; dlMsg = "جاري تحميل التحديث…"
         val f = File(getExternalFilesDir(null), "kingkora-update.apk")
-        if (f.exists()) f.delete()
-        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val id = dm.enqueue(
-            DownloadManager.Request(Uri.parse(url)).setTitle("كينج كورة")
-                .setDestinationUri(Uri.fromFile(f))
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-        )
-        val r = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) {
-                if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return
-                try { unregisterReceiver(this) } catch (e: Exception) {}
-                val uri = FileProvider.getUriForFile(c, "$packageName.files", f)
-                startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+        Repo.pool.execute {
+            try {
+                if (f.exists()) f.delete()
+                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 30000
+                val total = c.contentLengthLong
+                c.inputStream.use { ins -> f.outputStream().use { out ->
+                    val buf = ByteArray(32 * 1024); var done = 0L
+                    while (true) {
+                        val n = ins.read(buf); if (n < 0) break
+                        out.write(buf, 0, n); done += n
+                        if (total > 0) { val pr = done.toFloat() / total; runOnUiThread { dlProgress = pr } }
+                    }
+                } }
+                if (f.length() < 500_000) throw java.io.IOException("bad file")
+                runOnUiThread { dlProgress = null; installApk(f) }
+            } catch (e: Exception) {
+                runOnUiThread { dlProgress = null; dlMsg = "تعذر تحميل التحديث. حاول مرة أخرى"; update = Pair(0, url) }
             }
         }
-        ContextCompat.registerReceiver(this, r, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    fun installApk(f: File) {
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            pendingApk = f
+            dlMsg = "اسمح للتطبيق بتثبيت التحديثات ثم ارجع إلى التطبيق"
+            try { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) } catch (e: Exception) {}
+            return
+        }
+        pendingApk = null
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+        startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val f = pendingApk
+        if (f != null && (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls())) installApk(f)
     }
 
     fun share(text: String) {
