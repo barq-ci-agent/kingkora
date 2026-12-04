@@ -54,7 +54,7 @@ import java.io.File
 
 val BG = Color(0xFF0B0F17)
 val CARD = Color(0xFF141B29)
-val ACC = Color(0xFF22C55E)
+var ACC by mutableStateOf(Color(0xFF22C55E))
 val MUTED = Color(0xFF94A3B8)
 val BADGE = listOf(0xFF16A34A, 0xFF2563EB, 0xFFD97706, 0xFF9333EA, 0xFFDC2626, 0xFF0891B2, 0xFFDB2777, 0xFF4D7C0F)
 
@@ -64,13 +64,23 @@ sealed class Screen {
     data class Browser(val title: String, val url: String) : Screen()
 }
 
-/** Ad placement hooks. No ad SDK is wired yet; these render nothing. */
 object Ads {
-    fun onPlayerOpened() { /* interstitial hook */ }
+    var enabled by mutableStateOf(false)
+    var act: MainActivity? = null
+    fun onPlayerOpened() { }
 }
 
 @Composable
-fun AdSlot(placement: String) { /* banner placement, empty for now */ }
+fun AdSlot(placement: String) {
+    val a = Ads.act
+    if (Ads.enabled && AdsManager.ready && a != null) {
+        AndroidView(modifier = Modifier.fillMaxWidth(), factory = { c ->
+            val v = AdsManager.bannerView(a) ?: View(c)
+            (v.parent as? ViewGroup)?.removeView(v)
+            v
+        })
+    }
+}
 
 class MainActivity : ComponentActivity() {
     var fsView by mutableStateOf<View?>(null)
@@ -81,6 +91,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Repo.init(this)
+        if (!Integrity.ok(this)) {
+            setContent { Box(Modifier.fillMaxSize().background(BG), contentAlignment = Alignment.Center) {
+                Text("هذه النسخة غير أصلية. حمّل التطبيق الرسمي من الموقع.", color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+            } }
+            return
+        }
+        Ads.act = this
         window.statusBarColor = 0xFF0B0F17.toInt()
         window.navigationBarColor = 0xFF141B29.toInt()
         checkUpdate(false)
@@ -168,24 +185,31 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppRoot(act: MainActivity) {
-    var data by remember { mutableStateOf<AppData?>(Repo.cached() ?: Repo.bundled()) }
+    var base by remember { mutableStateOf(Repo.cached() ?: Repo.bundled()) }
+    var remote by remember { mutableStateOf(Remote.cached()) }
     var matches by remember { mutableStateOf<List<Match>?>(null) }
     var failed by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember { mutableStateOf("home") }
     var screen by remember { mutableStateOf<Screen?>(null) }
     var reload by remember { mutableStateOf(0) }
     LaunchedEffect(reload) {
         Repo.pool.execute {
-            try { val d = Repo.loadConfig(); act.runOnUiThread { data = d } } catch (e: Exception) {}
+            try { val d = Repo.loadConfig(); act.runOnUiThread { base = d } } catch (e: Exception) {}
+        }
+        Repo.pool.execute {
+            try { val r = Remote.fetch(); act.runOnUiThread { remote = r } } catch (e: Exception) {}
         }
         Repo.pool.execute {
             val m = Repo.loadMatches()
             act.runOnUiThread { matches = m; failed = m.isEmpty() }
         }
     }
-    val d = data!!
+    ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
+    Ads.enabled = remote.adsEnabled
+    if (remote.adsEnabled) AdsManager.start(act)
+    val d = base.withRemote(remote)
     BackHandler(enabled = screen != null) { screen = null }
-    BackHandler(enabled = screen == null && tab != 0) { tab = 0 }
+    BackHandler(enabled = screen == null && tab != "home") { tab = "home" }
     val s = screen
     if (s != null) {
         when (s) {
@@ -195,18 +219,25 @@ fun AppRoot(act: MainActivity) {
         }
         return
     }
+    val all = mapOf("home" to ("الرئيسية" to "\u2302"), "matches" to ("المباريات" to "\uD83D\uDCC5"), "channels" to ("القنوات" to "\uD83D\uDCFA"),
+        "videos" to ("الفيديو" to "\u25B6"), "more" to ("المزيد" to "\u2630"))
+    val ids = remote.tabs.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") }
+    val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
         containerColor = BG,
         bottomBar = {
-            NavigationBar(containerColor = CARD) {
-                val items = listOf("الرئيسية" to "\u2302", "المباريات" to "\uD83D\uDCC5", "القنوات" to "\uD83D\uDCFA", "الفيديو" to "\u25B6", "المزيد" to "\u2630")
-                items.forEachIndexed { i, (l, ic) ->
-                    NavigationBarItem(
-                        selected = tab == i, onClick = { tab = i },
-                        icon = { Text(ic, fontSize = 20.sp) },
-                        label = { Text(l, fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(selectedIconColor = ACC, selectedTextColor = ACC, indicatorColor = Color(0xFF1A2A22), unselectedIconColor = MUTED, unselectedTextColor = MUTED)
-                    )
+            Column {
+                AdSlot("bottom_banner")
+                NavigationBar(containerColor = CARD) {
+                    ids.forEach { id ->
+                        val (l, ic) = all[id]!!
+                        NavigationBarItem(
+                            selected = cur == id, onClick = { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } },
+                            icon = { Text(ic, fontSize = 20.sp) },
+                            label = { Text(l, fontSize = 11.sp) },
+                            colors = NavigationBarItemDefaults.colors(selectedIconColor = ACC, selectedTextColor = ACC, indicatorColor = Color(0xFF1A2A22), unselectedIconColor = MUTED, unselectedTextColor = MUTED)
+                        )
+                    }
                 }
             }
         }
@@ -216,12 +247,12 @@ fun AppRoot(act: MainActivity) {
                 if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url)
             }
             val openVideo: (Video) -> Unit = { v -> screen = Screen.Play(v.title, "yt", v.id) }
-            when (tab) {
-                0 -> HomeScreen(d, matches, openChannel, openVideo, { tab = 1 }, { tab = 2 }, { tab = 3 })
-                1 -> MatchesScreen(matches, failed) { reload++ }
-                2 -> ChannelsScreen(d, openChannel)
-                3 -> VideosScreen(d, openVideo)
-                else -> MoreScreen(act)
+            when (cur) {
+                "home" -> HomeScreen(d, remote, matches, openChannel, openVideo, { tab = "matches" }, { tab = "channels" }, { tab = "videos" }, { screen = Screen.Browser("كينج كورة", it) })
+                "matches" -> MatchesScreen(matches, failed) { reload++ }
+                "channels" -> ChannelsScreen(d, openChannel)
+                "videos" -> VideosScreen(d, openVideo)
+                else -> MoreScreen(act, remote)
             }
         }
     }
@@ -285,17 +316,20 @@ fun MatchCard(m: Match) {
 }
 
 @Composable
-fun HomeScreen(d: AppData, matches: List<Match>?, openCh: (Channel) -> Unit, openVid: (Video) -> Unit, goM: () -> Unit, goC: () -> Unit, goV: () -> Unit) {
+fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) -> Unit, openVid: (Video) -> Unit, goM: () -> Unit, goC: () -> Unit, goV: () -> Unit, openUrl: (String) -> Unit) {
     val today = Repo.cairoKey(System.currentTimeMillis())
     val todays = matches?.filter { Repo.cairoKey(it.time) == today }
     Column(Modifier.fillMaxSize()) {
         Header(d.siteName)
         LazyColumn(Modifier.weight(1f)) {
-            item { SectionTitle("مباريات اليوم", goM) }
+            if (rm.notice.isNotEmpty()) item { Text(rm.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp)) }
+            if (rm.bannerText.isNotEmpty()) item { Text(rm.bannerText, color = BG, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(ACC).clickable { if (rm.bannerUrl.isNotEmpty()) openUrl(rm.bannerUrl) }.padding(14.dp)) }
+            item { SectionTitle(rm.t("home_matches", "مباريات اليوم"), goM) }
             if (todays == null) item { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)) }
             else if (todays.isEmpty()) item { Text("لا توجد مباريات اليوم", color = MUTED, modifier = Modifier.padding(16.dp)) }
             else items(todays.take(6)) { MatchCard(it) }
-            item { SectionTitle("القنوات", goC) }
+            item { SectionTitle(rm.t("home_channels", "القنوات"), goC) }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
                     items(d.channels.take(12)) { c ->
@@ -306,7 +340,7 @@ fun HomeScreen(d: AppData, matches: List<Match>?, openCh: (Channel) -> Unit, ope
                     }
                 }
             }
-            item { SectionTitle("أحدث الفيديوهات", goV) }
+            item { SectionTitle(rm.t("home_videos", "أحدث الفيديوهات"), goV) }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
                     items(d.videos.take(10)) { v -> VideoCard(v, Modifier.width(210.dp).padding(end = 8.dp)) { openVid(v) } }
@@ -399,7 +433,7 @@ fun VideosScreen(d: AppData, open: (Video) -> Unit) {
 }
 
 @Composable
-fun MoreScreen(act: MainActivity) {
+fun MoreScreen(act: MainActivity, rm: Remote) {
     Column(Modifier.fillMaxSize()) {
         Header("المزيد")
         @Composable fun Row1(t: String, sub: String, f: () -> Unit) {
@@ -413,7 +447,7 @@ fun MoreScreen(act: MainActivity) {
             act.share("كينج كورة: جدول المباريات والقنوات الرسمية والملخصات في مكان واحد\n$SITE_URL\nحمّل التطبيق: $APK_URL")
         }
         Row1("التحقق من التحديث", if (act.updateMsg.isNotEmpty()) act.updateMsg else "الإصدار الحالي ${BuildConfig.VERSION_NAME}") { act.checkUpdate(true) }
-        Row1("عن التطبيق", "كينج كورة. مصادر رسمية فقط: مباريات من ESPN، وقنوات ويوتيوب الرسمية، وروابط المنصات الرسمية.") {}
+        Row1("عن التطبيق", rm.t("about", "كينج كورة. مصادر رسمية فقط.")) {}
         Spacer(Modifier.weight(1f))
         AdSlot("more_banner")
     }

@@ -1,0 +1,57 @@
+package com.kingkora.app
+
+import org.json.JSONObject
+
+const val REMOTE_URL = "https://barq-ci-agent.github.io/kingkora/remote.json"
+
+/** Remote-controlled settings. Edit remote.json on the Pages site and the app applies it on next open. */
+data class Remote(
+    val adsEnabled: Boolean = false,
+    val interstitialEvery: Int = 4,
+    val accent: String = "#22c55e",
+    val tabs: List<String> = listOf("home", "matches", "channels", "videos", "more"),
+    val texts: Map<String, String> = emptyMap(),
+    val bannerText: String = "",
+    val bannerUrl: String = "",
+    val notice: String = "",
+    val channels: String = "",
+    val servers: String = "",
+    val videos: String = ""
+) {
+    fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
+
+    companion object {
+        fun parse(s: String): Remote {
+            val j = JSONObject(s)
+            val tabs = ArrayList<String>()
+            j.optJSONArray("tabs")?.let { for (i in 0 until it.length()) tabs.add(it.getString(i)) }
+            val tx = HashMap<String, String>()
+            j.optJSONObject("texts")?.let { o -> for (k in o.keys()) tx[k] = o.optString(k) }
+            val b = j.optJSONObject("banner")
+            return Remote(
+                j.optBoolean("adsEnabled", false), j.optInt("interstitialEvery", 4), j.optString("accent", "#22c55e"),
+                if (tabs.isEmpty()) Remote().tabs else tabs, tx,
+                b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
+                j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", "")
+            )
+        }
+        fun cached(): Remote = try {
+            Repo.ctx.getSharedPreferences("kk", 0).getString("remote", null)?.let { parse(it) } ?: Remote()
+        } catch (e: Exception) { Remote() }
+        fun fetch(): Remote {
+            val raw = http("$REMOTE_URL?t=${System.currentTimeMillis()}", "KingKora/2.0")
+            val r = parse(raw)
+            Repo.ctx.getSharedPreferences("kk", 0).edit().putString("remote", raw).apply()
+            return r
+        }
+    }
+}
+
+/** Applies remote channel/server/video overrides on top of the site config. */
+fun AppData.withRemote(r: Remote): AppData {
+    fun lines(s: String) = s.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }.map { l -> l.split("|").map { it.trim() } }
+    val ch = if (r.channels.isNotBlank()) lines(r.channels).filter { it.size >= 4 }.map { Channel(it[0], it[1], it[2], it[3], it.getOrElse(4) { "" }) } else channels
+    val sv = if (r.servers.isNotBlank()) lines(r.servers).filter { it.size >= 4 }.map { Server(it[0], it[1], it[2], it[3]) } else servers
+    val vd = if (r.videos.isNotBlank()) lines(r.videos).filter { it.size >= 3 }.map { Video(it[0], it[1], it[2]) } else videos
+    return copy(channels = ch, servers = sv, videos = vd, siteName = r.t("app_title", siteName))
+}

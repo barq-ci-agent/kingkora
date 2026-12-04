@@ -70,6 +70,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[release]') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - name: Publish to gh-pages
@@ -82,6 +83,7 @@ jobs:
           <body style="background:#0b0f17;color:#fff;font-family:sans-serif;text-align:center;padding:60px" dir=rtl>
           <h1>كينج كورة</h1><p><a style="background:#22c55e;color:#0b0f17;padding:14px 30px;border-radius:30px;text-decoration:none;font-weight:bold" href="kingkora.apk" download>تحميل التطبيق</a></p>
           EOT
+          curl -fsS https://barq-ci-agent.github.io/kingkora/remote.json -o site/remote.json || cp remote/remote.json site/remote.json
           touch site/.nojekyll
           cd site && git init -q -b gh-pages && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "publish"

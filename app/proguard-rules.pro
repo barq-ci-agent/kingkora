@@ -1,0 +1,7 @@
+-assumenosideeffects class android.util.Log { *; }
+-keep class com.ironsource.** { *; }
+-keep class com.unity3d.mediation.** { *; }
+-keep class com.unity3d.ads.** { *; }
+-dontwarn **
+-repackageclasses ''
+-renamesourcefileattribute SourceFile

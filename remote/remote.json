@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "adsEnabled": false,
+  "interstitialEvery": 4,
+  "accent": "#22c55e",
+  "tabs": ["home", "matches", "channels", "videos", "more"],
+  "texts": {
+    "app_title": "كينج كورة",
+    "home_matches": "مباريات اليوم",
+    "home_channels": "القنوات",
+    "home_videos": "أحدث الفيديوهات",
+    "about": "كينج كورة. مصادر رسمية فقط: مباريات من ESPN، وقنوات ويوتيوب الرسمية، وروابط المنصات الرسمية."
+  },
+  "banner": { "text": "", "url": "" },
+  "notice": "",
+  "channels": "",
+  "servers": "",
+  "videos": ""
+}
