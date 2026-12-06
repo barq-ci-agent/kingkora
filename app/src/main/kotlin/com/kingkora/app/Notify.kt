@@ -130,12 +130,15 @@ class MatchWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
         val lead = Notify.lead(c) * 60_000L
         val p = Notify.prefs(c)
         val sent = HashSet(p.getStringSet("sent", emptySet()) ?: emptySet())
+        var posted = 0
         for (m in ms) {
+            if (posted >= 4) break
             if (m.state != "pre") continue
             val left = m.time - now
             if (left <= 0 || left > lead) continue
             if (sent.contains(m.id)) continue
             sent.add(m.id)
+            posted++
             Notify.post(c, m.id.hashCode(), Notify.CH_MATCH, "مباراة بعد " + (left / 60_000L).coerceAtLeast(1) + " دقيقة",
                 m.home + " × " + m.away + " - " + m.league + " - " + Repo.timeLabel(m.time) + if (m.tv.isNotEmpty()) " - " + m.tv else "")
         }
