@@ -161,6 +161,11 @@ jobs:
         with: { name: shots-ads, path: shots-ads }
   deploy:
     needs: build
+    permissions:
+      contents: write
+    env:
+      # One place for the public base URL used in version.json.
+      BASE_URL: https://kingkora-app.pages.dev
     if: contains(github.event.head_commit.message, '[release]') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -171,6 +176,8 @@ jobs:
           name: apk
           path: ${{ runner.temp }}/dist
       - name: Publish to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           VC=$(grep -oE 'versionCode[[:space:]]+[0-9]+' app/build.gradle | grep -oE '[0-9]+' | head -1)
@@ -183,7 +190,12 @@ jobs:
           git checkout gh-pages
           cp "${{ runner.temp }}/dist/kingkora.apk" .
           cp "${{ runner.temp }}/dist/kingkora-tv.apk" .
-          printf '{"versionCode":%s,"versionName":"%s","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk","tvUrl":"https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk","tvVersionCode":%s,"pcUrl":"https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe","pcVersion":"%s"}\n' "$VC" "$VN" "$VC" "$VN" > version.json
+          REL="https://github.com/${{ github.repository }}/releases/download/v${VN}"
+          gh release create "v${VN}" --title "v${VN}" --notes "King Kora ${VN}" 2>/dev/null || true
+          cp "${{ runner.temp }}/dist/kingkora.apk" "${{ runner.temp }}/kingkora-${VC}.apk"
+          cp "${{ runner.temp }}/dist/kingkora-tv.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk"
+          gh release upload "v${VN}" "${{ runner.temp }}/kingkora-${VC}.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk" --clobber
+          printf '{"versionCode":%s,"versionName":"%s","url":"%s/kingkora-%s.apk","tvUrl":"%s/kingkora-tv-%s.apk","tvVersionCode":%s,"pcUrl":"%s/kingkora-setup.exe","pcVersion":"%s"}\n' "$VC" "$VN" "$REL" "$VC" "$REL" "$VC" "$VC" "$BASE_URL" "$VN" > version.json
           if [ -d web ]; then
             cp -f web/index.html web/admin.html . 2>/dev/null || true
             mkdir -p assets && cp -rf web/assets/. assets/ 2>/dev/null || true

@@ -2,7 +2,7 @@ package com.kingkora.app
 
 import org.json.JSONObject
 
-val REMOTE_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS9yZW1vdGUuanNvbg==")
+val REMOTE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3JlbW90ZS5qc29u")
 
 /** Remote-controlled settings. Edit remote.json on the Pages site and the app applies it on next open. */
 data class Remote(

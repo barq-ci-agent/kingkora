@@ -13,9 +13,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
 val SITE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS10di5ibG9nc3BvdC5jb20v")
-val APK_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS9raW5na29yYS5hcGs=")
-val TV_APK_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS9raW5na29yYS10di5hcGs=")
-val VERSION_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS92ZXJzaW9uLmpzb24=")
+val APK_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2tpbmdrb3JhLmFwaw==")
+val TV_APK_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2tpbmdrb3JhLXR2LmFwaw==")
+val VERSION_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3ZlcnNpb24uanNvbg==")
 val ESPN = Obf.s("aHR0cHM6Ly9zaXRlLmFwaS5lc3BuLmNvbS9hcGlzL3NpdGUvdjIvc3BvcnRzL3NvY2Nlci9hbGwv")
 
 data class Channel(val name: String, val cat: String, val logo: String, val url: String, val desc: String)
