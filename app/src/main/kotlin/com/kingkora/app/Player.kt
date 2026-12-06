@@ -21,6 +21,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -232,20 +234,22 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
                 modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(20.dp)).background(ACC).clickable { err = null; player.prepare(); player.play() }.padding(horizontal = 20.dp, vertical = 8.dp))
         }
         if (controls) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 8.dp)) {
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(fmt(pos), color = Color.White, fontSize = 12.sp)
                     Slider(value = if (dur > 0) pos.toFloat() / dur else 0f, onValueChange = { lastTouch = System.currentTimeMillis(); player.seekTo((it * dur).toLong()) },
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp), colors = SliderDefaults.colors(thumbColor = ACC, activeTrackColor = ACC))
                     Text(if (player.isCurrentMediaItemLive) "مباشر" else fmt(dur), color = Color.White, fontSize = 12.sp)
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    CtlBtn("\u2190", 20) { onFull(false) }
                     CtlBtn(if (playing) "\u23F8" else "\u25B6", 22) { if (player.isPlaying) player.pause() else player.play(); lastTouch = System.currentTimeMillis() }
-                    CtlBtn("\u23EA 10") { player.seekTo((player.currentPosition - 10000).coerceAtLeast(0)); lastTouch = System.currentTimeMillis() }
-                    CtlBtn("10 \u23E9") { player.seekTo(player.currentPosition + 10000); lastTouch = System.currentTimeMillis() }
+                    CtlBtn("\u23EA 10", 14) { player.seekTo((player.currentPosition - 10000).coerceAtLeast(0)); lastTouch = System.currentTimeMillis() }
+                    CtlBtn("10 \u23E9", 14) { player.seekTo(player.currentPosition + 10000); lastTouch = System.currentTimeMillis() }
                     Spacer(Modifier.weight(1f))
                     Box {
-                        CtlBtn(if (speed == 1f) "1x" else "${speed}x") { sOpen = true; lastTouch = System.currentTimeMillis() }
+                        CtlBtn(if (speed == 1f) "1x" else "${speed}x", 14) { sOpen = true; lastTouch = System.currentTimeMillis() }
                         DropdownMenu(expanded = sOpen, onDismissRequest = { sOpen = false }) {
                             listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { sp2 ->
                                 DropdownMenuItem(text = { Text(if (sp2 == 1f) "عادي" else "${sp2}x") }, onClick = {
@@ -255,7 +259,7 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
                         }
                     }
                     Box {
-                        CtlBtn(if (maxH == 0) "الجودة" else "${maxH}p", 14) { qOpen = true; lastTouch = System.currentTimeMillis() }
+                        CtlBtn(if (maxH == 0) "الجودة" else "${maxH}p", 13) { qOpen = true; lastTouch = System.currentTimeMillis() }
                         DropdownMenu(expanded = qOpen, onDismissRequest = { qOpen = false }) {
                             DropdownMenuItem(text = { Text("تلقائي") }, onClick = {
                                 maxH = 0
@@ -275,12 +279,10 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
                             }
                         }
                     }
-                    if (Build.VERSION.SDK_INT >= 26) CtlBtn("PiP", 14) { try { act.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build()) } catch (e: Exception) {} }
-                    CtlBtn("\u21BB") { act.toggleRotate() }
-                    CtlBtn("\u2190", 20) { onFull(false) }
                     CtlBtn(if (full) "\u2715" else "\u26F6", 20) { onFull(!full) }
                 }
             }
+          }
         }
     }
 }
