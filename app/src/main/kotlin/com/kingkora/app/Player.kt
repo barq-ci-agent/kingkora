@@ -95,10 +95,10 @@ fun CtlBtn(label: String, size: Int = 18, onClick: () -> Unit) {
 @Composable
 fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean) -> Unit, modifier: Modifier, onFail: (() -> Unit)? = null, onOk: (() -> Unit)? = null) {
     val ctx = LocalContext.current
-    // Fast start: small buffers, start on a low bitrate, then let ABR climb once the picture is up.
-    val selector = remember(url) { DefaultTrackSelector(ctx).apply {
-        setParameters(buildUponParameters().setMaxVideoBitrate(900_000).setForceHighestSupportedBitrate(false))
-    } }
+    // Adaptive selection with no hard bitrate ceiling: a cap can exclude every variant a live stream
+    // offers (all Al Jazeera routes start above 900k), and then no picture ever appears. ABR already
+    // starts on the lightest variant and climbs.
+    val selector = remember(url) { DefaultTrackSelector(ctx) }
     val t0 = remember(url) { SystemClock.elapsedRealtime() }
     val player = remember(url) {
         val sp = ctx.getSharedPreferences("kk", 0)

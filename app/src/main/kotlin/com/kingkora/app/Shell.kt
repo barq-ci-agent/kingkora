@@ -111,3 +111,29 @@ object Shell {
         return parseSections(org.json.JSONArray(org.json.JSONObject(sb.toString()).getJSONArray("sections").toString()))
     }
 }
+
+/**
+ * Backup stream addresses for channels whose official stream has more than one route.
+ * Appended after the panel's own servers, so a dead route never leaves the channel unusable.
+ */
+object Fallback {
+    private val AJM = listOf(
+        "https://live-hls-web-ajm.getaj.net/AJM/index.m3u8",
+        "https://live-hls-web-ajm.getaj.net/AJM/02.m3u8",
+        "https://live-hls-web-ajm.getaj.net/AJM/04.m3u8"
+    )
+    private val AJA = listOf(
+        "https://live-hls-web-aja.getaj.net/AJA/index.m3u8",
+        "https://live-hls-web-aja.getaj.net/AJA/02.m3u8",
+        "https://live-hls-web-aja.getaj.net/AJA/03.m3u8"
+    )
+    fun forChannel(name: String): List<Server> {
+        val n = name.replace("\u200f", "").trim()
+        val urls = when {
+            n.contains("مباشر") && n.contains("جزيرة") -> AJM
+            n.contains("جزيرة") -> AJA
+            else -> emptyList()
+        }
+        return urls.mapIndexed { i, u -> Server(n, if (i == 0) "الرئيسي (احتياطي)" else "احتياطي " + (i + 1), "hls", u) }
+    }
+}

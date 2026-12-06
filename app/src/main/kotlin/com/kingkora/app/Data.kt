@@ -250,5 +250,9 @@ object Repo {
         return if (m != null) av[m.groupValues[1]] ?: "" else ""
     }
 
-    fun serversFor(d: AppData, c: Channel) = d.servers.filter { it.channel.equals(c.name, true) }
+    fun serversFor(d: AppData, c: Channel): List<Server> {
+        val own = d.servers.filter { it.channel.equals(c.name, true) }
+        // The panel's servers first, then any known backup routes, without repeating an address.
+        return (own + Fallback.forChannel(c.name)).distinctBy { it.value }
+    }
 }
