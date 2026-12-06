@@ -73,6 +73,7 @@ val BADGE = listOf(0xFF16A34A, 0xFF2563EB, 0xFFD97706, 0xFF9333EA, 0xFFDC2626, 0
 sealed class Screen {
     data class Watch(val channel: Channel) : Screen()
     data class Browser(val title: String, val url: String) : Screen()
+    data class Detail(val id: String) : Screen()
 }
 
 object Net {
@@ -111,12 +112,16 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
     save = { s -> when (s) {
         is Screen.Watch -> arrayListOf("w", s.channel.name, s.channel.cat, s.channel.logo, s.channel.url, s.channel.desc)
         is Screen.Browser -> arrayListOf("b", s.title, s.url)
+        is Screen.Detail -> arrayListOf("d", s.id)
         null -> arrayListOf("n") } },
     restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
         when (l[0]) {
             "w" -> Screen.Watch(Channel(l[1], l[2], l[3], l[4], l[5]))
             "b" -> Screen.Browser(l[1], l[2])
+            "d" -> Screen.Detail(l[1])
             else -> null } })
+
+object Nav { var openMatch: (Match) -> Unit = {} }
 
 object TvMode {
     var on by mutableStateOf(false)
@@ -396,17 +401,20 @@ fun AppRoot(act: MainActivity) {
     val d = base.withRemote(remote).noYt()
     BackHandler(enabled = screen != null) { screen = null }
     BackHandler(enabled = screen == null && tab != "home") { tab = "home" }
+    Nav.openMatch = { m -> screen = Screen.Detail(m.id) }
+    val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
     val s = screen
     if (s != null) {
         when (s) {
             is Screen.Watch -> WatchScreen(act, d, s.channel, { screen = null })
             is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
+            is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, d, openChannelDirect, { screen = null })
         }
         return
     }
     val all = mapOf("home" to ("الرئيسية" to Icons.Filled.Home), "matches" to ("المباريات" to Icons.Filled.DateRange), "channels" to ("القنوات" to Icons.Filled.List),
-        "more" to ("المزيد" to Icons.Filled.Menu))
-    val ids = remote.tabs.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") }
+        "search" to ("البحث" to Icons.Filled.Search), "more" to ("المزيد" to Icons.Filled.Menu))
+    val ids = listOf("home", "matches", "channels", "search", "more").filter { it == "search" || it == "more" || remote.tabs.contains(it) }
     val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
         containerColor = BG,
@@ -445,6 +453,7 @@ fun AppRoot(act: MainActivity) {
                 "home" -> HomeScreen(d, remote, matches, openChannel, { tab = "matches" }, { tab = "channels" }, { screen = Screen.Browser("كينج كورة", it) })
                 "matches" -> MatchesScreen(matches, failed) { reload++ }
                 "channels" -> ChannelsScreen(d, openChannel)
+                "search" -> SearchScreen(d, matches, openChannel)
                 else -> MoreScreen(act, remote)
             }
         }
@@ -483,7 +492,7 @@ fun Logo(url: String, name: String, size: Int = 44) {
 fun MatchCard(m: Match) {
     val live = m.state == "in"; val fin = m.state == "post"
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
-        .then(if (live) Modifier.background(Color(0xFF1A2A22)) else Modifier).padding(12.dp)) {
+        .then(if (live) Modifier.background(Color(0xFF1A2A22)) else Modifier).kclick { Nav.openMatch(m) }.padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Logo(m.hl, m.home, 40); Spacer(Modifier.height(4.dp))
@@ -569,26 +578,42 @@ fun Hero(m: Match?, title: String) {
 }
 
 @Composable
+fun StatusBadge(m: Match) {
+    val live = m.state == "in"; val fin = m.state == "post"
+    val bg = if (live) Color(0xFFDC2626) else if (fin) Color(0xFF475569) else ACC
+    Text(if (live) "مباشر ${m.clock}" else if (fin) "انتهت" else Repo.timeLabel(m.time),
+        color = if (live || fin) Color.White else BG, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(bg).padding(horizontal = 8.dp, vertical = 3.dp))
+}
+
+@Composable
+fun TeamLine(logo: String, name: String, score: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Logo(logo, name, 30)
+        Spacer(Modifier.width(8.dp))
+        Text(name, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (score.isNotEmpty()) Text(score, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
 fun PosterMatch(m: Match, modifier: Modifier = Modifier) {
     val live = m.state == "in"; val fin = m.state == "post"
-    Column(modifier.clip(RoundedCornerShape(18.dp))
+    Column(modifier.height(176.dp).clip(RoundedCornerShape(18.dp))
         .background(Brush.verticalGradient(listOf(if (live) Color(0xFF173B2A) else Color(0xFF1C2638), Color(0xFF0F1522))))
-        .kclick { }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(20.dp), contentAlignment = Alignment.Center) {
-            if (live) LiveBadge() else Text(if (fin) "انتهت" else Repo.dayLabel(Repo.cairoKey(m.time)), color = MUTED, fontSize = 10.sp, maxLines = 1)
+        .kclick { Nav.openMatch(m) }.padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            StatusBadge(m)
+            Spacer(Modifier.weight(1f))
+            Text(m.league, color = MUTED, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 72.dp))
         }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Logo(m.hl, m.home, 46)
-            Text(if (live || fin) "${m.hs}:${m.aws}" else Repo.timeLabel(m.time), color = if (live || fin) Color.White else ACC, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(horizontal = 6.dp))
-            Logo(m.al, m.away, 46)
-        }
+        Spacer(Modifier.height(12.dp))
+        TeamLine(m.hl, m.home, if (live || fin) m.hs else "")
         Spacer(Modifier.height(8.dp))
-        Text(m.home, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(m.away, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(m.league, color = MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = if (m.tv.isNotEmpty()) ACC else MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TeamLine(m.al, m.away, if (live || fin) m.aws else "")
+        Spacer(Modifier.weight(1f))
+        Text(Repo.dayLabel(Repo.cairoKey(m.time)), color = MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = if (m.tv.isNotEmpty()) ACC else MUTED, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -598,7 +623,7 @@ fun MatchRow(title: String, list: List<Match>, goAll: (() -> Unit)? = null) {
     Column {
         SectionTitle(title, goAll)
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-            items(list.take(14)) { m -> PosterMatch(m, Modifier.width(if (TvMode.on) 190.dp else 160.dp).padding(end = 10.dp)) }
+            items(list.take(14)) { m -> PosterMatch(m, Modifier.width(if (TvMode.on) 210.dp else 176.dp).padding(end = 10.dp)) }
         }
     }
 }
@@ -703,6 +728,66 @@ fun ChannelsScreen(d: AppData, open: (Channel) -> Unit) {
 }
 
 @Composable
+fun InfoRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = MUTED, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun DetailScreen(m: Match?, d: AppData, openCh: (Channel) -> Unit, back: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(BG)) {
+        TopBar(m?.league ?: "تفاصيل المباراة", back)
+        if (m == null) { Text("المباراة غير متاحة الآن", color = MUTED, modifier = Modifier.padding(16.dp)); return }
+        LazyColumn(Modifier.weight(1f)) {
+            item { Hero(m, "") }
+            item { InfoRow("الحالة", if (m.state == "in") "مباشر ${m.clock}" else if (m.state == "post") "انتهت" else "لم تبدأ") }
+            item { InfoRow("الموعد (بتوقيت القاهرة)", Repo.dayLabel(Repo.cairoKey(m.time)) + " - " + Repo.timeLabel(m.time)) }
+            item { InfoRow("البطولة", m.league) }
+            item { InfoRow("القناة الناقلة", if (m.tv.isNotEmpty()) m.tv else "غير معلنة") }
+            item { SectionTitle("القنوات الرسمية") }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    items(d.channels.take(14)) { c -> ChannelTile(d, c, openCh, Modifier.width(if (TvMode.on) 150.dp else 124.dp).padding(end = 10.dp)) }
+                }
+            }
+            item { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+}
+
+@Composable
+fun SearchScreen(d: AppData, matches: List<Match>?, openCh: (Channel) -> Unit) {
+    var q by rememberSaveable { mutableStateOf("") }
+    val qq = q.trim()
+    val ms = if (qq.length < 2) emptyList() else (matches ?: emptyList()).filter { it.home.contains(qq, true) || it.away.contains(qq, true) || it.league.contains(qq, true) }.take(30)
+    val chs = if (qq.isEmpty()) emptyList() else d.channels.filter { it.name.contains(qq, true) || it.cat.contains(qq, true) }
+    Column(Modifier.fillMaxSize()) {
+        Header("البحث")
+        OutlinedTextField(value = q, onValueChange = { q = it }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(12.dp),
+            placeholder = { Text("ابحث عن فريق أو بطولة أو قناة") },
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = ACC, unfocusedBorderColor = Color(0x33FFFFFF), cursorColor = ACC))
+        LazyColumn(Modifier.weight(1f)) {
+            if (qq.isEmpty()) item { Text("اكتب اسم فريق أو قناة", color = MUTED, modifier = Modifier.padding(16.dp)) }
+            else if (ms.isEmpty() && chs.isEmpty()) item { Text("لا توجد نتائج", color = MUTED, modifier = Modifier.padding(16.dp)) }
+            if (ms.isNotEmpty()) { item { SectionTitle("مباريات") }; items(ms) { MatchCard(it) } }
+            if (chs.isNotEmpty()) {
+                item { SectionTitle("قنوات") }
+                items(chs) { c ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD).kclick { openCh(c) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Logo(Repo.logoFor(d, c), c.name, 40)
+                        Spacer(Modifier.width(12.dp))
+                        Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(c.cat, color = MUTED, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun MoreScreen(act: MainActivity, rm: Remote) {
     Column(Modifier.fillMaxSize()) {
         Header("المزيد")
@@ -737,12 +822,13 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
     var vid by remember { mutableStateOf<String?>(null) }
     var full by remember { mutableStateOf(false) }
     var retry by remember { mutableStateOf(0) }
-    val s = servers[sel]
+    var trying by remember { mutableStateOf("") }
+    val s = servers[sel.coerceIn(0, servers.lastIndex)]
     val native = s.type == "hls" || s.type == "mp4"
     BackHandler(enabled = full) { full = false; act.setFull(false) }
     DisposableEffect(Unit) { onDispose { act.setFull(false) } }
     if (full && native) {
-        NativePlayer(act, s.value, true, { full = it; act.setFull(it) }, Modifier.fillMaxSize())
+        NativePlayer(act, s.value, true, { full = it; act.setFull(it) }, Modifier.fillMaxSize(), null)
         return
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -751,7 +837,10 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
         if (s.type == "link") {
             Text("هذا المصدر يفتح في المتصفح الداخلي", color = MUTED, modifier = Modifier.padding(16.dp))
         } else if (native) {
-            key(retry) { NativePlayer(act, s.value, false, { full = it; act.setFull(it) }, Modifier.fillMaxWidth().aspectRatio(16f / 9f)) }
+            key(retry, s.value) { NativePlayer(act, s.value, false, { full = it; act.setFull(it) }, Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+                { if (sel < servers.lastIndex) { trying = "تعذر ${s.name}، بنجرب ${servers[sel + 1].name}…"; sel++ } else trying = "كل السيرفرات لا تعمل الآن" },
+                { trying = "" }) }
+            if (trying.isNotEmpty()) Text(trying, color = Color(0xFFFBBF24), fontSize = 12.sp, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp))
         } else {
             Text("هذا المصدر غير مدعوم", color = MUTED, modifier = Modifier.padding(16.dp))
         }
@@ -761,7 +850,7 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (i == sel) ACC.copy(alpha = 0.18f) else CARD)
                     .border(if (i == sel) 1.dp else 0.dp, if (i == sel) ACC else Color.Transparent, RoundedCornerShape(14.dp))
-                    .kclick { sel = i; vid = null }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    .kclick { sel = i; vid = null; trying = "" }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(34.dp).clip(CircleShape).background(if (i == sel) ACC else Color(0xFF243044)), contentAlignment = Alignment.Center) {
                         Text("\u25B6", color = if (i == sel) BG else Color.White, fontSize = 14.sp)
                     }

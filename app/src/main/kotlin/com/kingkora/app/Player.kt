@@ -53,10 +53,14 @@ fun CtlBtn(label: String, size: Int = 18, onClick: () -> Unit) {
 
 /** Our own player UI on top of ExoPlayer, for official HLS/MP4 sources. */
 @Composable
-fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean) -> Unit, modifier: Modifier) {
+fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean) -> Unit, modifier: Modifier, onFail: (() -> Unit)? = null, onOk: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val player = remember(url) {
-        ExoPlayer.Builder(ctx).build().apply { setMediaItem(MediaItem.fromUri(url)); prepare(); playWhenReady = true }
+        val sp = ctx.getSharedPreferences("kk", 0)
+        val start = sp.getLong("pos_" + url.hashCode(), 0L)
+        ExoPlayer.Builder(ctx)
+            .setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(2500, 20000, 1000, 2000).build())
+            .build().apply { setMediaItem(MediaItem.fromUri(url)); if (start > 5000) seekTo(start); prepare(); playWhenReady = true }
     }
     var playing by remember { mutableStateOf(true) }
     var pos by remember { mutableStateOf(0L) }
@@ -74,10 +78,14 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
         val l = object : Player.Listener {
             override fun onIsPlayingChanged(p: Boolean) { playing = p }
             override fun onPlaybackStateChanged(s: Int) { buffering = s == Player.STATE_BUFFERING }
-            override fun onPlayerError(e: PlaybackException) { err = "تعذر تشغيل هذا المصدر" }
+            override fun onPlayerError(e: PlaybackException) { if (onFail != null) onFail() else err = "تعذر تشغيل هذا المصدر" }
+            override fun onRenderedFirstFrame() { onOk?.invoke() }
         }
         player.addListener(l)
-        onDispose { player.removeListener(l); player.release() }
+        onDispose {
+            try { if (!player.isCurrentMediaItemLive && player.currentPosition > 5000) ctx.getSharedPreferences("kk", 0).edit().putLong("pos_" + url.hashCode(), player.currentPosition).apply() } catch (_: Exception) {}
+            player.removeListener(l); player.release()
+        }
     }
     LaunchedEffect(player) {
         while (true) {

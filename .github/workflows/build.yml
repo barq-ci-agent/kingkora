@@ -26,12 +26,18 @@ jobs:
           KS_PATH: ${{ runner.temp }}/kk.jks
           KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle --no-daemon assembleRelease -Ptv && cp app/build/outputs/apk/release/app-release.apk kingkora-tv.apk
+      - name: Build demo (test streams, never published)
+        env:
+          KS_PATH: ${{ runner.temp }}/kk.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle --no-daemon assembleRelease -Pdemo && cp app/build/outputs/apk/release/app-release.apk kingkora-demo.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: |
             kingkora.apk
             kingkora-tv.apk
+            kingkora-demo.apk
   test:
     needs: build
     runs-on: ubuntu-latest
@@ -56,6 +62,30 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+  test-demo:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: bash test/e2e-demo.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-demo, path: shots-demo }
   test-tv:
     needs: build
     runs-on: ubuntu-latest

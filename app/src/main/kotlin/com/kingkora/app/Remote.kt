@@ -62,8 +62,21 @@ fun AppData.withRemote(r: Remote): AppData {
 }
 
 /** The app has no YouTube content: keep only official-site channels and native (HLS/MP4) or link servers. */
-fun AppData.noYt(): AppData = copy(
-    channels = channels.filter { !it.url.contains("youtube.com", true) && !it.url.contains("youtu.be", true) },
-    servers = servers.filter { it.type == "hls" || it.type == "mp4" || it.type == "link" },
-    videos = emptyList()
-)
+fun AppData.noYt(): AppData {
+    val base = copy(
+        channels = channels.filter { !it.url.contains("youtube.com", true) && !it.url.contains("youtu.be", true) },
+        servers = servers.filter { it.type == "hls" || it.type == "mp4" || it.type == "link" },
+        videos = emptyList()
+    )
+    if (!BuildConfig.DEMO) return base
+    // Test build only: public test streams, used to exercise the player and server switching.
+    val n = "قناة تجريبية (اختبار)"
+    return base.copy(
+        channels = listOf(Channel(n, "اختبار", "", "https://test-streams.mux.dev/", "بث تجريبي لاختبار المشغل")) + base.channels,
+        servers = listOf(
+            Server(n, "سيرفر 1", "hls", "https://example.invalid/none.m3u8"),
+            Server(n, "سيرفر 2", "hls", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"),
+            Server(n, "سيرفر 3", "hls", "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8")
+        ) + base.servers
+    )
+}

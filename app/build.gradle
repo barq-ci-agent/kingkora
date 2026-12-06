@@ -11,8 +11,9 @@ android {
         applicationId 'com.kingkora.app'
         minSdk 24
         targetSdk 34
-        versionCode 9
-        versionName '2.4.0'
+        versionCode 10
+        versionName '2.4.1'
+        buildConfigField "boolean", "DEMO", project.hasProperty('demo') ? "true" : "false"
         buildConfigField "boolean", "TV", project.hasProperty('tv') ? "true" : "false"
     }
     signingConfigs {
