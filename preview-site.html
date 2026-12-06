@@ -96,8 +96,10 @@ section{position:relative;padding:72px 0}
 .dl .ico{margin-bottom:4px;background:rgba(233,185,73,.10);border-color:rgba(233,185,73,.24);color:var(--gold)}
 .dl h3{font-size:19px}
 .dl .sub{color:var(--mut);font-size:13.5px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .chip{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink);
- background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-top:8px}
+ background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.chip bdi{font-weight:600;color:var(--gold)}
 .dl .btn{margin-top:16px;width:100%}
 .dl .btn.off{background:rgba(255,255,255,.06);color:var(--mut);box-shadow:none;pointer-events:none}
 
@@ -148,9 +150,10 @@ footer a:hover{color:var(--green)}
  .burger{display:grid;place-items:center}
  .hdr .btn{display:none}
  .hero{padding:52px 0 44px}
- .stats li{flex:1 1 50%;border-inline-start:0;border-top:1px solid var(--line)}
- .stats li:nth-child(-n+2){border-top:0}
- .stats li:nth-child(even){border-inline-start:1px solid var(--line)}
+ .stats li{flex:1 1 33.33%;padding:14px 6px;border-inline-start:1px solid var(--line);border-top:0}
+ .stats li:first-child{border-inline-start:0}
+ .stats b{font-size:20px}
+ .stats span{font-size:11.5px}
  section{padding:56px 0}
 }
 </style>
@@ -268,8 +271,8 @@ const D={platforms:[
  ads:{enabled:true,top:'',bottom:''},footer:'كينج كورة © 2026'};
 const ICONS={
  android:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>',
- tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M8 21h8"/></svg>',
- pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="12" rx="2"/><path d="M2.5 20h19"/></svg>'};
+ tv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 20.5l1.6-3.5M16 20.5l-1.6-3.5"/><path d="M7 8h5"/></svg>',
+ pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10.5" rx="1.8"/><path d="M2.2 18.5h19.6l-1.4-3H3.6l-1.4 3z"/></svg>'};
 async function loadJSON(p){const t=Date.now();
  try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${p}?ref=${BRANCH}&t=${t}`,{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});if(r.ok)return JSON.parse(await r.text())}catch(e){}
  try{const r=await fetch(`${p}?t=${t}`,{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
@@ -307,10 +310,10 @@ document.querySelectorAll('.num').forEach(el=>cio.observe(el));
  document.getElementById('footTxt').textContent=s.footer||'';
  document.getElementById('plats').innerHTML=plats.map(p=>{
   const ready=!!p.url&&p.enabled!==false;
-  const meta=[p.version?'إصدار '+esc(p.version):'',p.size?esc(p.size):''].filter(Boolean).join(' · ');
+  const chips=[p.version?`<span class="chip"><bdi>${esc(p.version)}</bdi> الإصدار</span>`:'',p.size?`<span class="chip">${esc(p.size)}</span>`:''].filter(Boolean).join('');
   return `<div class="dl rv"><div class="ico">${ICONS[p.id]||ICONS.android}</div>
    <h3>${esc(p.name)}</h3><div class="sub">${esc(p.sub||'')}</div>
-   ${meta?`<span class="chip">${meta}</span>`:''}
+   ${chips?`<div class="chips">${chips}</div>`:''}
    ${ready?`<a class="btn btn-primary" href="${esc(p.url)}" download>تحميل</a>`:`<span class="btn off">قريبًا</span>`}</div>`}).join('');
  document.querySelectorAll('#plats .rv').forEach((el,i)=>{el.style.transitionDelay=(i*90)+'ms';io.observe(el)});
  if(s.ads&&s.ads.enabled!==false){
