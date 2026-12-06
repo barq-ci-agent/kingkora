@@ -26,10 +26,13 @@ adb install -r kingkora-demo.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am start -n $P/.MainActivity; sleep 25
 shot 01-home-sections
+adb shell screenrecord --size 480x960 --bit-rate 2000000 --time-limit 14 /sdcard/rec1.mp4 &
+sleep 1
 tapt "فيلم 1" first; sleep 6; shot 02-item-player-server1-fails
 sleep 8; shot 03-auto-fallback-playing
 tapt "سيرفر 3" first; sleep 8; shot 04-switched-server3
 tapt "سيرفر 2" first; sleep 6; shot 05-switched-back-server2
+adb pull /sdcard/rec1.mp4 shots-demo/player-open.mp4 >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_BACK; sleep 3; shot 06-back-home
 tapt "أفلام" first; sleep 3; shot 07-section-movies
 adb shell input keyevent KEYCODE_BACK; sleep 2
