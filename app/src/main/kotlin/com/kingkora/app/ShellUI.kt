@@ -103,7 +103,6 @@ fun ShellHome(act: MainActivity, sections: List<MediaSection>, rm: Remote, match
             if (rm.notice.isNotEmpty()) item { Text(rm.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp)) }
             if (rm.bannerText.isNotEmpty()) item { Text(rm.bannerText, color = BG, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(ACC).clickable { if (rm.bannerUrl.isNotEmpty()) openUrl(rm.bannerUrl) }.padding(14.dp)) }
-            item { Hero(matches?.firstOrNull { it.state == "in" } ?: matches?.firstOrNull { it.state == "pre" }, rm.t("app_title", "كينج كورة")) }
             if (sections.isEmpty()) {
                 item { EmptyBox("مفيش محتوى لسه", "ضيف الأفلام والمسلسلات والقنوات من لوحة التحكم وهتظهر هنا تلقائيًا") }
             }
@@ -115,7 +114,7 @@ fun ShellHome(act: MainActivity, sections: List<MediaSection>, rm: Remote, match
                     else PosterGrid(live.take(9)) { openItem(it) }
                 }
             }
-            item { Spacer(Modifier.height(14.dp)) }
+            item { Spacer(Modifier.height(110.dp)) }
         }
     }
 }
@@ -127,7 +126,7 @@ fun SectionScreen(sec: MediaSection, openItem: (MediaItem) -> Unit, back: () -> 
         if (sec.items.isEmpty()) EmptyBox("القسم فاضي", "أضف عناصر من لوحة التحكم")
         else LazyColumn(Modifier.weight(1f)) {
             item { PosterGrid(sec.items) { openItem(it) } }
-            item { Spacer(Modifier.height(14.dp)) }
+            item { Spacer(Modifier.height(110.dp)) }
         }
     }
 }

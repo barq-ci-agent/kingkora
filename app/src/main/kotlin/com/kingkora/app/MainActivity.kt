@@ -459,17 +459,15 @@ fun AppRoot(act: MainActivity) {
     all["search"] = remote.t("search", "البحث") to Icons.Filled.Search
     all["more"] = remote.t("more", "المزيد") to Icons.Filled.Menu
     sections.forEach { all[it.id] = it.title to Icons.Filled.List }
-    val wanted = (if (remote.tabs.contains("home")) remote.tabs else listOf("home")) + sections.map { it.id } + listOf("matches", "search", "more")
-    val ids = (wanted.filter { all.containsKey(it) && it != "search" }.ifEmpty { listOf("home", "more") } + listOf("more")).distinct().take(5)
+    all["more"] = remote.t("more", "الإعدادات") to Icons.Filled.Settings
+    val ids = (listOf("home", "matches") + sections.map { it.id }.filter { all.containsKey(it) }).distinct().take(4) + listOf("more")
     val cur = if (ids.contains(tab)) tab else ids.first()
-    Scaffold(
-        containerColor = BG,
-        bottomBar = {
-            Column {
-                AdSlot("bottom_banner")
+    val navBar: @Composable () -> Unit = {
+        Column {
+            AdSlot("bottom_banner")
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
                     .shadow(18.dp, RoundedCornerShape(32.dp), ambientColor = ACC, spotColor = Color.Black)
-                    .clip(RoundedCornerShape(32.dp)).background(Color(0xF2141B29))
+                    .clip(RoundedCornerShape(32.dp)).background(Color(0xCC0E1420))
                     .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(32.dp)).padding(6.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     ids.forEach { id ->
@@ -484,10 +482,14 @@ fun AppRoot(act: MainActivity) {
                         }
                     }
                 }
-            }
         }
+    }
+    Scaffold(
+        containerColor = BG,
+        bottomBar = {}
     ) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
+        Box(Modifier.padding(top = pad.calculateTopPadding()).fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
         NoticeBar(remote.notices)
         if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
             color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
@@ -508,6 +510,7 @@ fun AppRoot(act: MainActivity) {
                 }
             }
         }
+        Box(Modifier.align(Alignment.BottomCenter)) { navBar() }
         }
     }
 }
@@ -564,11 +567,11 @@ fun Logo(url: String, name: String, size: Int = 44) {
 @Composable
 fun MatchCard(m: Match) {
     val live = m.state == "in"; val fin = m.state == "post"
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
-        .then(if (live) Modifier.background(Color(0xFF1A2A22)) else Modifier).kclick { Nav.openMatch(m) }.padding(12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(if (live) listOf(Color(0xFF14301F), Color(0xFF0F1A2A)) else listOf(Color(0xFF1A2438), Color(0xFF111827))))
+        .border(1.dp, if (live) Color(0x6622C55E) else Color(0x22FFFFFF), RoundedCornerShape(20.dp)).kclick { Nav.openMatch(m) }.padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Logo(m.hl, m.home, 40); Spacer(Modifier.height(4.dp))
+                Logo(m.hl, m.home, 52); Spacer(Modifier.height(4.dp))
                 Text(m.home, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Column(Modifier.weight(0.9f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -581,7 +584,7 @@ fun MatchCard(m: Match) {
                 }
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Logo(m.al, m.away, 40); Spacer(Modifier.height(4.dp))
+                Logo(m.al, m.away, 52); Spacer(Modifier.height(4.dp))
                 Text(m.away, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -785,6 +788,7 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
                 item { Text(l, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 10.dp, 16.dp, 2.dp)) }
                 items(ms) { MatchCard(it) }
             }
+            item { Spacer(Modifier.height(110.dp)) }
         }
     }
 }
@@ -930,7 +934,7 @@ fun NotificationsScreen(act: MainActivity, back: () -> Unit) {
 @Composable
 fun MoreScreen(act: MainActivity, rm: Remote) {
     Column(Modifier.fillMaxSize()) {
-        Header("المزيد")
+        Header("الإعدادات")
         @Composable fun Row1(t: String, sub: String, f: () -> Unit) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).kclick { f() }.padding(16.dp)) {
                 Text(t, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -944,6 +948,7 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
         Row1("التحقق من التحديث", if (act.updateMsg.isNotEmpty()) act.updateMsg else "الإصدار الحالي ${BuildConfig.VERSION_NAME}") { act.checkUpdate(true) }
         Row1("الإشعارات", if (Notify.granted(act)) "تنبيه المباريات والمحتوى الجديد" else "مسموح؟ لا - اضغط للتفعيل") { Nav.notif() }
         Row1("عن التطبيق", "كينج كورة. جدول المباريات والقنوات الرسمية في مكان واحد.") {}
+        Spacer(Modifier.height(110.dp))
     }
 }
 
