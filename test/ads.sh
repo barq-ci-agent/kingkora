@@ -28,6 +28,7 @@ tapt(){ dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy;
 adb shell pm clear $P >/dev/null 2>&1 || true
 adb install -r kingkora-demo.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell settings put global kk_testsuite 0 >/dev/null 2>&1 || true
 adb shell am start -n $P/.MainActivity
 sleep 28
 shot 01-home
@@ -37,6 +38,19 @@ sleep 2; shot 04-tap-plus-4s
 sleep 3; shot 05-tap-plus-7s
 sleep 4; shot 06-tap-plus-11s
 sleep 6; shot 07-tap-plus-17s
+# LevelPlay integration test suite: real test ad from the network, per ad unit.
+adb shell am force-stop $P
+adb shell settings put global kk_testsuite 1
+adb shell am start -n $P/.MainActivity
+sleep 20
+shot 10-testsuite
+tapt "Ad units"; sleep 3; shot 11-adunits
+tapt "Interstitial"; sleep 3; shot 12-adunit
+tapt "Load ad"; sleep 15; shot 13-load-ad
+tapt "Show ad"; sleep 4; shot 14-ad-shown
+sleep 2; shot 15-ad-shown-2s
+adb shell settings put global kk_testsuite 0 >/dev/null 2>&1 || true
+
 adb logcat -d | grep -iE "KKAds|System.err|UnityAds|unityads|LevelPlay|ironSource|AdsManager" > shots-ads/ads-log.txt || true
 adb logcat -d -s AndroidRuntime:E > shots-ads/crash.txt || true
 wc -l shots-ads/ads-log.txt

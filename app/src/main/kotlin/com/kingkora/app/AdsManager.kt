@@ -52,17 +52,31 @@ object AdsManager {
         gapSec = rm.adsGapSec.coerceAtLeast(0)
     }
 
+    // The LevelPlay integration test suite is switched on with `adb shell settings put global kk_testsuite 1`
+    // so the demo end-to-end test keeps its normal flow. It shows test ads per network and per ad unit.
+    private fun testSuiteOn(act: Activity): Boolean = try {
+        android.provider.Settings.Global.getInt(act.contentResolver, "kk_testsuite", 0) == 1
+    } catch (_: Throwable) { false }
+
     fun start(act: Activity) {
         if (started) return
         started = true
+        val suite = BuildConfig.DEMO && testSuiteOn(act)
         try {
-            say("init key=$APP_KEY banner=$bannerId inter=$interId")
+            say("init key=$APP_KEY banner=$bannerId inter=$interId suite=$suite")
             if (BuildConfig.DEMO) try { LevelPlay.setAdaptersDebug(true) } catch (_: Throwable) {}
+            if (suite) try { LevelPlay.setMetaData("is_test_suite", "enable") } catch (e: Throwable) { say("setMetaData failed: $e") }
             val req = LevelPlayInitRequest.Builder(APP_KEY).build()
             LevelPlay.init(act.applicationContext, req, object : LevelPlayInitListener {
                 override fun onInitSuccess(configuration: LevelPlayConfiguration) {
                     say("init success")
                     ready = true
+                    if (suite) {
+                        // Docs: do not touch other LevelPlay APIs before launching the test suite.
+                        try { LevelPlay.launchTestSuite(act.applicationContext); say("test suite launched") }
+                        catch (e: Throwable) { say("test suite launch failed: $e") }
+                        return
+                    }
                     loadInterstitial(act)
                 }
                 override fun onInitFailed(error: LevelPlayInitError) {
