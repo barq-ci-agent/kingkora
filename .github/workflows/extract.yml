@@ -1,0 +1,46 @@
+name: extract
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'page url'
+        required: true
+      id:
+        description: 'request id'
+        required: true
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Browser
+        working-directory: web
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm i playwright@1.49.1 --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Extract
+        working-directory: web
+        env:
+          TARGET_URL: ${{ inputs.url }}
+          REQ_ID: ${{ inputs.id }}
+        run: node extract.mjs > ../pages/extract.json.new
+      - name: Publish
+        run: |
+          cd pages
+          mv extract.json.new extract.json
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git add extract.json
+          git commit -qm "extract" || exit 0
+          git push origin gh-pages
