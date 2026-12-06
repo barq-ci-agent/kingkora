@@ -6,10 +6,47 @@
     "size": "3.8 ميجا",
     "updated": "2026-12-04"
   },
+  "platforms": [
+    {
+      "id": "android",
+      "name": "أندرويد",
+      "sub": "موبايل وتابلت",
+      "icon": "🤖",
+      "url": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
+      "version": "2.1.1",
+      "size": "3.8 ميجا",
+      "code": 6,
+      "enabled": true,
+      "updated": "2026-12-04"
+    },
+    {
+      "id": "tv",
+      "name": "شاشات",
+      "sub": "Android TV",
+      "icon": "📺",
+      "url": "",
+      "version": "",
+      "size": "",
+      "code": 0,
+      "enabled": true,
+      "updated": ""
+    },
+    {
+      "id": "pc",
+      "name": "كمبيوتر",
+      "sub": "ويندوز",
+      "icon": "💻",
+      "url": "",
+      "version": "",
+      "size": "",
+      "code": 0,
+      "enabled": true,
+      "updated": ""
+    }
+  ],
   "hero": {
     "title": "كينج كورة",
-    "subtitle": "حمّل التطبيق واتفرج على مبارياتك",
-    "cta": "تحميل التطبيق"
+    "subtitle": "حمّل التطبيق واتفرج على مبارياتك"
   },
   "ads": {
     "enabled": true,
