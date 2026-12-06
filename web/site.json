@@ -1,10 +1,10 @@
 {
   "app": {
-    "version": "2.1.1",
-    "versionCode": 6,
+    "version": "2.3.0",
+    "versionCode": 7,
     "apkUrl": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
     "size": "3.8 ميجا",
-    "updated": "2026-12-04"
+    "updated": "2026-12-06"
   },
   "platforms": [
     {
@@ -13,40 +13,41 @@
       "sub": "موبايل وتابلت",
       "icon": "🤖",
       "url": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
-      "version": "2.1.1",
+      "version": "2.3.0",
       "size": "3.8 ميجا",
       "code": 6,
       "enabled": true,
-      "updated": "2026-12-04"
+      "updated": "2026-12-06"
     },
     {
       "id": "tv",
       "name": "شاشات",
       "sub": "Android TV",
       "icon": "📺",
-      "url": "",
-      "version": "",
-      "size": "",
-      "code": 0,
+      "url": "https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk",
+      "version": "2.3.0",
+      "size": "3.8 ميجا",
+      "code": 7,
       "enabled": true,
-      "updated": ""
+      "updated": "2026-12-06"
     },
     {
       "id": "pc",
       "name": "كمبيوتر",
       "sub": "ويندوز",
       "icon": "💻",
-      "url": "",
-      "version": "",
-      "size": "",
-      "code": 0,
+      "url": "https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe",
+      "version": "2.2.0",
+      "size": "1.2 ميجا",
+      "code": 7,
       "enabled": true,
-      "updated": ""
+      "updated": "2026-12-06"
     }
   ],
   "hero": {
     "title": "كينج كورة",
-    "subtitle": "حمّل التطبيق واتفرج على مبارياتك"
+    "subtitle": "حمّل التطبيق واتفرج على مبارياتك",
+    "cta": "تحميل التطبيق"
   },
   "ads": {
     "enabled": true,
