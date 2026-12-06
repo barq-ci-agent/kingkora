@@ -38,6 +38,12 @@ tapt "المباريات"; sleep 6; shot 03-matches
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 04-matches-scrolled
 tapt "أفلام"; sleep 5; shot 05-movies
 tapt "قنوات"; sleep 5; shot 06-channels
+tapt "قنوات"; sleep 4
+for i in 1 2 3 4 5 6; do dump; xy=$(find_xy "الجزيرة مباشر"); [ -n "$xy" ] && break; adb shell input swipe 540 1600 540 800 350; sleep 1; done
+[ -n "$xy" ] && adb shell input tap $xy; sleep 8; shot 09-ajm-opening
+sleep 15; shot 10-ajm-playing
+adb shell input keyevent KEYCODE_BACK; sleep 3; shot 11-after-back
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot 12-back-again
 tapt "الإعدادات"; sleep 3; shot 07-settings
 tapt "الرئيسية"; sleep 3; shot 08-home-again
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
