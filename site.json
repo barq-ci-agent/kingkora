@@ -1,9 +1,9 @@
 {
   "app": {
-    "version": "2.3.0",
-    "versionCode": 7,
+    "version": "2.5.2",
+    "versionCode": 12,
     "apkUrl": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
-    "size": "3.8 ميجا",
+    "size": "3.5 ميجا",
     "updated": "2026-12-06"
   },
   "platforms": [
@@ -13,9 +13,9 @@
       "sub": "موبايل وتابلت",
       "icon": "🤖",
       "url": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
-      "version": "2.3.0",
-      "size": "3.8 ميجا",
-      "code": 6,
+      "version": "2.5.2",
+      "size": "3.5 ميجا",
+      "code": 12,
       "enabled": true,
       "updated": "2026-12-06"
     },
@@ -25,9 +25,9 @@
       "sub": "Android TV",
       "icon": "📺",
       "url": "https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk",
-      "version": "2.3.0",
-      "size": "3.8 ميجا",
-      "code": 7,
+      "version": "2.5.2",
+      "size": "3.5 ميجا",
+      "code": 12,
       "enabled": true,
       "updated": "2026-12-06"
     },
@@ -37,7 +37,7 @@
       "sub": "ويندوز",
       "icon": "💻",
       "url": "https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe",
-      "version": "2.2.0",
+      "version": "2.5.0",
       "size": "1.2 ميجا",
       "code": 7,
       "enabled": true,
