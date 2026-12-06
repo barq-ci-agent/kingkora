@@ -58,20 +58,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk }
+        with: { name: apk, path: out }
       - name: Publish to gh-pages
         run: |
-          mkdir site && cp kingkora.apk site/
-          VC=$(( ${{ github.run_number }} ))
-          echo '{"versionCode":6,"versionName":"2.1.1","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}' > site/version.json
-          cat > site/index.html <<'EOT'
-          <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>كينج كورة</title>
-          <body style="background:#0b0f17;color:#fff;font-family:sans-serif;text-align:center;padding:60px" dir=rtl>
-          <h1>كينج كورة</h1><p><a style="background:#22c55e;color:#0b0f17;padding:14px 30px;border-radius:30px;text-decoration:none;font-weight:bold" href="kingkora.apk" download>تحميل التطبيق</a></p>
-          EOT
-          curl -fsS https://barq-ci-agent.github.io/kingkora/remote.json -o site/remote.json || cp remote/remote.json site/remote.json
-          mkdir site/preview && cp preview/index.html preview/data.json site/preview/
-          touch site/.nojekyll
-          cd site && git init -q -b gh-pages && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "publish"
-          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git gh-pages
+          set -e
+          VC=$(grep -oE 'versionCode[[:space:]]+[0-9]+' app/build.gradle | grep -oE '[0-9]+' | head -1)
+          VN=$(grep -oE 'versionName[[:space:]]+"[^"]+"' app/build.gradle | head -1 | cut -d'"' -f2)
+          mkdir -p /tmp/prev && cp preview/index.html preview/data.json /tmp/prev/
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git fetch origin gh-pages
+          git checkout gh-pages
+          cp ../out/kingkora.apk .
+          printf '{"versionCode":%s,"versionName":"%s","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk"}\n' "$VC" "$VN" > version.json
+          if [ -d web ]; then
+            cp -f web/index.html web/admin.html . 2>/dev/null || true
+            mkdir -p assets && cp -rf web/assets/. assets/ 2>/dev/null || true
+            for f in site.json remote.json; do [ -f "$f" ] || cp -f "web/$f" . 2>/dev/null || true; done
+          fi
+          mkdir -p preview && cp /tmp/prev/index.html /tmp/prev/data.json preview/
+          touch .nojekyll
+          git add -A
+          git commit -qm "publish" || true
+          git push origin gh-pages
