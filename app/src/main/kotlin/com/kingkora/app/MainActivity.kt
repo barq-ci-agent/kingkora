@@ -528,7 +528,9 @@ fun AppRoot(act: MainActivity) {
                 if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
                     color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
-                Box(Modifier.weight(1f).fillMaxWidth()) {
+                // The bar floats over the content, so the last row of every tab list has to be able to
+                // scroll clear of it instead of ending up hidden behind it.
+                Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 76.dp)) {
                     val openChannel: (Channel) -> Unit = { c ->
                         AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) push(Screen.Watch(c)) else push(Screen.Browser(c.name, c.url)) }
                     }
