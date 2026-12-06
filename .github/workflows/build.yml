@@ -71,8 +71,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
-          arch: x86_64
+          api-level: 30
+          arch: x86
           target: android-tv
           profile: tv_1080p
           disable-animations: true
@@ -98,8 +98,8 @@ jobs:
           git config user.email ci@users.noreply.github.com
           git fetch origin gh-pages
           git checkout gh-pages
-          cp ../out/kingkora.apk .
-          cp ../out/kingkora-tv.apk .
+          cp out/kingkora.apk .
+          cp out/kingkora-tv.apk .
           printf '{"versionCode":%s,"versionName":"%s","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk","tvUrl":"https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk","tvVersionCode":%s}\n' "$VC" "$VN" "$VC" > version.json
           if [ -d web ]; then
             cp -f web/index.html web/admin.html . 2>/dev/null || true
