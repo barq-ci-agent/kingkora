@@ -71,7 +71,7 @@ fun WebPlayer(ctx: android.content.Context, url: String, modifier: Modifier) {
             settings.mediaPlaybackRequiresUserGesture = false
             webChromeClient = object : android.webkit.WebChromeClient() {
                 override fun onShowCustomView(view: android.view.View?, cb: android.webkit.WebChromeClient.CustomViewCallback?) {
-                    (ctx as? MainActivity)?.showFs(view, cb)
+                    if (view != null && cb != null) (ctx as? MainActivity)?.showFs(view, cb)
                 }
                 override fun onHideCustomView() { (ctx as? MainActivity)?.hideFs() }
             }

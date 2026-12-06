@@ -36,6 +36,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.border
@@ -432,7 +434,7 @@ fun AppRoot(act: MainActivity) {
         when (s) {
             is Screen.Watch -> WatchScreen(act, d, s.channel, { screen = null })
             is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
-            is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, d, openChannelDirect, { screen = null })
+            is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, sections, openItemDirect, { screen = null })
             is Screen.NotifScreen -> NotificationsScreen(act, { screen = null })
             is Screen.Section -> SectionScreen(sections.firstOrNull { it.id == s.id } ?: MediaSection(s.id, s.id, emptyList()), openItemDirect, { screen = null })
             is Screen.Item -> {
@@ -564,11 +566,14 @@ fun LiveBadge() {
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 fun Chips(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-        items(items.size) { i ->
-            Text(items[i], color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEachIndexed { i, label ->
+            Text(label, color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
                     .kclick { onSel(i) }.padding(horizontal = 16.dp, vertical = 9.dp))
         }
     }
@@ -789,7 +794,7 @@ fun InfoRow(label: String, value: String) {
 }
 
 @Composable
-fun DetailScreen(m: Match?, d: AppData, openCh: (Channel) -> Unit, back: () -> Unit) {
+fun DetailScreen(m: Match?, sections: List<MediaSection>, openItem: (MediaItem) -> Unit, back: () -> Unit) {
     Column(Modifier.fillMaxSize().background(BG)) {
         TopBar(m?.league ?: "تفاصيل المباراة", back)
         if (m == null) { Text("المباراة غير متاحة الآن", color = MUTED, modifier = Modifier.padding(16.dp)); return }
@@ -799,11 +804,10 @@ fun DetailScreen(m: Match?, d: AppData, openCh: (Channel) -> Unit, back: () -> U
             item { InfoRow("الموعد (بتوقيت القاهرة)", Repo.dayLabel(Repo.cairoKey(m.time)) + " - " + Repo.timeLabel(m.time)) }
             item { InfoRow("البطولة", m.league) }
             item { InfoRow("القناة الناقلة", if (m.tv.isNotEmpty()) m.tv else "غير معلنة") }
-            item { SectionTitle("القنوات الرسمية") }
-            item {
-                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-                    items(d.channels.take(14)) { c -> ChannelTile(d, c, openCh, Modifier.width(if (TvMode.on) 150.dp else 124.dp).padding(end = 10.dp)) }
-                }
+            val chSec = sections.firstOrNull { it.id.contains("channel", true) || it.title.contains("قناة") || it.title.contains("قنوات") }
+            if (chSec != null && chSec.items.isNotEmpty()) {
+                item { SectionTitle("القنوات الرسمية") }
+                item { PosterGrid(chSec.items.take(6)) { openItem(it) } }
             }
             item { Spacer(Modifier.height(16.dp)) }
         }
