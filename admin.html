@@ -487,7 +487,7 @@ async function publish(){
       sources:SRC.filter(s=>s&&s.url&&s.url.trim()).map(s=>({name:(s.name||'').trim(),type:s.type||'rss',url:s.url.trim()})),
       items:ITEMS.map(i=>({title:i.title,videoId:i.videoId||'',url:i.url||'',thumb:i.thumb||'',sourceName:i.sourceName||'',on:!!i.on,added:i.added||''}))
     };
-    const ver={versionCode:code,versionName:version,url:apk};
+    const ver=Object.assign({},VER,{versionCode:code,versionName:version,url:apk});
     const remote=Object.assign({},REMOTE,{
       adsEnabled:$('swAds').classList.contains('on'),
       adBeforePlay:$('swBefore').classList.contains('on'),
