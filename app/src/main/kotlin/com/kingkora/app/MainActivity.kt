@@ -479,7 +479,7 @@ fun AppRoot(act: MainActivity) {
     all["home"] = remote.t("home", "الرئيسية") to Icons.Filled.Home
     all["matches"] = remote.t("matches", "المباريات") to Icons.Filled.DateRange
     all["more"] = remote.t("more", "الإعدادات") to Icons.Filled.Settings
-    sections.forEach { all[it.id] = it.title to Icons.Filled.PlayArrow }
+    sections.forEach { all[it.id] = it.title to if (sectionRank(it) == 1) Icons.Filled.List else Icons.Filled.PlayArrow }
     // Bar order he asked for: home, matches, then movies, channels, then settings.
     val secIds = orderedSections.map { it.id }.filter { all.containsKey(it) }.take(2)
     val ids = (listOf("home", "matches") + secIds + listOf("more")).distinct()
@@ -805,8 +805,8 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
         val leagues = listOf("كل البطولات") + ofDay.map { it.league }.distinct()
         if (lg >= leagues.size) lg = 0
         val shown = if (lg == 0) ofDay else ofDay.filter { it.league == leagues[lg] }
-        Chips(days.map { d -> Repo.dayLabel(d) + " · " + matches.count { Repo.cairoKey(it.time) == d } }, sel) { sel = it; lg = 0 }
-        if (leagues.size > 2) Chips(leagues, lg) { lg = it }
+        ChipRow(days.map { d -> Repo.dayLabel(d) + " · " + matches.count { Repo.cairoKey(it.time) == d } }, sel) { sel = it; lg = 0 }
+        if (leagues.size > 2) ChipRow(leagues, lg) { lg = it }
         LazyColumn(Modifier.weight(1f)) {
             if (liveAll.isNotEmpty() && lg == 0) {
                 item { LeagueHeader("مباشر الآن", liveAll.size, true) }
@@ -831,6 +831,21 @@ fun LeagueHeader(name: String, count: Int, live: Boolean = false) {
         Spacer(Modifier.width(8.dp))
         Text(name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text("$count", color = MUTED, fontSize = 11.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x1FFFFFFF)).padding(horizontal = 8.dp, vertical = 2.dp))
+    }
+}
+
+@Composable
+fun ChipRow(labels: List<String>, sel: Int, onSel: (Int) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(labels.size) { i ->
+            Text(labels[i], color = if (i == sel) BG else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                    .background(if (i == sel) Brush.horizontalGradient(listOf(ACC, ACC.copy(alpha = 0.78f))) else Brush.horizontalGradient(listOf(CARD, CARD)))
+                    .border(1.dp, if (i == sel) Color.Transparent else Color(0x1AFFFFFF), RoundedCornerShape(20.dp))
+                    .kclick { onSel(i) }.padding(horizontal = 13.dp, vertical = 7.dp))
+        }
     }
 }
 
