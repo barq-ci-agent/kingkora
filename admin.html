@@ -56,6 +56,10 @@ section.tab.on{display:block}
 .sw::after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:#93a1b5;transition:.18s}
 .sw.on{background:rgba(34,197,94,.85)}
 .sw.on::after{right:24px;background:#04170c}
+.pl{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;background:rgba(10,18,32,.55)}
+.plh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.plh .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(245,196,69,.12)}
+.plh b{flex:1;font-size:14.5px}
 .chrow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1)}
 .chrow:last-child{border-bottom:0}
 .chrow .idx{color:var(--muted);font-size:12px;padding-top:14px;text-align:center}
@@ -97,7 +101,7 @@ section.tab.on{display:block}
     </header>
 
     <div class="tabs" id="tabs">
-      <button data-tab="app" class="on">التطبيق</button>
+      <button data-tab="app" class="on">النسخ</button>
       <button data-tab="channels">قنوات التطبيق</button>
       <button data-tab="ads">الإعلانات</button>
       <button data-tab="site">الموقع</button>
@@ -105,14 +109,9 @@ section.tab.on{display:block}
 
     <section class="tab on" data-tab="app">
       <div class="card">
-        <h3>إصدار التطبيق</h3>
-        <p class="hint">لما ترفع نسخة جديدة وتغيّر الرقم واللينك، التطبيق القديم يعرف إن فيه تحديث ويحمّله لوحده من جوه التطبيق.</p>
-        <div class="row2">
-          <div class="field"><label>رقم الإصدار (اسم)</label><input id="fVer" placeholder="2.1.2"></div>
-          <div class="field"><label>versionCode (رقم أكبر من اللي قبله)</label><input id="fCode" type="number" placeholder="7"></div>
-        </div>
-        <div class="field"><label>لينك ملف التطبيق (APK)</label><input id="fApk" placeholder="https://.../kingkora.apk" dir="ltr"></div>
-        <div class="field"><label>حجم الملف</label><input id="fSize" placeholder="3.8 ميجا"></div>
+        <h3>نسخ التطبيق</h3>
+        <p class="hint">3 نسخ: أندرويد، شاشات، كمبيوتر. غيّر اللينك أو الإصدار وهتلاقيه على الموقع والتطبيق على طول.</p>
+        <div id="plats"></div>
       </div>
     </section>
 
@@ -175,7 +174,30 @@ section.tab.on{display:block}
 <script>
 const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
 const VAULT_BLOB={"v":1,"iter":600000,"salt":"4+z5z+hhhNQgddKMz9Dc5A==","iv":"rWrzDJ1qIJAE2cP1","ct":"evhtogIflZtVRGhMf/t8mAuUHVt4gejAjw1Ohr2vIg0vViwyj0VSpLxnFHjOh6m3XczxclXFR30="};
-let TOKEN=null, SITE={}, REMOTE={}, VER={}, CH=[];
+let TOKEN=null, SITE={}, REMOTE={}, VER={}, CH=[], PLATS=[];
+const DEF_PLATS=[
+ {id:'android',name:'أندرويد',sub:'موبايل وتابلت',icon:'🤖',url:'',version:'',size:'',code:1,enabled:true},
+ {id:'tv',name:'شاشات',sub:'Android TV',icon:'📺',url:'',version:'',size:'',code:0,enabled:true},
+ {id:'pc',name:'كمبيوتر',sub:'ويندوز',icon:'💻',url:'',version:'',size:'',code:0,enabled:true}
+];
+function renderPlatforms(){
+  const box=$('plats');box.innerHTML='';
+  PLATS.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='pl';
+    d.innerHTML=`<div class="plh"><div class="ico">${p.icon||'⬇️'}</div><b>${p.name||''}</b>
+        <div class="sw ${p.enabled!==false?'on':''}" data-sw="1"></div></div>
+      <div class="field"><label>لينك التحميل</label><input data-k="url" dir="ltr" placeholder="https://..." value="${escAttr(p.url)}"></div>
+      <div class="row2">
+        <div class="field"><label>الإصدار</label><input data-k="version" placeholder="2.1.2" value="${escAttr(p.version)}"></div>
+        <div class="field"><label>الحجم</label><input data-k="size" placeholder="3.8 ميجا" value="${escAttr(p.size)}"></div>
+      </div>
+      ${p.id==='android'?`<div class="field"><label>versionCode (لازم يزيد مع كل نسخة)</label><input data-k="code" type="number" value="${escAttr(p.code||1)}"></div>`:''}`;
+    d.querySelectorAll('input[data-k]').forEach(inp=>{inp.oninput=()=>{PLATS[i][inp.dataset.k]=inp.value;setState('فيه تغييرات لسه متنشرتش')}});
+    d.querySelector('[data-sw]').onclick=e=>{PLATS[i].enabled=!(PLATS[i].enabled!==false);e.currentTarget.classList.toggle('on',PLATS[i].enabled);setState('فيه تغييرات لسه متنشرتش')};
+    box.appendChild(d);
+  });
+}
 
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pw,salt,iter){
@@ -253,10 +275,14 @@ async function loadAll(){
       .map(a=>({name:a[0],cat:a[1],logo:a[2],url:a[3],desc:a[4]||''}));
   }
   if(!CH.length&&SITE.channels) CH=(SITE.channels||[]).map(c=>({name:c.name||'',cat:c.cat||'',logo:c.logo||'',url:c.url||'',desc:c.desc||''}));
-  $('fVer').value=VER.versionName||app.version||'';
-  $('fCode').value=VER.versionCode||app.versionCode||'';
-  $('fApk').value=VER.url||app.apkUrl||'';
-  $('fSize').value=app.size||'';
+  PLATS=(Array.isArray(SITE.platforms)&&SITE.platforms.length)?SITE.platforms.map(p=>Object.assign({},p)):JSON.parse(JSON.stringify(DEF_PLATS));
+  if(!PLATS.find(p=>p.id==='android')) PLATS.unshift({id:'android',name:'أندرويد',sub:'موبايل وتابلت',icon:'🤖',url:app.apkUrl||'',version:app.version||'',size:app.size||'',code:app.versionCode||1,enabled:true});
+  const an0=PLATS.find(p=>p.id==='android');
+  if(VER.versionName)an0.version=VER.versionName;
+  if(VER.url)an0.url=VER.url;
+  if(VER.versionCode)an0.code=VER.versionCode;
+  if(app.size&&!an0.size)an0.size=app.size;
+  renderPlatforms();
   $('fTitle').value=hero.title||'كينج كورة';
   $('fSub').value=hero.subtitle||'';
   $('fCta').value=hero.cta||'تحميل التطبيق';
@@ -275,12 +301,17 @@ async function loadAll(){
 async function publish(){
   const btn=$('publishBtn');btn.disabled=true;setState('جاري النشر...','');
   try{
-    const version=$('fVer').value.trim()||'1.0';
-    const code=parseInt($('fCode').value,10)||1;
-    const apk=$('fApk').value.trim()||'kingkora.apk';
+    const an=PLATS.find(p=>p.id==='android')||PLATS[0];
+    const version=(an.version||'').trim()||'1.0';
+    const code=parseInt(an.code,10)||1;
+    const apk=(an.url||'').trim()||'kingkora.apk';
+    const plats=PLATS.map(p=>({id:p.id,name:(p.name||'').trim(),sub:(p.sub||'').trim(),icon:(p.icon||'').trim(),
+      url:(p.url||'').trim(),version:(p.version||'').trim(),size:(p.size||'').trim(),
+      code:p.id==='android'?code:(parseInt(p.code,10)||0),enabled:p.enabled!==false,updated:todayISO()}));
     const chans=CH.filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),cat:(c.cat||'').trim(),logo:(c.logo||'').trim(),url:(c.url||'').trim(),desc:(c.desc||'').trim()}));
     const site={
-      app:{version,versionCode:code,apkUrl:apk,size:$('fSize').value.trim(),updated:todayISO()},
+      app:{version,versionCode:code,apkUrl:apk,size:(an.size||'').trim(),updated:todayISO()},
+      platforms:plats,
       hero:{title:$('fTitle').value.trim(),subtitle:$('fSub').value.trim(),cta:$('fCta').value.trim()},
       ads:{enabled:$('swSiteAds').classList.contains('on'),top:$('fAdTop').value,bottom:$('fAdBottom').value},
       footer:$('fFooter').value.trim(),
