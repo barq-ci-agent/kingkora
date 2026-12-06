@@ -265,9 +265,9 @@ footer a:hover{color:var(--green)}
 <script>
 const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
 const D={platforms:[
-  {id:'android',name:'أندرويد',sub:'موبايل وتابلت',url:'kingkora.apk',version:'',size:''},
-  {id:'tv',name:'شاشات',sub:'Android TV',url:'',version:'',size:''},
-  {id:'pc',name:'كمبيوتر',sub:'ويندوز',url:'',version:'',size:''}],
+  {id:'android',name:'أندرويد',sub:'موبايل وتابلت',url:'https://barq-ci-agent.github.io/kingkora/kingkora.apk',version:'2.3.0',size:'3.8 ميجا'},
+  {id:'tv',name:'شاشات',sub:'Android TV',url:'https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk',version:'2.3.0',size:'3.8 ميجا'},
+  {id:'pc',name:'كمبيوتر',sub:'ويندوز',url:'https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe',version:'2.2.0',size:'1.2 ميجا'}],
  ads:{enabled:true,top:'',bottom:''},footer:'كينج كورة © 2026'};
 const ICONS={
  android:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>',
@@ -301,13 +301,7 @@ const cio=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)retu
  const tick=n=>{const p=Math.min(1,(n-st)/dur),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v;if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})},{threshold:.6});
 document.querySelectorAll('.num').forEach(el=>cio.observe(el));
 
-(async()=>{
- const site=await loadJSON('site.json');
- const s=Object.assign({},D,site||{});
- s.ads=Object.assign({},D.ads,(site&&site.ads)||{});
- let plats=(site&&Array.isArray(site.platforms)&&site.platforms.length)?site.platforms:D.platforms;
- plats=plats.map((p,i)=>Object.assign({},D.platforms[i]||{},p));
- document.getElementById('footTxt').textContent=s.footer||'';
+function render(plats){
  document.getElementById('plats').innerHTML=plats.map(p=>{
   const ready=!!p.url&&p.enabled!==false;
   const chips=[p.version?`<span class="chip"><bdi>${esc(p.version)}</bdi> الإصدار</span>`:'',p.size?`<span class="chip">${esc(p.size)}</span>`:''].filter(Boolean).join('');
@@ -315,8 +309,17 @@ document.querySelectorAll('.num').forEach(el=>cio.observe(el));
    <h3>${esc(p.name)}</h3><div class="sub">${esc(p.sub||'')}</div>
    ${chips?`<div class="chips">${chips}</div>`:''}
    ${ready?`<a class="btn btn-primary" href="${esc(p.url)}" download>تحميل</a>`:`<span class="btn off">قريبًا</span>`}</div>`}).join('');
- document.querySelectorAll('#plats .rv').forEach((el,i)=>{el.style.transitionDelay=(i*90)+'ms';io.observe(el)});
- if(s.ads&&s.ads.enabled!==false){
+ document.querySelectorAll('#plats .rv').forEach((el,i)=>{el.style.transitionDelay=(i*90)+'ms';io.observe(el)})}
+render(D.platforms);
+(async()=>{
+ const site=await loadJSON('site.json');
+ if(!site)return;
+ const s=Object.assign({},D,site);
+ s.ads=Object.assign({},D.ads,site.ads||{});
+ let plats=(Array.isArray(site.platforms)&&site.platforms.length)?site.platforms:D.platforms;
+ render(plats.map((p,i)=>Object.assign({},D.platforms[i]||{},p)));
+ document.getElementById('footTxt').textContent=s.footer||'';
+ if(s.ads.enabled!==false){
   if(s.ads.top){document.getElementById('adTop').classList.add('on');inject(s.ads.top,document.getElementById('adTopBox'))}
   if(s.ads.bottom){document.getElementById('adBottom').classList.add('on');inject(s.ads.bottom,document.getElementById('adBottomBox'))}}
 })();
