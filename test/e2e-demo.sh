@@ -37,5 +37,18 @@ adb shell input tap 540 520; sleep 2; shot 09-player-controls
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $P/.MainActivity; sleep 5; shot 10-after-background
 adb shell input keyevent KEYCODE_BACK; sleep 2; shot 11-back-to-channels
 tapt "البحث"; sleep 2; adb shell input tap 540 420; sleep 1; adb shell input text "Real"; sleep 3; shot 12-search-real
+# notifications: settings screen, permission prompt, then the shade
+tapt "المزيد"; sleep 2; shot 13-more-tab
+tapt "الإشعارات"; sleep 3; shot 14-notif-settings
+adb shell pm revoke com.kingkora.app android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb shell am force-stop com.kingkora.app; sleep 1; adb shell am start -n com.kingkora.app/.MainActivity; sleep 12
+tapt "المزيد"; sleep 2; tapt "الإشعارات"; sleep 3
+tapt "الإشعارات موقوفة"; sleep 3; shot 15-permission-prompt
+adb shell pm grant com.kingkora.app android.permission.POST_NOTIFICATIONS; sleep 2
+adb shell input keyevent KEYCODE_BACK; sleep 1
+tapt "إشعار تجريبي"; sleep 3
+adb shell cmd statusbar expand-notifications; sleep 3; shot 16-shade-notifications
+adb shell cmd statusbar collapse; sleep 1
+tapt "5 دقيقة"; sleep 2; shot 17-lead-5
 adb logcat -d -s AndroidRuntime:E > shots-demo/crash.txt
 adb logcat -d | grep -i "ANR in" > shots-demo/anr.txt || true

@@ -20,7 +20,9 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.setContent
+import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -74,6 +76,7 @@ sealed class Screen {
     data class Watch(val channel: Channel) : Screen()
     data class Browser(val title: String, val url: String) : Screen()
     data class Detail(val id: String) : Screen()
+    object NotifScreen : Screen()
 }
 
 object Net {
@@ -113,15 +116,18 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
         is Screen.Watch -> arrayListOf("w", s.channel.name, s.channel.cat, s.channel.logo, s.channel.url, s.channel.desc)
         is Screen.Browser -> arrayListOf("b", s.title, s.url)
         is Screen.Detail -> arrayListOf("d", s.id)
+        is Screen.NotifScreen -> arrayListOf("n")
         null -> arrayListOf("n") } },
     restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
         when (l[0]) {
             "w" -> Screen.Watch(Channel(l[1], l[2], l[3], l[4], l[5]))
             "b" -> Screen.Browser(l[1], l[2])
             "d" -> Screen.Detail(l[1])
+            "n" -> Screen.NotifScreen
             else -> null } })
 
-object Nav { var openMatch: (Match) -> Unit = {} }
+object Nav { var openMatch: (Match) -> Unit = {}
+    var notif: () -> Unit = {} }
 
 object TvMode {
     var on by mutableStateOf(false)
@@ -178,6 +184,9 @@ class MainActivity : ComponentActivity() {
             } }
             return
         }
+        Notify.start(applicationContext)
+        val sess = getSharedPreferences("kk", 0).let { p -> p.getInt("sessions", 0) + 1.also { p.edit().putInt("sessions", it).apply() } }
+        if (sess >= 2 && Build.VERSION.SDK_INT >= 33 && !Notify.granted(this)) requestPerm()
         Ads.act = this
         TvMode.on = TvMode.detect(this)
         if (TvMode.on) {
@@ -358,6 +367,10 @@ class MainActivity : ComponentActivity() {
         if (f != null && (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls())) installApk(f)
     }
 
+    fun requestPerm() {
+        try { ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 77) } catch (_: Exception) {}
+    }
+
     fun share(text: String) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain")
             .putExtra(Intent.EXTRA_SUBJECT, "كينج كورة").putExtra(Intent.EXTRA_TEXT, text)
@@ -402,6 +415,7 @@ fun AppRoot(act: MainActivity) {
     BackHandler(enabled = screen != null) { screen = null }
     BackHandler(enabled = screen == null && tab != "home") { tab = "home" }
     Nav.openMatch = { m -> screen = Screen.Detail(m.id) }
+    Nav.notif = { screen = Screen.NotifScreen }
     val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
     val s = screen
     if (s != null) {
@@ -409,6 +423,7 @@ fun AppRoot(act: MainActivity) {
             is Screen.Watch -> WatchScreen(act, d, s.channel, { screen = null })
             is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
             is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, d, openChannelDirect, { screen = null })
+            is Screen.NotifScreen -> NotificationsScreen(act, { screen = null })
         }
         return
     }
@@ -618,6 +633,20 @@ fun PosterMatch(m: Match, modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun MatchGrid(title: String, list: List<Match>, goAll: (() -> Unit)? = null) {
+    if (list.isEmpty()) return
+    Column(Modifier.fillMaxWidth()) {
+        SectionTitle(title, goAll)
+        list.take(6).chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
+                row.forEach { m -> PosterMatch(m, Modifier.weight(1f)) ; if (m != row.last()) Spacer(Modifier.width(10.dp)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
 fun MatchRow(title: String, list: List<Match>, goAll: (() -> Unit)? = null) {
     if (list.isEmpty()) return
     Column {
@@ -652,10 +681,10 @@ fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) 
             if (matches == null) item { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)) }
             else {
                 item { Chips(leagues, lg) { lg = it } }
-                item { MatchRow("مباشر الآن", live, goM) }
-                item { MatchRow("مباريات اليوم", todayNext, goM) }
-                item { MatchRow("مباريات الغد", tomo, goM) }
-                item { MatchRow("انتهت اليوم", done, goM) }
+                item { MatchGrid("مباشر الآن", live, goM) }
+                item { MatchGrid("مباريات اليوم", todayNext, goM) }
+                item { MatchGrid("مباريات الغد", tomo, goM) }
+                item { MatchGrid("انتهت اليوم", done, goM) }
                 if (live.isEmpty() && todayNext.isEmpty() && tomo.isEmpty() && done.isEmpty()) item { Text("لا توجد مباريات مطابقة", color = MUTED, modifier = Modifier.padding(16.dp)) }
             }
             item { SectionTitle(rm.t("home_channels", "القنوات"), goC) }
@@ -788,6 +817,58 @@ fun SearchScreen(d: AppData, matches: List<Match>?, openCh: (Channel) -> Unit) {
 }
 
 @Composable
+fun ToggleRow(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            if (sub.isNotEmpty()) Text(sub, color = MUTED, fontSize = 12.sp)
+        }
+        Switch(checked = on, onCheckedChange = set)
+    }
+}
+
+@Composable
+fun NotificationsScreen(act: MainActivity, back: () -> Unit) {
+    val ctx = LocalContext.current
+    var mOn by remember { mutableStateOf(Notify.matchesOn(ctx)) }
+    var cOn by remember { mutableStateOf(Notify.contentOn(ctx)) }
+    var lead by remember { mutableStateOf(Notify.lead(ctx)) }
+    Column(Modifier.fillMaxSize()) {
+        TopBar("الإشعارات", back)
+        LazyColumn(Modifier.weight(1f)) {
+            item { ToggleRow("تنبيه المباريات", "إشعار قبل بداية المباراة بوقت تحدده", mOn) { mOn = it; Notify.setMatches(ctx, it) } }
+            item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp)) {
+                    Text("وقت التنبيه قبل المباراة", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row {
+                        Notify.leadChoices().forEach { m ->
+                            val sel = m == lead
+                            Text(m.toString() + " دقيقة", color = if (sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(10.dp)).background(if (sel) ACC else Color(0xFF243044))
+                                    .kclick { lead = m; Notify.setLead(ctx, m) }.padding(horizontal = 12.dp, vertical = 7.dp))
+                        }
+                    }
+                }
+            }
+            item { ToggleRow("المحتوى الجديد", "إشعار عند إضافة فيلم أو مسلسل أو قناة من اللوحة", cOn) { cOn = it; Notify.setContent(ctx, it) } }
+            item {
+                val ok = Notify.granted(ctx)
+                ToggleRow(if (ok) "الإشعارات مسموح بها" else "الإشعارات موقوفة من النظام", if (ok) "اضغط لتجربة إشعار" else "اضغط للسماح بالإشعارات", ok) {
+                    if (!ok && Build.VERSION.SDK_INT >= 33) act.requestPerm()
+                }
+            }
+            item {
+                Text("إشعار تجريبي", color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A2A22)).kclick { Notify.test(ctx) }.padding(14.dp))
+            }
+            item { Text("التنبيهات محلية بالكامل: لا يوجد سيرفر، والتطبيق يفحص الجدول والمحتوى الجديد بنفسه.", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(16.dp)) }
+            item { Spacer(Modifier.height(12.dp)) }
+        }
+    }
+}
+
+@Composable
 fun MoreScreen(act: MainActivity, rm: Remote) {
     Column(Modifier.fillMaxSize()) {
         Header("المزيد")
@@ -802,6 +883,7 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
             act.share("كينج كورة: جدول المباريات والقنوات الرسمية والملخصات في مكان واحد\n$SITE_URL\nحمّل التطبيق: $APK_URL")
         }
         Row1("التحقق من التحديث", if (act.updateMsg.isNotEmpty()) act.updateMsg else "الإصدار الحالي ${BuildConfig.VERSION_NAME}") { act.checkUpdate(true) }
+        Row1("الإشعارات", if (Notify.granted(act)) "تنبيه المباريات والمحتوى الجديد" else "مسموح؟ لا - اضغط للتفعيل") { Nav.notif() }
         Row1("عن التطبيق", "كينج كورة. جدول المباريات والقنوات الرسمية في مكان واحد.") {}
     }
 }
@@ -849,14 +931,16 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
             items(servers.size) { i ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (i == sel) ACC.copy(alpha = 0.18f) else CARD)
-                    .border(if (i == sel) 1.dp else 0.dp, if (i == sel) ACC else Color.Transparent, RoundedCornerShape(14.dp))
+                    .border(if (i == sel) 2.dp else 1.dp, if (i == sel) ACC else Color(0x40FFFFFF), RoundedCornerShape(14.dp))
                     .kclick { sel = i; vid = null; trying = "" }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(34.dp).clip(CircleShape).background(if (i == sel) ACC else Color(0xFF243044)), contentAlignment = Alignment.Center) {
                         Text("\u25B6", color = if (i == sel) BG else Color.White, fontSize = 14.sp)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(servers[i].name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    Text(if (i == sel) "محدد" else "", color = ACC, fontSize = 11.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(servers[i].name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(if (i == sel) "السيرفر الحالي" else servers[i].type.uppercase(), color = if (i == sel) ACC else MUTED, fontSize = 11.sp)
+                    }
                 }
             }
         }
