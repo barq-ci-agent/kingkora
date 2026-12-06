@@ -1,0 +1,8 @@
+{
+  "name": "kingkora-desktop",
+  "version": "2.2.0",
+  "private": true,
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

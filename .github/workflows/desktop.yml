@@ -1,0 +1,51 @@
+name: desktop
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Build installer
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx tauri build
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p dist
+          find desktop/src-tauri/target/release/bundle -name '*.exe' -exec cp {} dist/ \;
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist }
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: dist }
+      - name: Push installer to gh-pages
+        run: |
+          set -e
+          ls -la dist
+          F=$(ls dist/*.exe | head -1)
+          git init -q repo && cd repo
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git fetch -q origin gh-pages
+          git checkout -q gh-pages
+          cp "../$F" kingkora-setup.exe
+          ls -la kingkora-setup.exe
+          git add kingkora-setup.exe
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "desktop build" || true
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin gh-pages || true
+            if git push -q origin gh-pages; then echo pushed; break; fi
+            echo "retry $i"; sleep 8
+          done
