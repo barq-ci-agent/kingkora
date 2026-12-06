@@ -2,11 +2,13 @@ package com.kingkora.app
 
 import org.json.JSONObject
 
+/** Ads stay off until real ad unit ids are proven to render (2.6.4). */
+const val ADS_LIVE = false
 val REMOTE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3JlbW90ZS5qc29u")
 
 /** Remote-controlled settings. Edit remote.json on the Pages site and the app applies it on next open. */
 data class Remote(
-    val adsEnabled: Boolean = true,
+    val adsEnabled: Boolean = ADS_LIVE,
     val interstitialEvery: Int = 4,
     val adBeforePlay: Boolean = true,
     val adBeforePlayEvery: Int = 2,
@@ -41,7 +43,7 @@ data class Remote(
             j.optJSONObject("texts")?.let { o -> for (k in o.keys()) tx[k] = o.optString(k) }
             val b = j.optJSONObject("banner")
             return Remote(
-                j.optBoolean("adsEnabled", true), j.optInt("interstitialEvery", 4), j.optBoolean("adBeforePlay", true), j.optInt("adBeforePlayEvery", 2), j.optString("accent", "#22c55e"),
+                (ADS_LIVE && j.optBoolean("adsEnabled", true)), j.optInt("interstitialEvery", 4), j.optBoolean("adBeforePlay", true), j.optInt("adBeforePlayEvery", 2), j.optString("accent", "#22c55e"),
                 if (tabs.isEmpty()) Remote().tabs else tabs, tx,
                 b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
                 j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", ""),
