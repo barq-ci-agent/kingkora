@@ -171,7 +171,11 @@ section.tab.on{display:block}
     <section class="tab" data-tab="src">
       <div class="card">
         <h3>المصادر</h3>
-        <p class="hint">ضيف مصدر (RSS أو JSON API أو ملف روابط) واضغط "جلب العناصر" واللوحة تجيب اللي فيه أوتوماتيك. RSS/JSON بس — مفيش سحب من مواقع محمية أو محتوى مقرصن.</p>
+        <p class="hint">المصدر بيجيب <b>فيديوهات</b> (عنوان + لينك) لقسم «أحدث الفيديوهات»، مش قنوات بث. اختار النوع:<br>
+• <b>RSS / فيد</b>: لينك فيد XML، زي فيد قناة يوتيوب الرسمية: https://www.youtube.com/feeds/videos.xml?channel_id=...<br>
+• <b>JSON API</b>: لينك بيرجع قايمة فيها title (أو name) وurl (أو link / videoId).<br>
+• <b>ملف روابط</b>: لينك لملف نصي بسيط، كل سطر فيه لينك واحد يبدأ بـhttps.<br>
+بعد ما تضيف المصدر اضغط «جلب عناصر المصدر»: بيعرضلك العناصر بتاعته وانت اللي بتعلّم على اللي عايزه، وبعدها «نشر التحديث». السيرفر بيحدّث الفيد لوحده كل ساعة. ملحوظة: العناصر اللي مش لينك يوتيوب بتظهر بس مش بتتفعّل ومش هتشتغل في التطبيق. مفيش سحب من مواقع محمية أو محتوى مقرصن.</p>
         <div id="srcList"></div>
         <button class="btn ghost small" id="addSrc" style="margin-top:12px">+ إضافة مصدر</button>
         <div class="row2" style="margin-top:10px">
@@ -375,6 +379,7 @@ async function refreshFeed(){
   msg.textContent='بطلب تحديث من السيرفر...';
   const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/sources.yml/dispatches`,{
     method:'POST',headers:Object.assign({'Content-Type':'application/json'},H()),body:JSON.stringify({ref:'main'})});
+  if(r.status===403||r.status===404) throw new Error('الدخول بتاعك مش بيسمح بتحديث فوري. الفيد بيتحدّث لوحده كل ساعة (الدقيقة 17). اضغط «جلب عناصر المصدر» بعد كده.');
   if(!r.ok && r.status!==204) throw new Error('التحديث مش راضي يبدأ ('+r.status+')');
   for(let i=0;i<6;i++){
     await new Promise(s=>setTimeout(s,15000));
