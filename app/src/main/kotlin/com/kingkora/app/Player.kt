@@ -167,6 +167,13 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             delay(400)
         }
     }
+    // A source that never shows a picture must not spin forever: after 12s try the next server, or say so.
+    LaunchedEffect(player, url) {
+        delay(12000)
+        if (!firstFrame && err == null) {
+            if (onFail != null) onFail() else err = "المصدر ده مش بيفتح دلوقتي. جرّب سيرفر تاني أو أعد المحاولة"
+        }
+    }
     val am = remember { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     Box(modifier.background(Color.Black)
         .onKeyEvent { e ->
