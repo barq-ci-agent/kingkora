@@ -3,6 +3,8 @@ package com.kingkora.app
 import android.content.Context
 import android.media.AudioManager
 import android.os.Build
+import android.os.SystemClock
+import android.util.Log
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -84,6 +86,7 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
     val selector = remember(url) { DefaultTrackSelector(ctx).apply {
         setParameters(buildUponParameters().setMaxVideoBitrate(900_000).setForceHighestSupportedBitrate(false))
     } }
+    val t0 = remember(url) { SystemClock.elapsedRealtime() }
     val player = remember(url) {
         val sp = ctx.getSharedPreferences("kk", 0)
         val start = sp.getLong("pos_" + url.hashCode(), 0L)
@@ -96,6 +99,7 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             .setSeekBackIncrementMs(10000)
             .setSeekForwardIncrementMs(10000)
             .build().apply { setMediaItem(MediaItem.fromUri(url)); if (start > 5000) seekTo(start); prepare(); playWhenReady = true }
+        Log.i("KK", "playerStart t=0 url=" + url)
     }
     var firstFrame by remember(url) { mutableStateOf(false) }
     var qOpen by remember { mutableStateOf(false) }
@@ -120,6 +124,7 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             override fun onPlayerError(e: PlaybackException) { if (onFail != null) onFail() else err = "تعذر تشغيل هذا المصدر" }
             override fun onRenderedFirstFrame() {
                 onOk?.invoke()
+                Log.i("KK", "firstFrameMs=" + (SystemClock.elapsedRealtime() - t0) + " url=" + url)
                 firstFrame = true
                 try { selector.setParameters(selector.buildUponParameters().clearVideoSizeConstraints().setMaxVideoBitrate(Int.MAX_VALUE)) } catch (_: Exception) {}
             }
