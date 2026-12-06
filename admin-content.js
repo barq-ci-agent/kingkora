@@ -207,7 +207,7 @@ function render(){
       }
       var row=document.createElement('div');
       row.className='cmsit'+(it.visible===false?' off':'');
-      var th=it.poster?`<img src="${esc(it.poster)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<div class="ph">🎬</div>`;
+      var th=it.poster?`<img src="${esc(it.poster)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<div class="ph"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M8 4.5v15M16 4.5v15"/></svg></div>`;
       row.innerHTML=`${th}
         <div class="meta"><b>${esc(it.title||'بدون اسم')}</b>
           <small>${esc(it.cat||'—')} · ${it.servers.length} سيرفر ${bdg}${nb}${it.visible===false?' · مخفي':''}</small></div>
