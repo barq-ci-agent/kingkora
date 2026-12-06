@@ -107,6 +107,7 @@ jobs:
             for f in site.json remote.json; do [ -f "$f" ] || cp -f "web/$f" . 2>/dev/null || true; done
           fi
           mkdir -p preview && cp /tmp/prev/index.html /tmp/prev/data.json preview/
+          mkdir -p desktop && cp -f desktop/ui/index.html desktop/ui/data.json desktop/ui/logo.png desktop/ 2>/dev/null || true
           touch .nojekyll
           git add -A
           git commit -qm "publish" || true
