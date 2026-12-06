@@ -565,7 +565,6 @@ fun LiveBadge() {
         modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFDC2626)).padding(horizontal = 6.dp, vertical = 2.dp))
 }
 
-@Composable
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Chips(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
