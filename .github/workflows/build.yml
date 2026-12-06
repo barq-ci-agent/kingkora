@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk, path: out }
+        with: { name: apk, path: dist }
       - name: Publish to gh-pages
         run: |
           set -e
@@ -127,9 +127,10 @@ jobs:
           git config user.name ci
           git config user.email ci@users.noreply.github.com
           git fetch origin gh-pages
+          rm -rf out
           git checkout gh-pages
-          cp out/kingkora.apk .
-          cp out/kingkora-tv.apk .
+          cp dist/kingkora.apk .
+          cp dist/kingkora-tv.apk .
           printf '{"versionCode":%s,"versionName":"%s","url":"https://barq-ci-agent.github.io/kingkora/kingkora.apk","tvUrl":"https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk","tvVersionCode":%s,"pcUrl":"https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe","pcVersion":"%s"}\n' "$VC" "$VN" "$VC" "$VN" > version.json
           if [ -d web ]; then
             cp -f web/index.html web/admin.html . 2>/dev/null || true
