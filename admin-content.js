@@ -18,7 +18,21 @@ function b64e(buf){ var b=new Uint8Array(buf),s=''; for(var i=0;i<b.length;i++)s
 function rnd(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return b64e(a) }
 async function makeKey(pw,salt){
   var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(salt),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(salt),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+}
+function saveKeyMem(){
+  try{ if(!DKEY||!DKEY.extractable) return;
+    crypto.subtle.exportKey('raw',DKEY).then(function(raw){
+      localStorage.setItem('kk_dk',b64e(new Uint8Array(raw)));
+      localStorage.setItem('kk_salt',SALT||'');
+    }).catch(function(){});
+  }catch(e){}
+}
+async function loadKeyMem(){
+  try{
+    var k=localStorage.getItem('kk_dk'); if(!k) return null;
+    return await crypto.subtle.importKey('raw',b64d(k),{name:'AES-GCM'},true,['encrypt','decrypt']);
+  }catch(e){ return null }
 }
 async function enc(obj){
   var iv=crypto.getRandomValues(new Uint8Array(12));
@@ -453,9 +467,14 @@ async function boot(){
     var d=null; try{ d=await ghRead('drafts.json') }catch(e){ d=null }
     if(d&&d.ct&&d.salt){
       SALT=d.salt;
-      if(PW){
-        try{ DKEY=await makeKey(PW,SALT); var payload=await dec(d);
+      if(!PW && !DKEY){ var km=await loadKeyMem(); if(km) DKEY=km }
+      if(DKEY){
+        try{ var payload=await dec(d);
           SECTIONS=(payload.sections||[]).map(normSection); LOG=payload.log||{}; }
+        catch(e){ DKEY=null }
+      } else if(PW){
+        try{ DKEY=await makeKey(PW,SALT); var payload2=await dec(d);
+          SECTIONS=(payload2.sections||[]).map(normSection); LOG=payload2.log||{}; }
         catch(e){ DKEY=null }
       }
     } else {
@@ -464,8 +483,10 @@ async function boot(){
       SECTIONS=(Array.isArray(r.sections)?r.sections:[]).map(function(s){
         var x=normSection(JSON.parse(JSON.stringify(s)));
         x.items.forEach(function(i){ i.pub=hash(pubItem(i)) }); return x });
-      if(PW) DKEY=await makeKey(PW,SALT);
+      if(PW){ DKEY=await makeKey(PW,SALT) }
+      else if(!DKEY){ var km2=await loadKeyMem(); if(km2) DKEY=km2 }
     }
+    if(DKEY) saveKeyMem();
     $('cmsLock').hidden=!!DKEY;
     lockUI(!DKEY);
     render();
@@ -477,6 +498,7 @@ $('cmsUnlock').onclick=async function(){
   try{
     PW=pw; if(!SALT) SALT=rnd(16);
     DKEY=await makeKey(PW,SALT);
+    saveKeyMem();
     var d=null; try{ d=await ghRead('drafts.json') }catch(e){}
     if(d&&d.ct){ var payload=await dec(d); SECTIONS=(payload.sections||[]).map(normSection); LOG=payload.log||{}; }
     $('cmsLock').hidden=true; lockUI(false); render(); setSt('المسودات اتفتحت','ok');
