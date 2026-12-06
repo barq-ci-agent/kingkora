@@ -400,7 +400,8 @@ fun AppRoot(act: MainActivity) {
     var loading by remember { mutableStateOf(true) }
     var refreshErr by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf("home") }
-    var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen?>(null) }
+    // Deliberately not restored across launches: the app always opens on a tab, never on a stale sub-screen.
+    var screen by remember { mutableStateOf<Screen?>(null) }
     var reload by remember { mutableStateOf(0) }
     var firstNet by remember { mutableStateOf(true) }
     LaunchedEffect(reload, Net.online) {

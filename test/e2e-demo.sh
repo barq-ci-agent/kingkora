@@ -21,6 +21,7 @@ PYX
 )
   if [ -n "$xy" ]; then adb shell input tap $xy; else echo "tapt: '$1' not found" >> shots-demo/tap-misses.txt; fi; }
 
+adb shell pm clear com.kingkora.app >/dev/null 2>&1 || true
 adb install -r kingkora-demo.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am start -n $P/.MainActivity; sleep 25

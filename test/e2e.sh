@@ -19,6 +19,7 @@ if hits:
 PYX
 )
   if [ -n "$xy" ]; then adb shell input tap $xy; else echo "tapt: '$1' not found" >> shots/tap-misses.txt; fi; }
+adb shell pm clear com.kingkora.app >/dev/null 2>&1 || true
 adb install -r kingkora.apk
 adb shell am start -n $P/.MainActivity; sleep 25
 shot 01-online-home
