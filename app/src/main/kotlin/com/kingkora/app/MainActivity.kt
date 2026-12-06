@@ -523,9 +523,11 @@ fun SectionTitle(t: String, more: (() -> Unit)? = null) {
 fun Logo(url: String, name: String, size: Int = 44) {
     val h = name.fold(0) { a, c -> (a * 31 + c.code) % 997 }
     val letters = name.filter { it.isLetterOrDigit() }.take(2).uppercase().ifEmpty { "TV" }
-    Box(Modifier.size(size.dp).clip(CircleShape).background(if (url.isEmpty()) Color(BADGE[h % BADGE.size]) else Color.White), contentAlignment = Alignment.Center) {
-        if (url.isEmpty()) Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 3).sp)
-        else AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(4.dp))
+    var failed by remember(url) { mutableStateOf(false) }
+    val plain = url.isEmpty() || failed
+    Box(Modifier.size(size.dp).clip(CircleShape).background(if (plain) Color(BADGE[h % BADGE.size]) else Color.White), contentAlignment = Alignment.Center) {
+        if (plain) Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 3).sp)
+        else AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, onError = { failed = true }, modifier = Modifier.fillMaxSize().padding(4.dp))
     }
 }
 

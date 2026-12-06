@@ -41,9 +41,10 @@ fun EmptyBox(title: String, sub: String) {
 @Composable
 fun PosterCard(it: MediaItem, open: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF141C2B)).clickable { open() }) {
+        var bad by remember(it.poster) { mutableStateOf(false) }
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Color(0xFF1B2434))) {
-            if (it.poster.isNotEmpty()) AsyncImage(model = it.poster, contentDescription = it.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Text("\uD83C\uDFAC", fontSize = 34.sp, modifier = Modifier.align(Alignment.Center))
+            if (it.poster.isNotEmpty() && !bad) AsyncImage(model = it.poster, contentDescription = it.title, contentScale = ContentScale.Crop, onError = { bad = true }, modifier = Modifier.fillMaxSize())
+            else Text(it.title.filter { c -> c.isLetterOrDigit() }.take(2), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.Center))
             if (it.cat.isNotEmpty()) Text(it.cat, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(8.dp).clip(RoundedCornerShape(8.dp)).background(ACC.copy(alpha = 0.92f)).padding(horizontal = 7.dp, vertical = 3.dp))
         }

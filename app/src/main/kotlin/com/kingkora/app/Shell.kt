@@ -69,7 +69,7 @@ object Shell {
         if (ch.isNotEmpty()) out.add(MediaSection("channels", "القنوات", ch))
         val mv = lines(r.items).filter { it.size >= 4 && it[0].isNotEmpty() && it[3].startsWith("http") }
             .map { MediaItem(it[0], it.getOrElse(1) { "" }, it.getOrElse(2) { "" }, "", listOf(MediaServer("سيرفر 1", typeOf(it[3], it.getOrElse(4) { "" }), it[3]))) }
-        if (mv.isNotEmpty()) out.add(MediaSection("movies", "أفلام ومسلسلات", mv))
+        if (mv.isNotEmpty()) out.add(MediaSection("movies", "أفلام", mv))
         val vd = lines(r.videos).filter { it.size >= 2 && it[0].isNotEmpty() && it[1].startsWith("http") }
             .map { MediaItem(it[0], it.getOrElse(2) { "" }, "", "", listOf(MediaServer("سيرفر 1", typeOf(it[1]), it[1]))) }
         if (vd.isNotEmpty()) out.add(MediaSection("videos", "فيديوهات", vd))
