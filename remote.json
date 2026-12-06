@@ -48,7 +48,7 @@
         {
           "title": "الجزيرة مباشر",
           "cat": "بث مباشر",
-          "poster": "https://www.aljazeera.net/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/aljazeera-mubasher.png",
           "desc": "",
           "servers": [
             {
@@ -87,7 +87,7 @@
         {
           "title": "روسيا اليوم",
           "cat": "بث مباشر",
-          "poster": "https://arabic.rt.com/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/rt-arabic.png",
           "desc": "",
           "servers": [
             {
@@ -100,7 +100,7 @@
         {
           "title": "TRT عربي",
           "cat": "بث مباشر",
-          "poster": "https://www.trtarabi.com/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-arabi.png",
           "desc": "",
           "servers": [
             {
@@ -113,7 +113,7 @@
         {
           "title": "DW عربية",
           "cat": "بث مباشر",
-          "poster": "https://www.dw.com/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/dw-arabic.png",
           "desc": "",
           "servers": [
             {
@@ -139,7 +139,7 @@
         {
           "title": "TRT Haber",
           "cat": "بث مباشر",
-          "poster": "https://www.trthaber.com/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-haber.png",
           "desc": "",
           "servers": [
             {
@@ -152,7 +152,7 @@
         {
           "title": "TRT World",
           "cat": "بث مباشر",
-          "poster": "https://www.trtworld.com/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-world.png",
           "desc": "",
           "servers": [
             {
@@ -165,7 +165,7 @@
         {
           "title": "TRT Müzik",
           "cat": "بث مباشر",
-          "poster": "https://www.trtmuzik.net.tr/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-muzik.png",
           "desc": "",
           "servers": [
             {
@@ -178,7 +178,7 @@
         {
           "title": "TRT Avaz",
           "cat": "بث مباشر",
-          "poster": "https://www.trtavaz.com.tr/favicon.ico",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-avaz.png",
           "desc": "",
           "servers": [
             {
