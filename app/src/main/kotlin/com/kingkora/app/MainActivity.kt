@@ -194,6 +194,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         Notify.start(applicationContext)
+        try { Notify.scheduleNotices(applicationContext, Remote.cached().notices) } catch (_: Exception) {}
         val sess = getSharedPreferences("kk", 0).let { p -> p.getInt("sessions", 0) + 1.also { p.edit().putInt("sessions", it).apply() } }
         if (sess >= 2 && Build.VERSION.SDK_INT >= 33 && !Notify.granted(this)) requestPerm()
         Ads.act = this
@@ -480,6 +481,7 @@ fun AppRoot(act: MainActivity) {
         }
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
+        NoticeBar(remote.notices)
         if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
             color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
@@ -500,6 +502,25 @@ fun AppRoot(act: MainActivity) {
             }
         }
         }
+    }
+}
+
+@Composable
+fun NoticeBar(notices: List<RemoteNotice>) {
+    if (notices.isEmpty()) return
+    var tick by remember { mutableStateOf(0L) }
+    var dismissed by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(notices) {
+        while (true) { tick = System.currentTimeMillis(); kotlinx.coroutines.delay(30_000) }
+    }
+    val now = if (tick == 0L) System.currentTimeMillis() else tick
+    val active = notices.firstOrNull { now >= it.at && now < it.at + it.ttlMinutes * 60_000L && it.id != dismissed } ?: return
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp))
+        .background(Color(0xFF1E3A5F)).border(1.dp, ACC.copy(alpha = 0.6f), RoundedCornerShape(12.dp)).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(active.body, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text("\u2715", color = MUTED, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.kclick { dismissed = active.id }.padding(start = 10.dp))
     }
 }
 

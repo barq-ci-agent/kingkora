@@ -26,7 +26,9 @@ data class Remote(
     val adsBannerId: String = "",
     val adsInterstitialId: String = "",
     val adsRewardedId: String = "",
-    val adsGapSec: Int = 180
+    val adsGapSec: Int = 180,
+    // Panel-written notices: [{id, at:"2026-12-06T15:45:00+02:00", tz, body, ttlMinutes?}]
+    val notices: List<RemoteNotice> = emptyList()
 ) {
     fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
 
@@ -49,7 +51,8 @@ data class Remote(
                 j.optJSONObject("ads")?.optString("banner", "") ?: "",
                 j.optJSONObject("ads")?.optString("interstitial", "") ?: "",
                 j.optJSONObject("ads")?.optString("rewarded", "") ?: "",
-                j.optJSONObject("ads")?.optInt("gapSeconds", 180) ?: 180
+                j.optJSONObject("ads")?.optInt("gapSeconds", 180) ?: 180,
+                parseNotices(j.optJSONArray("notifications"))
             )
         }
         fun cached(): Remote = try {
@@ -62,6 +65,33 @@ data class Remote(
             return r
         }
     }
+}
+
+data class RemoteNotice(val id: String, val at: Long, val body: String, val ttlMinutes: Int = 180)
+
+private fun parseNotices(a: org.json.JSONArray?): List<RemoteNotice> {
+    if (a == null) return emptyList()
+    val out = ArrayList<RemoteNotice>()
+    val fmts = listOf("yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd'T'HH:mm")
+    for (i in 0 until a.length()) {
+        val o = a.optJSONObject(i) ?: continue
+        val body = o.optString("body", "").trim()
+        val at = o.optString("at", "").trim()
+        if (body.isEmpty() || at.isEmpty()) continue
+        var t = 0L
+        for (p in fmts) {
+            try {
+                val f = java.text.SimpleDateFormat(p, java.util.Locale.US)
+                if (!p.endsWith("Z") && !p.endsWith("XXX")) f.timeZone = java.util.TimeZone.getTimeZone("Africa/Cairo")
+                t = f.parse(at)?.time ?: 0L
+                if (t > 0) break
+            } catch (_: Exception) {}
+        }
+        if (t <= 0) continue
+        val id = o.optString("id", "").ifEmpty { "n" + t }
+        out.add(RemoteNotice(id, t, body, o.optInt("ttlMinutes", 180)))
+    }
+    return out.sortedBy { it.at }
 }
 
 /** Applies remote channel/server/video overrides on top of the site config. */

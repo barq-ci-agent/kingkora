@@ -16,7 +16,10 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
@@ -80,6 +83,24 @@ object Notify {
         post(c, 9002, CH_CONTENT, "محتوى جديد على كينج كورة", "تمت إضافة: مسلسل جديد و2 قنوات")
     }
 
+    /** One local notification per future panel notice. WorkManager keeps them across reboots. */
+    fun scheduleNotices(c: Context, notices: List<RemoteNotice>) {
+        if (notices.isEmpty()) return
+        val now = System.currentTimeMillis()
+        try {
+            val wm = WorkManager.getInstance(c)
+            for (nt in notices) {
+                if (nt.at <= now) continue
+                if (nt.at - now > 30L * 86400_000L) continue
+                val req = OneTimeWorkRequestBuilder<NoticeWorker>()
+                    .setInitialDelay(nt.at - now, TimeUnit.MILLISECONDS)
+                    .setInputData(workDataOf("id" to nt.id, "body" to nt.body))
+                    .build()
+                wm.enqueueUniqueWork("notice_" + nt.id, ExistingWorkPolicy.REPLACE, req)
+            }
+        } catch (_: Exception) {}
+    }
+
     /** Schedules the local checks. Safe to call on every app start. */
     fun start(c: Context) {
         ensureChannels(c)
@@ -124,12 +145,25 @@ class MatchWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
     }
 }
 
+/** Posts one panel-written notice when its time comes, even if the app is closed. */
+class NoticeWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
+    override suspend fun doWork(): Result {
+        val c = applicationContext
+        if (!Notify.granted(c)) return Result.success()
+        val body = inputData.getString("body") ?: return Result.success()
+        val id = inputData.getString("id") ?: ""
+        Notify.post(c, ("n" + id).hashCode(), Notify.CH_CONTENT, "كينج كورة", body)
+        return Result.success()
+    }
+}
+
 /** Compares the panel's remote.json with what this device already saw and reports additions. */
 class ContentWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
     override suspend fun doWork(): Result {
         val c = applicationContext
         if (!Notify.contentOn(c)) return Result.success()
         val r = try { Remote.fetch() } catch (_: Exception) { return Result.retry() }
+        try { Notify.scheduleNotices(c, r.notices) } catch (_: Exception) {}
         fun lines(s: String) = s.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
         val keys = LinkedHashSet<String>()
         for (l in lines(r.items)) { val a = l.split("|"); if (a.size >= 4 && a[0].trim().isNotEmpty()) keys.add("i:" + a[0].trim()) }
