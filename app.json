@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updatedAt": "2026-12-06T20:16:30.276Z",
+  "updatedAt": "2026-12-06T20:19:52.472Z",
   "app": {
     "versionCode": 17,
     "versionName": "2.6.3",
@@ -200,19 +200,6 @@
               "name": "بث مباشر",
               "type": "hls",
               "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
-            }
-          ]
-        },
-        {
-          "title": "اختبار احذفني",
-          "cat": "قناة",
-          "poster": "",
-          "desc": "",
-          "servers": [
-            {
-              "name": "test",
-              "type": "hls",
-              "url": "https://example.com/test.m3u8"
             }
           ]
         }
