@@ -80,7 +80,8 @@ try {
   let m, n = 0;
   while ((m = rx.exec(dom.html)) && n < 200) { add(m[0], 'داخل كود الصفحة'); n++; }
 
-  const text = (await page.evaluate(() => document.body ? document.body.innerText.slice(0, 4000) : '')).catch(() => '');
+  let text = '';
+  try { text = await page.evaluate(() => document.body ? document.body.innerText.slice(0, 4000) : ''); } catch (e) { text = ''; }
   const blocked = /just a moment|attention required|access denied|forbidden|are you a robot|captcha|cloudflare/i.test(text) || [401, 403, 429, 503].includes(httpStatus);
 
   if (seen.size === 0) {
