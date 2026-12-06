@@ -187,6 +187,19 @@
               "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
             }
           ]
+        },
+        {
+          "title": "اختبار احذفني",
+          "cat": "قناة",
+          "poster": "",
+          "desc": "",
+          "servers": [
+            {
+              "name": "test",
+              "type": "hls",
+              "url": "https://example.com/test.m3u8"
+            }
+          ]
         }
       ]
     },
