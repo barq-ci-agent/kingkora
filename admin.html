@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>لوحة تحكم كينج كورة</title>
 <meta name="theme-color" content="#070a10">
@@ -94,6 +96,9 @@ section.tab.on{display:block}
     <input type="password" id="pw" placeholder="الباسورد" autocomplete="current-password">
     <button class="btn" id="loginBtn">دخول</button>
     <div class="err" id="loginErr"></div>
+    <p style="margin-top:18px">أو الصق لينك الدخول اللي اتبعتلك</p>
+    <input type="text" id="tokIn" placeholder="الصق اللينك هنا" autocomplete="off">
+    <button class="btn" id="tokBtn">دخول باللينك</button>
   </div>
 </div>
 
@@ -554,6 +559,46 @@ $('tabs').addEventListener('click',e=>{
 ['swSiteAds','swAds','swBefore'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');setState('فيه تغييرات لسه متنشرتش')});
 document.querySelectorAll('#app input,#app textarea').forEach(el=>el.addEventListener('input',()=>setState('فيه تغييرات لسه متنشرتش')));
 
+function kkBuildApp(remote,ver,site,prev){
+  prev=prev||{};var pa=prev.app||{};var sa=(site&&site.app)||{};
+  var out=Object.assign({},remote||{});
+  var app={schema:2,updatedAt:new Date().toISOString(),
+    app:{versionCode:ver.versionCode,versionName:ver.versionName||'',url:ver.url||'',tvUrl:ver.tvUrl||'',
+      tvVersionCode:ver.tvVersionCode!=null?ver.tvVersionCode:ver.versionCode,pcUrl:ver.pcUrl||'',pcVersion:ver.pcVersion||'',
+      size:sa.size||pa.size||'',forceUpdate:!!pa.forceUpdate,changelog:pa.changelog||''},
+    matches:Array.isArray(prev.matches)?prev.matches:[]};
+  Object.keys(out).forEach(function(k){ if(k!=='schema'&&k!=='app'&&k!=='matches'&&k!=='updatedAt') app[k]=out[k] });
+  if(Array.isArray(remote&&remote.matches)&&!app.matches.length) app.matches=remote.matches;
+  return app;
+}
+function kkSameApp(a,b){
+  if(!a||!b) return false;
+  var x=Object.assign({},a),y=Object.assign({},b);delete x.updatedAt;delete y.updatedAt;
+  return JSON.stringify(x)===JSON.stringify(y);
+}
+
+var __kkTimer=null,__kkBusy=false;
+async function kkSyncApp(){
+  if(__kkBusy)return;__kkBusy=true;
+  try{
+    const [r,v,st]=await Promise.all([ghRead('remote.json'),ghRead('version.json'),ghRead('site.json')]);
+    let prev=null;try{prev=await ghRead('app.json')}catch(e){}
+    const a=kkBuildApp(r,v,st,prev);
+    if(!kkSameApp(a,prev)) await __kkRawWrite('app.json',a);
+  }catch(e){try{setState('app.json: '+e.message,'bad')}catch(_){}}
+  finally{__kkBusy=false}
+}
+const __kkRawWrite=ghWrite;
+ghWrite=async function(path,obj){
+  await __kkRawWrite(path,obj);
+  if(/^(remote|version|site)\.json$/.test(path)){clearTimeout(__kkTimer);__kkTimer=setTimeout(kkSyncApp,2500)}
+};
+$('tokBtn').onclick=function(){
+  const m=/github_pat_[A-Za-z0-9_]{20,}/.exec($('tokIn').value||'');
+  if(!m){$('loginErr').textContent='اللينك أو التوكن مش صحيح';return}
+  try{localStorage.setItem('kk_sess',JSON.stringify({tok:m[0],exp:Date.now()+2592000000}))}catch(e){}
+  sessionStorage.setItem('kk_tok',m[0]);location.reload();
+};
 (async function(){
   // magic link: #k=<fine-grained token>. Stored locally, removed from the URL at once.
   try{
