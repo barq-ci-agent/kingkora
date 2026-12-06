@@ -199,6 +199,13 @@ function itemStatus(it){
 function pendingCount(){
   var n=0; SECTIONS.forEach(function(s){ if(s.visible===false)n++; s.items.forEach(function(i){
     if(!i.pub||i.pub!==hash(pubItem(i))||(i.visible===false&&i.pub)) n++ }) });
+  /* حذف/ترتيب/إخفاء قسم أو عنصر لازم يتحسب تغيير برضه */
+  try{
+    var rs=((typeof REMOTE!=='undefined'&&REMOTE&&REMOTE.sections)||[]).map(function(x){
+      var c=normSection(JSON.parse(JSON.stringify(x)));
+      return {id:c.id,title:clean(c.title),items:c.items.map(pubItem)} });
+    if(hash(rs)!==hash(pubSections())) n++;
+  }catch(e){}
   return n;
 }
 
