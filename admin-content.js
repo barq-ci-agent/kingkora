@@ -299,15 +299,22 @@ async function kkPutFile(path,b64){
 }
 async function kkPng(url){
   if(!/\.ico(\?|#|$)/i.test(url)) return url;
-  var img=new Image(); img.crossOrigin='anonymous';
-  await new Promise(function(res,rej){ img.onload=res; img.onerror=function(){ rej(new Error('مش قادر أقرا الصورة — الموقع مش بيسمح')); }; img.src=url; });
-  var w=img.naturalWidth||128,h=img.naturalHeight||128;
-  var c=document.createElement('canvas'); c.width=w; c.height=h;
-  c.getContext('2d').drawImage(img,0,0,w,h);
-  var b64=c.toDataURL('image/png').split(',')[1];
-  var path='logos/poster-'+Date.now()+'.png';
-  await kkPutFile(path,b64);
-  return KK_SITE+path;
+  var host=url.replace(/^https?:\/\//,'');
+  var cands=[url,'https://images.weserv.nl/?url='+encodeURIComponent(host)+'&w=256&output=png'];
+  for(var i=0;i<cands.length;i++){
+    try{
+      var r=await fetch(cands[i],{mode:'cors',cache:'no-store'});
+      if(!r.ok) continue;
+      var b=await r.blob();
+      if(b.type && b.type.indexOf('png')<0 && b.type.indexOf('jpeg')<0 && b.type.indexOf('webp')<0) continue;
+      var b64=await new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(String(fr.result).split(',')[1]) }; fr.onerror=rej; fr.readAsDataURL(b) });
+      if(!b64) continue;
+      var path='logos/poster-'+Date.now()+'.png';
+      await kkPutFile(path,b64);
+      return KK_SITE+path;
+    }catch(e){}
+  }
+  throw new Error('مش قادر أحوّل الصورة — استخدم لينك PNG أو JPG');
 }
 
 /* ---------- publish ---------- */
