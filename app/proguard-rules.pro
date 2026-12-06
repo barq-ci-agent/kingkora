@@ -7,6 +7,7 @@
 -adaptclassstrings
 -dontwarn **
 
-# Keep only what Android instantiates by name from the manifest and WorkManager's DB.
--keep class * extends androidx.work.ListenableWorker { <init>(...); }
--keep class com.kingkora.app.MainActivity { <init>(...); }
+# Android instantiates these by name from the manifest / WorkManager's database, so their
+# constructors must survive, but the class names themselves can be scrambled.
+-keep,allowobfuscation class com.kingkora.app.MainActivity { <init>(...); }
+-keep,allowobfuscation class * extends androidx.work.ListenableWorker { <init>(...); }
