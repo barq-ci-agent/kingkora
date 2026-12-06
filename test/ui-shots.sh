@@ -27,6 +27,8 @@ tapt(){ dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy;
 
 adb shell pm clear com.kingkora.app >/dev/null 2>&1 || true
 adb install -r kingkora.apk
+# Grant notifications up front so the system dialog never covers a screenshot.
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 adb shell am start -n $P/.MainActivity
 sleep 22
 shot 01-home
