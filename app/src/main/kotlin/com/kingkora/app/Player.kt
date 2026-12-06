@@ -222,7 +222,7 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             }
         })
         if ((buffering || !firstFrame) && err == null) Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = ACC, strokeWidth = 3.dp, modifier = Modifier.size(38.dp))
+            CircularProgressIndicator(color = ACC, strokeWidth = 4.dp, modifier = Modifier.size(46.dp))
             Spacer(Modifier.height(10.dp))
             Text(if (!firstFrame) "بنفتح البث…" else "بنجهّز الصورة…", color = Color.White, fontSize = 13.sp)
         }
