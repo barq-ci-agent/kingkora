@@ -18,7 +18,9 @@ data class Remote(
     val notice: String = "",
     val channels: String = "",
     val servers: String = "",
-    val videos: String = ""
+    val videos: String = "",
+    val items: String = "",
+    val feeds: String = ""
 ) {
     fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
 
@@ -34,7 +36,8 @@ data class Remote(
                 j.optBoolean("adsEnabled", true), j.optInt("interstitialEvery", 4), j.optBoolean("adBeforePlay", true), j.optInt("adBeforePlayEvery", 2), j.optString("accent", "#22c55e"),
                 if (tabs.isEmpty()) Remote().tabs else tabs, tx,
                 b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
-                j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", "")
+                j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", ""),
+                j.optString("items", ""), j.optString("feeds", "")
             )
         }
         fun cached(): Remote = try {
@@ -57,3 +60,10 @@ fun AppData.withRemote(r: Remote): AppData {
     val vd = (if (r.videos.isNotBlank()) lines(r.videos).filter { it.size >= 3 }.map { Video(it[0], it[1], it[2]) } else videos).ifEmpty { videos }
     return copy(channels = ch, servers = sv, videos = vd, siteName = r.t("app_title", siteName))
 }
+
+/** The app has no YouTube content: keep only official-site channels and native (HLS/MP4) or link servers. */
+fun AppData.noYt(): AppData = copy(
+    channels = channels.filter { !it.url.contains("youtube.com", true) && !it.url.contains("youtu.be", true) },
+    servers = servers.filter { it.type == "hls" || it.type == "mp4" || it.type == "link" },
+    videos = emptyList()
+)

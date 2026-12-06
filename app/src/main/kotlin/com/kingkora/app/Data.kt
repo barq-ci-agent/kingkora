@@ -21,6 +21,47 @@ const val ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/"
 data class Channel(val name: String, val cat: String, val logo: String, val url: String, val desc: String)
 data class Server(val channel: String, val name: String, val type: String, val value: String)
 data class Video(val title: String, val id: String, val source: String)
+data class Item(val name: String, val cat: String, val poster: String, val url: String, val kind: String)
+
+/** One catalog row per line: name|category|poster|url|kind */
+fun parseItems(s: String): List<Item> = s.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+    .map { line -> line.split("|").map { it.trim() } }
+    .filter { it.size >= 4 && it[0].isNotEmpty() && it[3].isNotEmpty() }
+    .map { Item(it[0], it[1], it[2], it[3], it.getOrElse(4) { "link" }) }
+
+/** One feed row per line: name|url */
+fun parseFeeds(s: String): List<Pair<String, String>> = s.replace("\r", "").split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+    .map { it.split("|") }.filter { it.size >= 2 && it[1].startsWith("http") }.map { it[0].trim() to it[1].trim() }
+
+private fun rxTag(x: String, n: String): String =
+    Regex("<" + n + "[^>]*>(?:<!\\[CDATA\\[)?(.*?)(?:\\]\\]>)?</" + n + ">", RegexOption.DOT_MATCHES_ALL)
+        .find(x)?.groupValues?.get(1)?.trim() ?: ""
+
+private fun rxAttr(x: String, tag: String, attr: String): String =
+    Regex("<" + tag + "[^>]*" + attr + "=\"([^\"]+)\"").find(x)?.groupValues?.get(1) ?: ""
+
+private fun unesc(s: String) = s.replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'")
+    .replace("&lt;", "<").replace("&gt;", ">").replace("<![CDATA[", "").replace("]]>", "").trim()
+
+/** Pulls a news/media feed (RSS 2.0 or Atom) into catalog items. Official feeds only. */
+fun fetchFeed(url: String, fallbackCat: String): List<Item> {
+    val xml = http(url, tries = 2)
+    var blocks = Regex("<item[\\s>].*?</item>", RegexOption.DOT_MATCHES_ALL).findAll(xml).map { it.value }.toList()
+    if (blocks.isEmpty()) blocks = Regex("<entry[\\s>].*?</entry>", RegexOption.DOT_MATCHES_ALL).findAll(xml).map { it.value }.toList()
+    val out = ArrayList<Item>()
+    for (b in blocks.take(40)) {
+        val title = unesc(rxTag(b, "title"))
+        var link = unesc(rxTag(b, "link"))
+        if (link.isEmpty() || !link.startsWith("http")) link = unesc(rxAttr(b, "link", "href"))
+        var img = rxAttr(b, "media:thumbnail", "url")
+        if (img.isEmpty()) img = rxAttr(b, "enclosure", "url")
+        if (img.isEmpty()) img = rxAttr(b, "media:content", "url")
+        if (img.isEmpty()) img = rxAttr(b, "img", "src")
+        val cat = unesc(rxTag(b, "category")).ifEmpty { fallbackCat }
+        if (title.isNotEmpty() && link.startsWith("http")) out.add(Item(title, cat, img, link, "link"))
+    }
+    return out
+}
 data class Match(
     val id: String, val time: Long, val league: String, val home: String, val away: String,
     val hs: String, val aws: String, val hl: String, val al: String,

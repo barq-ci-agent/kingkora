@@ -48,6 +48,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +72,6 @@ val BADGE = listOf(0xFF16A34A, 0xFF2563EB, 0xFFD97706, 0xFF9333EA, 0xFFDC2626, 0
 
 sealed class Screen {
     data class Watch(val channel: Channel) : Screen()
-    data class Play(val title: String, val kind: String, val value: String) : Screen()
     data class Browser(val title: String, val url: String) : Screen()
 }
 
@@ -110,13 +110,11 @@ fun installCrashGuard(c: Context) {
 val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = androidx.compose.runtime.saveable.Saver(
     save = { s -> when (s) {
         is Screen.Watch -> arrayListOf("w", s.channel.name, s.channel.cat, s.channel.logo, s.channel.url, s.channel.desc)
-        is Screen.Play -> arrayListOf("p", s.title, s.kind, s.value)
         is Screen.Browser -> arrayListOf("b", s.title, s.url)
         null -> arrayListOf("n") } },
     restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
         when (l[0]) {
             "w" -> Screen.Watch(Channel(l[1], l[2], l[3], l[4], l[5]))
-            "p" -> Screen.Play(l[1], l[2], l[3])
             "b" -> Screen.Browser(l[1], l[2])
             else -> null } })
 
@@ -262,16 +260,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Opens the official YouTube app on TV (fallback: the site). */
-    fun openYouTube(kind: String, value: String) {
-        val vid = if (kind == "live") "" else value
-        val web = if (kind == "live") "https://www.youtube.com/channel/$value/live" else "https://www.youtube.com/watch?v=$value"
-        if (TvMode.on && vid.isNotEmpty()) {
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:$vid"))); return } catch (e: Exception) {}
-        }
-        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web))) } catch (e: Exception) {}
-    }
-
     fun checkUpdate(manual: Boolean) {
         Repo.pool.execute {
             try {
@@ -405,20 +393,19 @@ fun AppRoot(act: MainActivity) {
     ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
     Ads.enabled = remote.adsEnabled
     if (remote.adsEnabled) AdsManager.start(act)
-    val d = base.withRemote(remote)
+    val d = base.withRemote(remote).noYt()
     BackHandler(enabled = screen != null) { screen = null }
     BackHandler(enabled = screen == null && tab != "home") { tab = "home" }
     val s = screen
     if (s != null) {
         when (s) {
             is Screen.Watch -> WatchScreen(act, d, s.channel, { screen = null })
-            is Screen.Play -> PlayScreen(act, s.title, s.kind, s.value, emptyList(), { screen = null })
             is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
         }
         return
     }
     val all = mapOf("home" to ("الرئيسية" to Icons.Filled.Home), "matches" to ("المباريات" to Icons.Filled.DateRange), "channels" to ("القنوات" to Icons.Filled.List),
-        "videos" to ("الفيديو" to Icons.Filled.PlayArrow), "more" to ("المزيد" to Icons.Filled.Menu))
+        "more" to ("المزيد" to Icons.Filled.Menu))
     val ids = remote.tabs.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") }
     val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
@@ -454,12 +441,10 @@ fun AppRoot(act: MainActivity) {
             val openChannel: (Channel) -> Unit = { c ->
                 AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
             }
-            val openVideo: (Video) -> Unit = { v -> AdsManager.beforePlay(act, remote) { screen = Screen.Play(v.title, "yt", v.id) } }
             when (cur) {
-                "home" -> HomeScreen(d, remote, matches, openChannel, openVideo, { tab = "matches" }, { tab = "channels" }, { tab = "videos" }, { screen = Screen.Browser("كينج كورة", it) })
+                "home" -> HomeScreen(d, remote, matches, openChannel, { tab = "matches" }, { tab = "channels" }, { screen = Screen.Browser("كينج كورة", it) })
                 "matches" -> MatchesScreen(matches, failed) { reload++ }
                 "channels" -> ChannelsScreen(d, openChannel)
-                "videos" -> VideosScreen(d, openVideo)
                 else -> MoreScreen(act, remote)
             }
         }
@@ -525,51 +510,137 @@ fun MatchCard(m: Match) {
 }
 
 @Composable
-fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) -> Unit, openVid: (Video) -> Unit, goM: () -> Unit, goC: () -> Unit, goV: () -> Unit, openUrl: (String) -> Unit) {
+fun LiveBadge() {
+    Text("مباشر", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFDC2626)).padding(horizontal = 6.dp, vertical = 2.dp))
+}
+
+@Composable
+fun Chips(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
+    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+        items(items.size) { i ->
+            Text(items[i], color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
+                    .kclick { onSel(i) }.padding(horizontal = 16.dp, vertical = 9.dp))
+        }
+    }
+}
+
+@Composable
+fun Hero(m: Match?, title: String) {
+    Box(Modifier.fillMaxWidth().padding(12.dp, 8.dp).height(210.dp).clip(RoundedCornerShape(24.dp))
+        .background(Brush.linearGradient(listOf(ACC.copy(alpha = 0.60f), Color(0xFF0E2236), Color(0xFF0B0F17))))
+        .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(24.dp)).kclick { }.padding(16.dp)) {
+        if (m == null) {
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("\u265B", color = Color(0xFFFACC15), fontSize = 44.sp)
+                Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                Text("جدول المباريات والقنوات الرسمية", color = Color(0xCCFFFFFF), fontSize = 13.sp)
+            }
+        } else {
+            val live = m.state == "in"; val fin = m.state == "post"
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (live) { LiveBadge(); Spacer(Modifier.width(8.dp)) }
+                    Text(if (live) "مباراة مباشرة الآن" else "المباراة القادمة", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(m.league, color = Color(0xCCFFFFFF), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Logo(m.hl, m.home, 64)
+                        Text(m.home, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                    }
+                    Column(Modifier.weight(0.8f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (live || fin) Text("${m.hs} - ${m.aws}", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                        else Text(Repo.timeLabel(m.time), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(if (live) m.clock else if (fin) "انتهت" else "بتوقيت القاهرة", color = Color(0xCCFFFFFF), fontSize = 11.sp)
+                    }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Logo(m.al, m.away, 64)
+                        Text(m.away, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = Color.White, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun PosterMatch(m: Match, modifier: Modifier = Modifier) {
+    val live = m.state == "in"; val fin = m.state == "post"
+    Column(modifier.clip(RoundedCornerShape(18.dp))
+        .background(Brush.verticalGradient(listOf(if (live) Color(0xFF173B2A) else Color(0xFF1C2638), Color(0xFF0F1522))))
+        .kclick { }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(20.dp), contentAlignment = Alignment.Center) {
+            if (live) LiveBadge() else Text(if (fin) "انتهت" else Repo.dayLabel(Repo.cairoKey(m.time)), color = MUTED, fontSize = 10.sp, maxLines = 1)
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Logo(m.hl, m.home, 46)
+            Text(if (live || fin) "${m.hs}:${m.aws}" else Repo.timeLabel(m.time), color = if (live || fin) Color.White else ACC, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(horizontal = 6.dp))
+            Logo(m.al, m.away, 46)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(m.home, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(m.away, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(m.league, color = MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = if (m.tv.isNotEmpty()) ACC else MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+fun MatchRow(title: String, list: List<Match>, goAll: (() -> Unit)? = null) {
+    if (list.isEmpty()) return
+    Column {
+        SectionTitle(title, goAll)
+        LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
+            items(list.take(14)) { m -> PosterMatch(m, Modifier.width(if (TvMode.on) 190.dp else 160.dp).padding(end = 10.dp)) }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) -> Unit, goM: () -> Unit, goC: () -> Unit, openUrl: (String) -> Unit) {
     val today = Repo.cairoKey(System.currentTimeMillis())
-    val todays = matches?.filter { Repo.cairoKey(it.time) == today }
+    val tomorrow = Repo.cairoKey(System.currentTimeMillis() + 86_400_000L)
+    var lg by remember { mutableStateOf(0) }
+    val all = matches ?: emptyList()
+    val leagues = listOf("الكل") + all.filter { it.state != "post" }.map { it.league }.distinct().take(12)
+    if (lg >= leagues.size) lg = 0
+    val f = if (lg == 0) all else all.filter { it.league == leagues[lg] }
+    val live = f.filter { it.state == "in" }
+    val todayNext = f.filter { Repo.cairoKey(it.time) == today && it.state == "pre" }
+    val tomo = f.filter { Repo.cairoKey(it.time) == tomorrow }
+    val done = f.filter { Repo.cairoKey(it.time) == today && it.state == "post" }
+    val hero = live.firstOrNull() ?: todayNext.firstOrNull() ?: f.firstOrNull { it.state == "pre" }
     Column(Modifier.fillMaxSize()) {
         Header(d.siteName)
         LazyColumn(Modifier.weight(1f)) {
             if (rm.notice.isNotEmpty()) item { Text(rm.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp)) }
             if (rm.bannerText.isNotEmpty()) item { Text(rm.bannerText, color = BG, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(ACC).kclick { if (rm.bannerUrl.isNotEmpty()) openUrl(rm.bannerUrl) }.padding(14.dp)) }
-            item { SectionTitle(rm.t("home_matches", "مباريات اليوم"), goM) }
-            if (todays == null) item { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)) }
-            else if (todays.isEmpty()) item { Text("لا توجد مباريات اليوم", color = MUTED, modifier = Modifier.padding(16.dp)) }
-            else items(todays.take(6)) { MatchCard(it) }
+            item { Hero(hero, d.siteName) }
+            if (matches == null) item { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)) }
+            else {
+                item { Chips(leagues, lg) { lg = it } }
+                item { MatchRow("مباشر الآن", live, goM) }
+                item { MatchRow("مباريات اليوم", todayNext, goM) }
+                item { MatchRow("مباريات الغد", tomo, goM) }
+                item { MatchRow("انتهت اليوم", done, goM) }
+                if (live.isEmpty() && todayNext.isEmpty() && tomo.isEmpty() && done.isEmpty()) item { Text("لا توجد مباريات مطابقة", color = MUTED, modifier = Modifier.padding(16.dp)) }
+            }
             item { SectionTitle(rm.t("home_channels", "القنوات"), goC) }
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-                    items(d.channels.take(12)) { c ->
-                        Column(Modifier.width(88.dp).kclick { openCh(c) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Logo(Repo.logoFor(d, c), c.name, 52)
-                            Text(c.name, color = Color.White, fontSize = 11.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-            }
-            item { SectionTitle(rm.t("home_videos", "أحدث الفيديوهات"), goV) }
-            item {
-                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-                    items(d.videos.take(10)) { v -> VideoCard(v, Modifier.width(210.dp).padding(end = 8.dp)) { openVid(v) } }
+                    items(d.channels.take(14)) { c -> ChannelTile(d, c, openCh, Modifier.width(if (TvMode.on) 150.dp else 124.dp).padding(end = 10.dp)) }
                 }
             }
             item { Spacer(Modifier.height(12.dp)) }
         }
-    }
-}
-
-@Composable
-fun VideoCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(CARD).kclick { onClick() }) {
-        Box {
-            AsyncImage(model = "https://img.youtube.com/vi/${v.id}/mqdefault.jpg", contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
-            Text("\u25B6", color = Color.White, fontSize = 28.sp, modifier = Modifier.align(Alignment.Center))
-        }
-        Text(v.title, color = Color.White, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp, 6.dp, 8.dp, 0.dp))
-        Text(v.source, color = MUTED, fontSize = 11.sp, modifier = Modifier.padding(8.dp, 0.dp, 8.dp, 8.dp))
     }
 }
 
@@ -585,20 +656,19 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
             }
             return
         }
-        val days = matches!!.map { Repo.cairoKey(it.time) }.distinct()
+        val days = matches.map { Repo.cairoKey(it.time) }.distinct()
         var sel by remember { mutableStateOf(0) }
+        var lg by remember { mutableStateOf(0) }
         if (sel >= days.size) sel = 0
-        LazyRow(contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
-            items(days.size) { i ->
-                Text(Repo.dayLabel(days[i]), color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
-                        .kclick { sel = i }.padding(horizontal = 14.dp, vertical = 8.dp))
-            }
-        }
-        val list = matches!!.filter { Repo.cairoKey(it.time) == days[sel] }.groupBy { it.league }
+        Chips(days.map { Repo.dayLabel(it) }, sel) { sel = it; lg = 0 }
+        val ofDay = matches.filter { Repo.cairoKey(it.time) == days[sel] }
+        val leagues = listOf("كل البطولات") + ofDay.map { it.league }.distinct()
+        if (lg >= leagues.size) lg = 0
+        Chips(leagues, lg) { lg = it }
+        val list = (if (lg == 0) ofDay else ofDay.filter { it.league == leagues[lg] }).groupBy { it.league }
         LazyColumn(Modifier.weight(1f)) {
-            list.forEach { (lg, ms) ->
-                item { Text(lg, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 10.dp, 16.dp, 2.dp)) }
+            list.forEach { (l, ms) ->
+                item { Text(l, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 10.dp, 16.dp, 2.dp)) }
                 items(ms) { MatchCard(it) }
             }
         }
@@ -606,40 +676,28 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
 }
 
 @Composable
-fun ChannelTile(d: AppData, c: Channel, open: (Channel) -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(CARD).kclick { open(c) }.padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Logo(Repo.logoFor(d, c), c.name, if (TvMode.on) 74 else 60)
-        Spacer(Modifier.height(8.dp))
-        Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-        Text(if (c.cat.isEmpty()) "قناة" else c.cat, color = MUTED, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun ChannelTile(d: AppData, c: Channel, open: (Channel) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1C2638), Color(0xFF0F1522))))
+        .kclick { open(c) }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Logo(Repo.logoFor(d, c), c.name, if (TvMode.on) 80 else 68)
+        Spacer(Modifier.height(10.dp))
+        Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2, minLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+        Text(if (c.cat.isEmpty()) "قناة" else c.cat, color = MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 fun ChannelsScreen(d: AppData, open: (Channel) -> Unit) {
-    val groups = d.channels.groupBy { it.cat }
+    val cats = listOf("الكل") + d.channels.map { it.cat }.distinct()
+    var sel by remember { mutableStateOf(0) }
+    if (sel >= cats.size) sel = 0
+    val list = if (sel == 0) d.channels else d.channels.filter { it.cat == cats[sel] }
     Column(Modifier.fillMaxSize()) {
         Header("القنوات")
-        LazyVerticalGrid(GridCells.Adaptive(if (TvMode.on) 190.dp else 145.dp), Modifier.weight(1f),
-            contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            groups.forEach { (cat, chs) ->
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(cat, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(6.dp, 10.dp))
-                }
-                gridItems(chs) { c -> ChannelTile(d, c, open) }
-            }
-        }
-    }
-}
-
-@Composable
-fun VideosScreen(d: AppData, open: (Video) -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Header("الفيديو والملخصات")
-        LazyVerticalGrid(GridCells.Adaptive(if (TvMode.on) 280.dp else 180.dp), Modifier.weight(1f), contentPadding = PaddingValues(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            gridItems(d.videos) { v -> VideoCard(v, Modifier.fillMaxWidth()) { open(v) } }
+        Chips(cats, sel) { sel = it }
+        LazyVerticalGrid(GridCells.Adaptive(if (TvMode.on) 170.dp else 116.dp), Modifier.weight(1f),
+            contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            gridItems(list) { c -> ChannelTile(d, c, open) }
         }
     }
 }
@@ -659,7 +717,7 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
             act.share("كينج كورة: جدول المباريات والقنوات الرسمية والملخصات في مكان واحد\n$SITE_URL\nحمّل التطبيق: $APK_URL")
         }
         Row1("التحقق من التحديث", if (act.updateMsg.isNotEmpty()) act.updateMsg else "الإصدار الحالي ${BuildConfig.VERSION_NAME}") { act.checkUpdate(true) }
-        Row1("عن التطبيق", rm.t("about", "كينج كورة. مصادر رسمية فقط.")) {}
+        Row1("عن التطبيق", "كينج كورة. جدول المباريات والقنوات الرسمية في مكان واحد.") {}
     }
 }
 
@@ -668,106 +726,6 @@ fun TopBar(title: String, back: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("\u2192", color = Color.White, fontSize = 24.sp, modifier = Modifier.kclick { back() }.padding(horizontal = 12.dp))
         Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-const val ORIGIN = "https://kingkora-tv.blogspot.com"
-
-fun embedUrl(kind: String, v: String, host: String = "www.youtube.com"): String {
-    val p = "autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=$ORIGIN&widget_referrer=$ORIGIN"
-    return when (kind) {
-        "live" -> "https://$host/embed/live_stream?channel=$v&$p"
-        "list" -> "https://$host/embed/videoseries?list=$v&$p"
-        "iframe" -> if (v.contains("youtube.com/embed") && !v.contains("enablejsapi")) v + (if (v.contains("?")) "&" else "?") + p else v
-        else -> "https://$host/embed/$v?$p"
-    }
-}
-
-fun ytErrorText(c: Int): String = when (c) {
-    2 -> "رابط الفيديو غير صالح"
-    5 -> "تعذر تشغيل الفيديو على هذا الجهاز"
-    100 -> "الفيديو غير متاح أو تم حذفه"
-    101, 150 -> "صاحب الفيديو لا يسمح بتشغيله داخل التطبيقات"
-    152, 153 -> "تعذر التشغيل داخل التطبيق بسبب قيود المصدر، جرّب إعادة المحاولة"
-    else -> "حدث خطأ أثناء التشغيل (رمز $c)"
-}
-
-class YtBridge(val onReady: () -> Unit, val onErr: (Int) -> Unit) {
-    @android.webkit.JavascriptInterface fun ready() = onReady()
-    @android.webkit.JavascriptInterface fun error(c: Int) = onErr(c)
-}
-
-/** YouTube IFrame Player API inside a WebView with a proper origin/referrer. Errors are shown with an in-app retry. */
-@Composable
-fun YtPlayer(act: MainActivity, kind: String, value: String) {
-    if (value.isBlank()) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), contentAlignment = Alignment.Center) {
-            Text("هذا البث غير متاح حاليًا", color = Color.White, fontSize = 14.sp)
-        }
-        return
-    }
-    var nonce by remember { mutableStateOf(0) }
-    var err by remember { mutableStateOf<String?>(null) }
-    var ready by remember { mutableStateOf(false) }
-    val isYt = kind != "iframe" || value.contains("youtube.com") || value.contains("youtu.be")
-    LaunchedEffect(nonce) {
-        ready = false
-        if (isYt) { kotlinx.coroutines.delay(15000); if (!ready && err == null) err = "تعذر تحميل المشغل. تأكد من الاتصال ثم أعد المحاولة" }
-    }
-    LaunchedEffect(Net.online) { if (Net.online && err != null) { err = null; nonce++ } }
-    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-        key(nonce) {
-            val host = if (nonce % 2 == 1) "www.youtube-nocookie.com" else "www.youtube.com"
-            val src = embedUrl(kind, value, host)
-            AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-                WebView(c).apply {
-                    setBackgroundColor(android.graphics.Color.BLACK)
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.mediaPlaybackRequiresUserGesture = false
-                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                    addJavascriptInterface(YtBridge({ ready = true; err = null }, { code -> err = ytErrorText(code) }), "KK")
-                    webViewClient = object : WebViewClient() {
-                        override fun onReceivedError(v: WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) {
-                            if (r.isForMainFrame) err = "لا يوجد اتصال بالإنترنت"
-                        }
-                    }
-                    webChromeClient = object : WebChromeClient() {
-                        override fun onShowCustomView(view: View, cb: CustomViewCallback) { act.showFs(view, cb) }
-                        override fun onHideCustomView() { act.hideFs() }
-                    }
-                    if (isYt) {
-                        val html = "<html><head><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;background:#000}iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}</style></head><body>" +
-                            "<iframe id=p src='" + src.replace("'", "%27") + "' allow='autoplay; encrypted-media; fullscreen; picture-in-picture' allowfullscreen></iframe>" +
-                            "<script>var t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t);" +
-                            "function onYouTubeIframeAPIReady(){new YT.Player('p',{events:{onReady:function(e){KK.ready()},onError:function(e){KK.error(e.data)}}});}</script></body></html>"
-                        loadDataWithBaseURL(ORIGIN + "/", html, "text/html", "utf-8", null)
-                    } else loadUrl(src, mapOf("Referer" to SITE_URL))
-                }
-            }, onRelease = { it.destroy() })
-        }
-        if (err != null) Column(Modifier.fillMaxSize().background(Color(0xEE000000)).padding(16.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(err!!, color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center)
-            Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(20.dp)).background(ACC).kclick { err = null; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
-        }
-    }
-}
-
-@Composable
-fun PlayScreen(act: MainActivity, title: String, kind: String, value: String, more: List<Video>, back: () -> Unit) {
-    LaunchedEffect(Unit) { Ads.onPlayerOpened() }
-    Column(Modifier.fillMaxSize().background(BG)) {
-        TopBar(title, back)
-        var rt by remember { mutableStateOf(0) }
-        key(rt) { YtPlayer(act, kind, value) }
-        CtlBtn("\u21BB إعادة المحاولة", 14) { rt++ }
-        Text(title, color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(16.dp))
-        Text("بث رسمي عبر يوتيوب داخل التطبيق", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        Text("إذا لم يعمل الفيديو: افتح في يوتيوب", color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(16.dp).kclick { act.openYouTube(kind, value) })
-        AdSlot("player_banner")
     }
 }
 
@@ -795,14 +753,7 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
         } else if (native) {
             key(retry) { NativePlayer(act, s.value, false, { full = it; act.setFull(it) }, Modifier.fillMaxWidth().aspectRatio(16f / 9f)) }
         } else {
-            val ids = if (s.type == "ids") s.value.split(",").map { it.trim() } else emptyList()
-            val kind = if (s.type == "ids") "yt" else s.type
-            val value = if (s.type == "ids") (vid ?: ids.first()) else s.value
-            key(retry) { YtPlayer(act, kind, value) }
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                CtlBtn("\u21BB إعادة المحاولة", 14) { retry++ }
-                CtlBtn("فتح في يوتيوب", 14) { act.openYouTube(kind, value) }
-            }
+            Text("هذا المصدر غير مدعوم", color = MUTED, modifier = Modifier.padding(16.dp))
         }
         Text("السيرفرات", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
         LazyColumn(Modifier.weight(1f)) {
@@ -817,15 +768,6 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     Text(servers[i].name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
                     Text(if (i == sel) "محدد" else "", color = ACC, fontSize = 11.sp)
-                }
-            }
-        }
-        if (s.type == "ids") {
-            val ids = s.value.split(",").map { it.trim() }
-            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-                items(ids) { id ->
-                    AsyncImage(model = "https://img.youtube.com/vi/$id/mqdefault.jpg", contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.padding(end = 8.dp).width(150.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).kclick { vid = id })
                 }
             }
         }
