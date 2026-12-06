@@ -44,11 +44,18 @@ adb shell settings put global kk_testsuite 1
 adb shell am start -n $P/.MainActivity
 sleep 20
 shot 10-testsuite
-tapt "Ad units"; sleep 3; shot 11-adunits
-tapt "Interstitial"; sleep 3; shot 12-adunit
-tapt "Load ad"; sleep 15; shot 13-load-ad
-tapt "Show ad"; sleep 4; shot 14-ad-shown
-sleep 2; shot 15-ad-shown-2s
+adb shell wm size > shots-ads/screen-size.txt 2>&1
+adb shell wm density >> shots-ads/screen-size.txt 2>&1
+# Tap by percentage of the screen, for when the accessibility dump has no text to find.
+tapf(){ SZ=$(adb shell wm size | sed 's/.*: //' | tr -d '\r'); W=${SZ%x*}; H=${SZ#*x}
+  adb shell input tap $((W*$1/100)) $((H*$2/100)); sleep 1; }
+uidump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml shots-ads/ui-$1.xml >/dev/null 2>&1; }
+tapx(){ tapt "$1"; if tail -1 shots-ads/tap-misses.txt 2>/dev/null | grep -q "$1"; then tapf "$2" "$3"; fi }
+tapx "Ad networks" 50 90; sleep 4; shot 11-adnetworks; uidump adnetworks
+tapx "Ad units" 82 90; sleep 4; shot 12-adunits; uidump adunits
+tapx "Interstitial" 50 22; sleep 4; shot 13-adunit; uidump adunit
+tapx "Load ad" 50 88; sleep 14; shot 14-load-ad; uidump loadad
+tapx "Show ad" 50 88; sleep 4; shot 15-ad-shown; sleep 2; shot 16-ad-shown-2s; uidump shown
 adb shell settings put global kk_testsuite 0 >/dev/null 2>&1 || true
 
 adb logcat -d | grep -iE "KKAds|System.err|UnityAds|unityads|LevelPlay|ironSource|AdsManager" > shots-ads/ads-log.txt || true
