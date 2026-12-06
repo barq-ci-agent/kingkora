@@ -234,9 +234,11 @@ object Repo {
         val seen = HashSet<String>(); val all = ArrayList<Match>()
         var okDays = 0; val okKeys = HashSet<String>()
         for (f in futs) { val r = try { f.get() } catch (e: Exception) { null }; if (r != null) { okDays++; for (m in r) { okKeys.add(cairoKey(m.time)); if (seen.add(m.id)) all.add(m) } } }
-        if (okDays == 0) return null
+        val manual = try { Remote.cached().manual } catch (e: Exception) { emptyList() }
+        if (okDays == 0) return if (manual.isEmpty()) null else manual.sortedBy { it.time }
         // days that failed this round keep their last known matches instead of vanishing
         if (okDays < 8) cachedMatches()?.forEach { if (!okKeys.contains(cairoKey(it.time)) && seen.add(it.id)) all.add(it) }
+        manual.forEach { if (seen.add(it.id)) all.add(it) }
         all.sortBy { it.time }
         return all
     }

@@ -31,7 +31,9 @@ data class Remote(
     val adsRewardedId: String = "",
     val adsGapSec: Int = 180,
     // Panel-written notices: [{id, at:"2026-12-06T15:45:00+02:00", tz, body, ttlMinutes?}]
-    val notices: List<RemoteNotice> = emptyList()
+    val notices: List<RemoteNotice> = emptyList(),
+    // Panel matches: [{id, league, home, away, startsAt (ISO UTC), status: scheduled|live|ended, channelTitle, manual}]
+    val manual: List<Match> = emptyList()
 ) {
     fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
 
@@ -55,7 +57,8 @@ data class Remote(
                 j.optJSONObject("ads")?.optString("interstitial", "") ?: "",
                 j.optJSONObject("ads")?.optString("rewarded", "") ?: "",
                 j.optJSONObject("ads")?.optInt("gapSeconds", 180) ?: 180,
-                parseNotices(j.optJSONArray("notifications"))
+                parseNotices(j.optJSONArray("notifications")),
+                parseManualMatches(j.optJSONArray("matches"))
             )
         }
         fun cached(): Remote = try {
@@ -133,4 +136,30 @@ fun AppData.noYt(): AppData {
             Server(n, "سيرفر 3", "hls", "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8")
         ) + base.servers
     )
+}
+
+private fun parseManualMatches(a: org.json.JSONArray?): List<Match> {
+    if (a == null) return emptyList()
+    val out = ArrayList<Match>()
+    val fmts = listOf("yyyy-MM-dd'T'HH:mm:ss.SSSX", "yyyy-MM-dd'T'HH:mm:ssX", "yyyy-MM-dd'T'HH:mm'Z'")
+    for (i in 0 until a.length()) {
+        val o = a.optJSONObject(i) ?: continue
+        val home = o.optString("home", "").trim(); val away = o.optString("away", "").trim()
+        val at = o.optString("startsAt", "").trim()
+        if (home.isEmpty() || away.isEmpty() || at.isEmpty()) continue
+        var t = 0L
+        for (p in fmts) {
+            try {
+                val f = java.text.SimpleDateFormat(p, java.util.Locale.US)
+                f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                t = f.parse(at)?.time ?: 0L
+                if (t > 0) break
+            } catch (_: Exception) {}
+        }
+        if (t <= 0) continue
+        val state = when (o.optString("status", "scheduled")) { "live" -> "in"; "ended" -> "post"; else -> "pre" }
+        val id = o.optString("id", "").ifEmpty { "m" + t + home }
+        out.add(Match("manual-" + id, t, o.optString("league", ""), home, away, "", "", "", "", state, "", "", o.optString("channelTitle", "")))
+    }
+    return out
 }
