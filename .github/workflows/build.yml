@@ -196,6 +196,22 @@ jobs:
           cp "${{ runner.temp }}/dist/kingkora-tv.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk"
           gh release upload "v${VN}" "${{ runner.temp }}/kingkora-${VC}.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk" --clobber
           printf '{"versionCode":%s,"versionName":"%s","url":"%s/kingkora-%s.apk","tvUrl":"%s/kingkora-tv-%s.apk","tvVersionCode":%s,"pcUrl":"%s/kingkora-setup.exe","pcVersion":"%s"}\n' "$VC" "$VN" "$REL" "$VC" "$REL" "$VC" "$VC" "$BASE_URL" "$VN" > version.json
+          # Keep the panel's app.json in step: touch only the app{} keys, keep everything else.
+          python3 - <<'PYEOF'
+          import json, os, datetime
+          v = json.load(open('version.json'))
+          try:
+              a = json.load(open('app.json'))
+          except Exception:
+              a = None
+          if isinstance(a, dict):
+              ap = a.get('app') if isinstance(a.get('app'), dict) else {}
+              ap.update({'versionCode': v['versionCode'], 'versionName': v['versionName'], 'url': v['url'], 'tvUrl': v['tvUrl'],
+                         'tvVersionCode': v['tvVersionCode'], 'pcUrl': v['pcUrl'], 'pcVersion': v['pcVersion']})
+              a['app'] = ap
+              a['updatedAt'] = datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.000Z')
+              json.dump(a, open('app.json', 'w'), ensure_ascii=False, indent=1)
+          PYEOF
           if [ -d web ]; then
             cp -f web/index.html web/admin.html . 2>/dev/null || true
             mkdir -p assets && cp -rf web/assets/. assets/ 2>/dev/null || true

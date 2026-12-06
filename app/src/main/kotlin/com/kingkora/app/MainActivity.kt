@@ -293,7 +293,10 @@ class MainActivity : ComponentActivity() {
     fun checkUpdate(manual: Boolean) {
         Repo.pool.execute {
             try {
-                val j = JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/2.1"))
+                // app.json (app{} block) first; version.json for fallback and old panels.
+                val j = try {
+                    JSONObject(http("$APP_JSON_URL?t=${System.currentTimeMillis()}", "KingKora/2.1")).getJSONObject("app").also { it.getInt("versionCode") }
+                } catch (e: Exception) { JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/2.1")) }
                 val code = j.getInt("versionCode")
                 runOnUiThread {
                     if (code > BuildConfig.VERSION_CODE) { if (dlProgress == null) { update = Pair(code, if (BuildConfig.TV) j.optString("tvUrl", TV_APK_URL) else j.optString("url", APK_URL)); updateMsg = "" } }

@@ -4,6 +4,7 @@ import org.json.JSONObject
 
 /** Ads stay off until real ad unit ids are proven to render (2.6.4). */
 const val ADS_LIVE = false
+val APP_JSON_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2FwcC5qc29u")
 val REMOTE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3JlbW90ZS5qc29u")
 
 /** Remote-controlled settings. Edit remote.json on the Pages site and the app applies it on next open. */
@@ -61,10 +62,19 @@ data class Remote(
             Repo.ctx.getSharedPreferences("kk", 0).getString("remote", null)?.let { parse(it) } ?: Remote()
         } catch (e: Exception) { Remote() }
         fun fetch(): Remote {
-            val raw = http("$REMOTE_URL?t=${System.currentTimeMillis()}", "KingKora/2.0")
-            val r = parse(raw)
+            // The panel's app.json first; the old remote.json if it is missing or broken.
+            var raw = ""
+            var r: Remote? = null
+            try {
+                raw = http("$APP_JSON_URL?t=${System.currentTimeMillis()}", "KingKora/2.0")
+                r = parse(raw)
+            } catch (e: Exception) { r = null }
+            if (r == null) {
+                raw = http("$REMOTE_URL?t=${System.currentTimeMillis()}", "KingKora/2.0")
+                r = parse(raw)
+            }
             Repo.ctx.getSharedPreferences("kk", 0).edit().putString("remote", raw).apply()
-            return r
+            return r!!
         }
     }
 }
