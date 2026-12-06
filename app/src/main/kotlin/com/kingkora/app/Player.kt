@@ -99,7 +99,7 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             .setSeekBackIncrementMs(10000)
             .setSeekForwardIncrementMs(10000)
             .build().apply { setMediaItem(MediaItem.fromUri(url)); if (start > 5000) seekTo(start); prepare(); playWhenReady = true }
-        Log.i("KK", "playerStart t=0 url=" + url)
+            .also { Log.i("KK", "playerStart url=" + url) }
     }
     var firstFrame by remember(url) { mutableStateOf(false) }
     var qOpen by remember { mutableStateOf(false) }
