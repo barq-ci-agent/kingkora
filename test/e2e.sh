@@ -29,3 +29,18 @@ adb shell input tap 300 520; sleep 15; shot 13-player-online
 adb shell input keyevent KEYCODE_BACK; sleep 2; shot 14-back-to-list
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt
 adb logcat -d | grep -i "ANR in" > shots/anr.txt || true
+
+# ---- D-pad / TV remote readiness (no touch at all) ----
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
+shot 15-dpad-home
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; shot 16-dpad-focus-1
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
+adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1; shot 17-dpad-focus-2
+adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 8; shot 18-dpad-opened
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot 19-dpad-back
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
+adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; shot 20-dpad-more
+# leanback launcher entry declared?
+adb shell cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER > shots/leanback.txt 2>&1 || true
+adb shell dumpsys package $P > shots/pkgdump.txt 2>&1 || true
+grep -i -m5 'leanback' shots/pkgdump.txt > shots/leanback-dump.txt 2>&1 || true

@@ -6,6 +6,7 @@ import android.os.Build
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -62,6 +69,8 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
     var maxH by remember { mutableStateOf(0) }
     var hint by remember { mutableStateOf("") }
     var lastTouch by remember { mutableStateOf(System.currentTimeMillis()) }
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); try { fr.requestFocus() } catch (_: Exception) {} }
     DisposableEffect(player) {
         val l = object : Player.Listener {
             override fun onIsPlayingChanged(p: Boolean) { playing = p }
@@ -74,13 +83,44 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
     LaunchedEffect(player) {
         while (true) {
             pos = player.currentPosition; dur = player.duration.coerceAtLeast(0)
-            if (controls && playing && System.currentTimeMillis() - lastTouch > 3500) controls = false
+            if (controls && playing && System.currentTimeMillis() - lastTouch > (if (TvMode.on) 7000 else 3500)) controls = false
             if (hint.isNotEmpty() && System.currentTimeMillis() - lastTouch > 900) hint = ""
             delay(400)
         }
     }
     val am = remember { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     Box(modifier.background(Color.Black)
+        .onKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+            when (e.nativeKeyEvent.keyCode) {
+                android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    if (controls) { if (player.isPlaying) player.pause() else player.play() } else controls = true
+                    lastTouch = System.currentTimeMillis(); true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    player.seekTo((player.currentPosition - 10000).coerceAtLeast(0)); controls = true
+                    hint = "\u23EA 10"; lastTouch = System.currentTimeMillis(); true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    player.seekTo(player.currentPosition + 10000); controls = true
+                    hint = "10 \u23E9"; lastTouch = System.currentTimeMillis(); true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    controls = true; lastTouch = System.currentTimeMillis(); true
+                }
+                android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                    if (player.isPlaying) player.pause() else player.play(); true
+                }
+                android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
+                    player.seekTo(player.currentPosition + 30000); true
+                }
+                android.view.KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                    player.seekTo((player.currentPosition - 30000).coerceAtLeast(0)); true
+                }
+                else -> false
+            }
+        }
+        .focusRequester(fr).focusable()
         .pointerInput(Unit) { detectTapGestures(onTap = { controls = !controls; lastTouch = System.currentTimeMillis() }) }
         .pointerInput(Unit) {
             var acc = 0f
@@ -106,6 +146,8 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
         AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
             PlayerView(c).apply {
                 useController = false
+                isFocusable = false
+                isFocusableInTouchMode = false
                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
                 this.player = player
                 layoutParams = ViewGroup.LayoutParams(-1, -1)

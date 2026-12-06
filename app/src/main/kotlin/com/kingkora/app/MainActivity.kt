@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -39,7 +41,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -113,6 +119,26 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
             "b" -> Screen.Browser(l[1], l[2])
             else -> null } })
 
+object TvMode {
+    var on by mutableStateOf(false)
+    fun detect(c: Context): Boolean = try {
+        BuildConfig.TV || c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            (c.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+    } catch (e: Exception) { BuildConfig.TV }
+}
+
+/** Clickable that also shows a visible focus ring, so the app is usable with a TV remote / D-pad. */
+fun Modifier.kclick(onClick: () -> Unit): Modifier = this.composed {
+    var f by remember { mutableStateOf(false) }
+    Modifier
+        .onFocusChanged { f = it.isFocused }
+        .then(
+            if (f) Modifier.border(2.dp, ACC, RoundedCornerShape(14.dp)).background(ACC.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
+            else Modifier
+        )
+        .clickable(onClick = onClick)
+}
+
 object Ads {
     var enabled by mutableStateOf(false)
     var act: MainActivity? = null
@@ -149,11 +175,20 @@ class MainActivity : ComponentActivity() {
             return
         }
         Ads.act = this
+        TvMode.on = TvMode.detect(this)
+        if (TvMode.on) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            hideSystemBars()
+        }
         window.statusBarColor = 0xFF0B0F17.toInt()
         window.navigationBarColor = 0xFF141B29.toInt()
         checkUpdate(false)
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            val ld = LocalDensity.current
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalDensity provides if (TvMode.on) Density(ld.density * 1.25f, ld.fontScale) else ld
+            ) {
                 MaterialTheme(colorScheme = darkColorScheme(primary = ACC, background = BG, surface = CARD)) {
                     Box(Modifier.fillMaxSize().background(BG)) {
                         AppRoot(this@MainActivity)
@@ -197,22 +232,43 @@ class MainActivity : ComponentActivity() {
     }
 
     var landscape = false
+    fun hideSystemBars() {
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+    }
     fun toggleRotate() {
+        if (TvMode.on) { hideSystemBars(); return }
         landscape = !landscape
         requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
     fun setFull(on: Boolean) {
-        requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        requestedOrientation = if (on || TvMode.on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         landscape = on
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (on) View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY else View.SYSTEM_UI_FLAG_VISIBLE
+        if (on || TvMode.on) hideSystemBars()
+        else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+        }
     }
 
     fun hideFs() {
         fsView = null; fsCb?.onCustomViewHidden(); fsCb = null
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+        requestedOrientation = if (TvMode.on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        if (TvMode.on) hideSystemBars() else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+        }
+    }
+
+    /** Opens the official YouTube app on TV (fallback: the site). */
+    fun openYouTube(kind: String, value: String) {
+        val vid = if (kind == "live") "" else value
+        val web = if (kind == "live") "https://www.youtube.com/channel/$value/live" else "https://www.youtube.com/watch?v=$value"
+        if (TvMode.on && vid.isNotEmpty()) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("vnd.youtube:$vid"))); return } catch (e: Exception) {}
+        }
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(web))) } catch (e: Exception) {}
     }
 
     fun checkUpdate(manual: Boolean) {
@@ -221,7 +277,7 @@ class MainActivity : ComponentActivity() {
                 val j = JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/2.1"))
                 val code = j.getInt("versionCode")
                 runOnUiThread {
-                    if (code > BuildConfig.VERSION_CODE) { if (dlProgress == null) { update = Pair(code, j.optString("url", APK_URL)); updateMsg = "" } }
+                    if (code > BuildConfig.VERSION_CODE) { if (dlProgress == null) { update = Pair(code, if (BuildConfig.TV) j.optString("tvUrl", TV_APK_URL) else j.optString("url", APK_URL)); updateMsg = "" } }
                     else if (manual) updateMsg = "أنت على آخر إصدار (${BuildConfig.VERSION_NAME})"
                 }
             } catch (e: Exception) { if (manual) runOnUiThread { updateMsg = "تعذر التحقق من التحديث. تأكد من الإنترنت" } }
@@ -379,7 +435,7 @@ fun AppRoot(act: MainActivity) {
                         val on = cur == id
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
                             .background(if (on) ACC.copy(alpha = 0.18f) else Color.Transparent)
-                            .clickable { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } }
+                            .kclick { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } }
                             .padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Icon(ic, contentDescription = l, tint = if (on) ACC else MUTED, modifier = Modifier.size(if (on) 28.dp else 25.dp))
                             Text(l, color = if (on) ACC else MUTED, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
@@ -423,7 +479,7 @@ fun Header(title: String) {
 fun SectionTitle(t: String, more: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(t, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (more != null) Text("الكل \u2190", color = ACC, fontSize = 13.sp, modifier = Modifier.clickable { more() })
+        if (more != null) Text("الكل \u2190", color = ACC, fontSize = 13.sp, modifier = Modifier.kclick { more() })
     }
 }
 
@@ -476,7 +532,7 @@ fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) 
         LazyColumn(Modifier.weight(1f)) {
             if (rm.notice.isNotEmpty()) item { Text(rm.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp)) }
             if (rm.bannerText.isNotEmpty()) item { Text(rm.bannerText, color = BG, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(ACC).clickable { if (rm.bannerUrl.isNotEmpty()) openUrl(rm.bannerUrl) }.padding(14.dp)) }
+                modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(ACC).kclick { if (rm.bannerUrl.isNotEmpty()) openUrl(rm.bannerUrl) }.padding(14.dp)) }
             item { SectionTitle(rm.t("home_matches", "مباريات اليوم"), goM) }
             if (todays == null) item { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)) }
             else if (todays.isEmpty()) item { Text("لا توجد مباريات اليوم", color = MUTED, modifier = Modifier.padding(16.dp)) }
@@ -485,7 +541,7 @@ fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) 
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
                     items(d.channels.take(12)) { c ->
-                        Column(Modifier.width(88.dp).clickable { openCh(c) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.width(88.dp).kclick { openCh(c) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Logo(Repo.logoFor(d, c), c.name, 52)
                             Text(c.name, color = Color.White, fontSize = 11.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
                         }
@@ -505,7 +561,7 @@ fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) 
 
 @Composable
 fun VideoCard(v: Video, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(CARD).clickable { onClick() }) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(CARD).kclick { onClick() }) {
         Box {
             AsyncImage(model = "https://img.youtube.com/vi/${v.id}/mqdefault.jpg", contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
@@ -535,7 +591,7 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
             items(days.size) { i ->
                 Text(Repo.dayLabel(days[i]), color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
-                        .clickable { sel = i }.padding(horizontal = 14.dp, vertical = 8.dp))
+                        .kclick { sel = i }.padding(horizontal = 14.dp, vertical = 8.dp))
             }
         }
         val list = matches!!.filter { Repo.cairoKey(it.time) == days[sel] }.groupBy { it.league }
@@ -558,7 +614,7 @@ fun ChannelsScreen(d: AppData, open: (Channel) -> Unit) {
                 item { Text(cat, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)) }
                 items(chs) { c ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
-                        .clickable { open(c) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        .kclick { open(c) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Logo(Repo.logoFor(d, c), c.name, 46)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
@@ -589,7 +645,7 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
     Column(Modifier.fillMaxSize()) {
         Header("المزيد")
         @Composable fun Row1(t: String, sub: String, f: () -> Unit) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable { f() }.padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).kclick { f() }.padding(16.dp)) {
                 Text(t, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 if (sub.isNotEmpty()) Text(sub, color = MUTED, fontSize = 12.sp)
             }
@@ -606,7 +662,7 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
 @Composable
 fun TopBar(title: String, back: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("\u2192", color = Color.White, fontSize = 24.sp, modifier = Modifier.clickable { back() }.padding(horizontal = 12.dp))
+        Text("\u2192", color = Color.White, fontSize = 24.sp, modifier = Modifier.kclick { back() }.padding(horizontal = 12.dp))
         Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -689,7 +745,7 @@ fun YtPlayer(act: MainActivity, kind: String, value: String) {
         if (err != null) Column(Modifier.fillMaxSize().background(Color(0xEE000000)).padding(16.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(err!!, color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center)
             Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(20.dp)).background(ACC).clickable { err = null; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
+                modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(20.dp)).background(ACC).kclick { err = null; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
         }
     }
 }
@@ -706,7 +762,7 @@ fun PlayScreen(act: MainActivity, title: String, kind: String, value: String, mo
         Text("بث رسمي عبر يوتيوب داخل التطبيق", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         val ctx = androidx.compose.ui.platform.LocalContext.current
         Text("إذا لم يعمل الفيديو: افتح في يوتيوب", color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(16.dp).clickable { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(if (kind == "live") "https://www.youtube.com/channel/$value/live" else "https://www.youtube.com/watch?v=$value"))) } catch (e: Exception) {} })
+            modifier = Modifier.padding(16.dp).kclick { act.openYouTube(kind, value) })
         AdSlot("player_banner")
     }
 }
@@ -741,16 +797,14 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
             key(retry) { YtPlayer(act, kind, value) }
             Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                 CtlBtn("\u21BB إعادة المحاولة", 14) { retry++ }
-                CtlBtn("فتح في يوتيوب", 14) {
-                    try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(if (kind == "live") "https://www.youtube.com/channel/$value/live" else "https://www.youtube.com/watch?v=$value"))) } catch (e: Exception) {}
-                }
+                CtlBtn("فتح في يوتيوب", 14) { act.openYouTube(kind, value) }
             }
         }
         LazyRow(contentPadding = PaddingValues(12.dp)) {
             items(servers.size) { i ->
                 Text(servers[i].name, color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
-                        .clickable { sel = i; vid = null }.padding(horizontal = 14.dp, vertical = 8.dp))
+                        .kclick { sel = i; vid = null }.padding(horizontal = 14.dp, vertical = 8.dp))
             }
         }
         if (s.type == "ids") {
@@ -758,7 +812,7 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
                 items(ids) { id ->
                     AsyncImage(model = "https://img.youtube.com/vi/$id/mqdefault.jpg", contentDescription = null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.padding(end = 8.dp).width(150.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).clickable { vid = id })
+                        modifier = Modifier.padding(end = 8.dp).width(150.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).kclick { vid = id })
                 }
             }
         }
@@ -792,7 +846,7 @@ fun BrowserScreen(title: String, url: String, back: () -> Unit) {
             if (err) Column(Modifier.fillMaxSize().background(BG).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("تعذر فتح الصفحة. تأكد من الاتصال بالإنترنت", color = Color.White, textAlign = TextAlign.Center)
                 Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(20.dp)).background(ACC).clickable { err = false; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
+                    modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(20.dp)).background(ACC).kclick { err = false; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
             }
         }
     }

@@ -14,6 +14,7 @@ import java.util.concurrent.Future
 
 const val SITE_URL = "https://kingkora-tv.blogspot.com/"
 const val APK_URL = "https://barq-ci-agent.github.io/kingkora/kingkora.apk"
+const val TV_APK_URL = "https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk"
 const val VERSION_URL = "https://barq-ci-agent.github.io/kingkora/version.json"
 const val ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/"
 
