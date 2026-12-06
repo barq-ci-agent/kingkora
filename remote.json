@@ -35,7 +35,7 @@
         {
           "title": "الجزيرة",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.aljazeera.net/apple-touch-icon.png",
           "desc": "",
           "servers": [
             {
@@ -48,7 +48,7 @@
         {
           "title": "الجزيرة مباشر",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.aljazeera.net/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -87,7 +87,7 @@
         {
           "title": "روسيا اليوم",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://arabic.rt.com/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -100,7 +100,7 @@
         {
           "title": "TRT عربي",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.trtarabi.com/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -113,7 +113,7 @@
         {
           "title": "DW عربية",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.dw.com/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -126,7 +126,7 @@
         {
           "title": "TRT 1",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.trt1.com.tr/apple-touch-icon.png",
           "desc": "",
           "servers": [
             {
@@ -139,7 +139,7 @@
         {
           "title": "TRT Haber",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.trthaber.com/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -152,7 +152,7 @@
         {
           "title": "TRT World",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.trtworld.com/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -165,7 +165,7 @@
         {
           "title": "TRT Müzik",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.trtmuzik.net.tr/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -178,7 +178,7 @@
         {
           "title": "TRT Avaz",
           "cat": "بث مباشر",
-          "poster": "",
+          "poster": "https://www.trtavaz.com.tr/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -197,7 +197,7 @@
         {
           "title": "هيز جيرل فرايدي (1940)",
           "cat": "أفلام",
-          "poster": "",
+          "poster": "https://archive.org/services/img/his_girl_friday",
           "desc": "",
           "servers": [
             {
@@ -210,7 +210,7 @@
         {
           "title": "بيت على التل المسكون (1959)",
           "cat": "أفلام",
-          "poster": "",
+          "poster": "https://archive.org/services/img/house_on_haunted_hill_ipod",
           "desc": "",
           "servers": [
             {
@@ -223,7 +223,7 @@
         {
           "title": "كتاب الأدغال (1942)",
           "cat": "أفلام",
-          "poster": "",
+          "poster": "https://archive.org/services/img/JungleBook",
           "desc": "",
           "servers": [
             {
@@ -236,7 +236,7 @@
         {
           "title": "يوتوبيا (1951)",
           "cat": "أفلام",
-          "poster": "",
+          "poster": "https://archive.org/services/img/utopia",
           "desc": "",
           "servers": [
             {
@@ -249,7 +249,7 @@
         {
           "title": "مهرجان تشارلي شابلن",
           "cat": "أفلام",
-          "poster": "",
+          "poster": "https://archive.org/services/img/charlie_chaplin_film_fest",
           "desc": "",
           "servers": [
             {
@@ -262,7 +262,7 @@
         {
           "title": "سيتا تغني البلوز (2008)",
           "cat": "أفلام",
-          "poster": "",
+          "poster": "https://archive.org/services/img/Sita_Sings_the_Blues",
           "desc": "",
           "servers": [
             {
