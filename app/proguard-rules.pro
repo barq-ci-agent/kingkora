@@ -1,4 +1,6 @@
 -assumenosideeffects class android.util.Log { *; }
+-keep class com.unity3d.** { *; }
+-dontwarn com.unity3d.**
 -dontwarn **
 -repackageclasses ''
 -renamesourcefileattribute SourceFile
