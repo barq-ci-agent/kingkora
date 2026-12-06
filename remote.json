@@ -47,8 +47,8 @@
         },
         {
           "title": "الجزيرة مباشر",
-          "cat": "بث مباشر",
-          "poster": "https://barq-ci-agent.github.io/kingkora/logos/aljazeera-mubasher.png",
+          "cat": "فيلم",
+          "poster": "https://www.trthaber.com/favicon.ico",
           "desc": "",
           "servers": [
             {
@@ -138,8 +138,8 @@
         },
         {
           "title": "TRT Haber",
-          "cat": "بث مباشر",
-          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-haber.png",
+          "cat": "فيلم",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/poster-1796565647361.png",
           "desc": "",
           "servers": [
             {
