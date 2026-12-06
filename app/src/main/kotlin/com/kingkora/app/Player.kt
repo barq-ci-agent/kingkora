@@ -12,6 +12,9 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -34,10 +37,32 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.C
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
+
+/** Opens a cheap connection to the stream host so DNS/TLS are already warm when the player starts. */
+object Warmup {
+    private val done = java.util.Collections.synchronizedSet(HashSet<String>())
+    fun hit(url: String) {
+        if (url.isBlank() || !url.startsWith("http") || !done.add(url)) return
+        try {
+            Thread {
+                try {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 3000; c.readTimeout = 3000; c.requestMethod = "GET"
+                    c.setRequestProperty("User-Agent", "KingKora/2.0")
+                    c.connect(); c.inputStream?.close(); c.disconnect()
+                } catch (_: Exception) {}
+            }.start()
+        } catch (_: Exception) {}
+    }
+}
 
 fun fmt(ms: Long): String {
     val t = (ms / 1000).coerceAtLeast(0)
@@ -55,13 +80,27 @@ fun CtlBtn(label: String, size: Int = 18, onClick: () -> Unit) {
 @Composable
 fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean) -> Unit, modifier: Modifier, onFail: (() -> Unit)? = null, onOk: (() -> Unit)? = null) {
     val ctx = LocalContext.current
+    // Fast start: small buffers, start on a low bitrate, then let ABR climb once the picture is up.
+    val selector = remember(url) { DefaultTrackSelector(ctx).apply {
+        setParameters(buildUponParameters().setMaxVideoBitrate(900_000).setForceHighestSupportedBitrate(false))
+    } }
     val player = remember(url) {
         val sp = ctx.getSharedPreferences("kk", 0)
         val start = sp.getLong("pos_" + url.hashCode(), 0L)
         ExoPlayer.Builder(ctx)
-            .setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(2500, 20000, 1000, 2000).build())
+            .setTrackSelector(selector)
+            .setLoadControl(DefaultLoadControl.Builder()
+                .setBufferDurationsMs(1200, 8000, 500, 700)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .build())
+            .setSeekBackIncrementMs(10000)
+            .setSeekForwardIncrementMs(10000)
             .build().apply { setMediaItem(MediaItem.fromUri(url)); if (start > 5000) seekTo(start); prepare(); playWhenReady = true }
     }
+    var firstFrame by remember(url) { mutableStateOf(false) }
+    var qOpen by remember { mutableStateOf(false) }
+    var sOpen by remember { mutableStateOf(false) }
+    var qualities by remember { mutableStateOf(listOf<Triple<Int, Int, Pair<androidx.media3.common.TrackGroup, Int>>>()) }
     var playing by remember { mutableStateOf(true) }
     var pos by remember { mutableStateOf(0L) }
     var dur by remember { mutableStateOf(0L) }
@@ -79,7 +118,22 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             override fun onIsPlayingChanged(p: Boolean) { playing = p }
             override fun onPlaybackStateChanged(s: Int) { buffering = s == Player.STATE_BUFFERING }
             override fun onPlayerError(e: PlaybackException) { if (onFail != null) onFail() else err = "تعذر تشغيل هذا المصدر" }
-            override fun onRenderedFirstFrame() { onOk?.invoke() }
+            override fun onRenderedFirstFrame() {
+                onOk?.invoke()
+                firstFrame = true
+                try { selector.setParameters(selector.buildUponParameters().clearVideoSizeConstraints().setMaxVideoBitrate(Int.MAX_VALUE)) } catch (_: Exception) {}
+            }
+            override fun onTracksChanged(t: androidx.media3.common.Tracks) {
+                val q = ArrayList<Triple<Int, Int, Pair<androidx.media3.common.TrackGroup, Int>>>()
+                for (g in t.groups) {
+                    if (g.type != C.TRACK_TYPE_VIDEO) continue
+                    for (i in 0 until g.length) {
+                        val f = g.getTrackFormat(i)
+                        if (f.height > 0) q.add(Triple(f.height, f.bitrate, g.mediaTrackGroup to i))
+                    }
+                }
+                qualities = q.distinctBy { it.first }.sortedByDescending { it.first }
+            }
         }
         player.addListener(l)
         onDispose {
@@ -160,7 +214,11 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
                 layoutParams = ViewGroup.LayoutParams(-1, -1)
             }
         })
-        if (buffering && err == null) Text("جاري التحميل…", color = Color.White, modifier = Modifier.align(Alignment.Center))
+        if ((buffering || !firstFrame) && err == null) Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator(color = ACC, strokeWidth = 3.dp, modifier = Modifier.size(38.dp))
+            Spacer(Modifier.height(10.dp))
+            Text(if (!firstFrame) "بنفتح البث…" else "بنجهّز الصورة…", color = Color.White, fontSize = 13.sp)
+        }
         if (hint.isNotEmpty()) Text(hint, color = Color.White, fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(12.dp)).background(Color(0xAA000000)).padding(12.dp))
         if (err != null) Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -181,18 +239,40 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
                     CtlBtn("\u23EA 10") { player.seekTo((player.currentPosition - 10000).coerceAtLeast(0)); lastTouch = System.currentTimeMillis() }
                     CtlBtn("10 \u23E9") { player.seekTo(player.currentPosition + 10000); lastTouch = System.currentTimeMillis() }
                     Spacer(Modifier.weight(1f))
-                    CtlBtn("${if (speed == speed.toInt().toFloat()) speed.toInt().toString() else speed.toString()}x") {
-                        speed = when (speed) { 1f -> 1.5f; 1.5f -> 2f; 2f -> 0.5f; else -> 1f }
-                        player.setPlaybackSpeed(speed); lastTouch = System.currentTimeMillis()
+                    Box {
+                        CtlBtn(if (speed == 1f) "1x" else "${speed}x") { sOpen = true; lastTouch = System.currentTimeMillis() }
+                        DropdownMenu(expanded = sOpen, onDismissRequest = { sOpen = false }) {
+                            listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { sp2 ->
+                                DropdownMenuItem(text = { Text(if (sp2 == 1f) "عادي" else "${sp2}x") }, onClick = {
+                                    speed = sp2; player.setPlaybackSpeed(sp2); sOpen = false
+                                })
+                            }
+                        }
                     }
-                    CtlBtn(if (maxH == 0) "تلقائي" else "${maxH}p", 14) {
-                        maxH = when (maxH) { 0 -> 720; 720 -> 480; 480 -> 360; else -> 0 }
-                        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                            .setMaxVideoSize(if (maxH == 0) Int.MAX_VALUE else 99999, if (maxH == 0) Int.MAX_VALUE else maxH).build()
-                        lastTouch = System.currentTimeMillis()
+                    Box {
+                        CtlBtn(if (maxH == 0) "الجودة" else "${maxH}p", 14) { qOpen = true; lastTouch = System.currentTimeMillis() }
+                        DropdownMenu(expanded = qOpen, onDismissRequest = { qOpen = false }) {
+                            DropdownMenuItem(text = { Text("تلقائي") }, onClick = {
+                                maxH = 0
+                                try { selector.setParameters(selector.buildUponParameters().clearOverridesOfType(C.TRACK_TYPE_VIDEO).clearVideoSizeConstraints().setMaxVideoBitrate(Int.MAX_VALUE)) } catch (_: Exception) {}
+                                qOpen = false
+                            })
+                            qualities.forEach { q ->
+                                DropdownMenuItem(text = { Text("${q.first}p") }, onClick = {
+                                    maxH = q.first
+                                    try {
+                                        selector.setParameters(selector.buildUponParameters()
+                                            .setOverrideForType(TrackSelectionOverride(q.third.first, q.third.second))
+                                            .clearVideoSizeConstraints().setMaxVideoBitrate(Int.MAX_VALUE))
+                                    } catch (_: Exception) {}
+                                    qOpen = false
+                                })
+                            }
+                        }
                     }
                     if (Build.VERSION.SDK_INT >= 26) CtlBtn("PiP", 14) { try { act.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build()) } catch (e: Exception) {} }
                     CtlBtn("\u21BB") { act.toggleRotate() }
+                    CtlBtn("\u2190", 20) { onFull(false) }
                     CtlBtn(if (full) "\u2715" else "\u26F6", 20) { onFull(!full) }
                 }
             }
