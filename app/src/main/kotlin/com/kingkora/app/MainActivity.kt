@@ -416,9 +416,9 @@ fun AppRoot(act: MainActivity) {
             // The three calls run together, so the first screen fills in one round trip instead of three.
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 kotlinx.coroutines.coroutineScope {
-                    val c1 = kotlinx.coroutines.async { runCatching { Repo.loadConfig() }.getOrNull() }
-                    val c2 = kotlinx.coroutines.async { runCatching { Remote.fetch() }.getOrNull() }
-                    val c3 = kotlinx.coroutines.async { runCatching { Repo.loadMatches() }.getOrNull() }
+                    val c1 = this.async { runCatching { Repo.loadConfig() }.getOrNull() }
+                    val c2 = this.async { runCatching { Remote.fetch() }.getOrNull() }
+                    val c3 = this.async { runCatching { Repo.loadMatches() }.getOrNull() }
                     val d2 = c1.await(); val r2 = c2.await(); val m2 = c3.await()
                     if (d2 != null && d2 != base) base = d2
                     if (r2 != null && r2 != remote) remote = r2
