@@ -520,13 +520,14 @@ $('loginBtn').onclick=async()=>{
     const r=await fetch('https://api.github.com/user',{headers:H()});
     if(!r.ok) throw new Error('token');
     sessionStorage.setItem('kk_tok',TOKEN);
+    try{localStorage.setItem('kk_sess',JSON.stringify({tok:TOKEN,exp:Date.now()+2592000000}))}catch(e){}
     $('login').hidden=true;$('app').hidden=false;
     setState('بيحمّل البيانات...');await loadAll();setState('جاهز');
   }catch(e){$('loginErr').textContent=(e&&e.name==='OperationError')?'الباسورد غلط':('مشكلة: '+(e&&e.message||e))}
   finally{$('loginBtn').disabled=false;$('loginBtn').textContent='دخول'}
 };
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
-$('logoutBtn').onclick=()=>{sessionStorage.removeItem('kk_tok');location.reload()};
+$('logoutBtn').onclick=()=>{sessionStorage.removeItem('kk_tok');try{localStorage.removeItem('kk_sess');localStorage.removeItem('kk_dk');localStorage.removeItem('kk_salt')}catch(e){};location.reload()};
 $('publishBtn').onclick=publish;
 $('addCh').onclick=()=>{CH.push({name:'',cat:'',logo:'',url:'',desc:''});renderChannels();setState('فيه تغييرات لسه متنشرتش')};
 $('addSrc').onclick=()=>{SRC.push({name:'',type:'rss',url:''});renderSources();setState('فيه تغييرات لسه متنشرتش')};
@@ -554,14 +555,16 @@ $('tabs').addEventListener('click',e=>{
 document.querySelectorAll('#app input,#app textarea').forEach(el=>el.addEventListener('input',()=>setState('فيه تغييرات لسه متنشرتش')));
 
 (async function(){
-  const tok=sessionStorage.getItem('kk_tok');if(!tok)return;TOKEN=tok;
+  let tok=sessionStorage.getItem('kk_tok');
+  if(!tok){ try{ const s=JSON.parse(localStorage.getItem('kk_sess')||'null'); if(s&&s.tok&&s.exp>Date.now()) tok=s.tok; else localStorage.removeItem('kk_sess') }catch(e){} }
+  if(!tok)return;TOKEN=tok;
   try{
     const r=await fetch('https://api.github.com/user',{headers:H()});if(!r.ok)return;
     $('login').hidden=true;$('app').hidden=false;await loadAll();setState('جاهز');
   }catch(e){}
 })();
 </script>
-<script src="admin-content.js?v=9"></script>
-<script src="admin-extract.js?v=9"></script>
+<script src="admin-content.js?v=10"></script>
+<script src="admin-extract.js?v=10"></script>
 </body>
 </html>
