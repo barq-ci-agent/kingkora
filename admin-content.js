@@ -286,6 +286,30 @@ async function saveDraft(){
   finally{ saving=false; if(again){again=false;scheduleDraft()} }
 }
 
+/* ---------- صور: تحويل ico لـpng ورفعها ---------- */
+var KK_REPO='barq-ci-agent/kingkora', KK_BR='gh-pages', KK_SITE='https://barq-ci-agent.github.io/kingkora/';
+async function kkPutFile(path,b64){
+  var sha=null;
+  try{ var g=await fetch('https://api.github.com/repos/'+KK_REPO+'/contents/'+path+'?ref='+KK_BR,{headers:H()});
+       if(g.ok){ sha=(await g.json()).sha } }catch(e){}
+  var body={message:'لوحة التحكم: صورة '+path,content:b64,branch:KK_BR};
+  if(sha) body.sha=sha;
+  var r=await fetch('https://api.github.com/repos/'+KK_REPO+'/contents/'+path,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H()),body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('رفع الصورة فشل');
+}
+async function kkPng(url){
+  if(!/\.ico(\?|#|$)/i.test(url)) return url;
+  var img=new Image(); img.crossOrigin='anonymous';
+  await new Promise(function(res,rej){ img.onload=res; img.onerror=function(){ rej(new Error('مش قادر أقرا الصورة — الموقع مش بيسمح')); }; img.src=url; });
+  var w=img.naturalWidth||128,h=img.naturalHeight||128;
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);
+  var b64=c.toDataURL('image/png').split(',')[1];
+  var path='logos/poster-'+Date.now()+'.png';
+  await kkPutFile(path,b64);
+  return KK_SITE+path;
+}
+
 /* ---------- publish ---------- */
 async function publish(){
   var btn=$('pubBtn'); btn.disabled=true; setSt('بينشر...','');
@@ -401,7 +425,9 @@ $('shSave').onclick=async function(){
   shErr('');
   var it=edit.item, s=SECTIONS[edit.si], prev=(edit.ii==null?null:s.items[edit.ii]);
   it.title=clean($('shName').value); it.cat=$('shCat').value;
-  it.poster=clean($('shPoster').value); it.desc=clean($('shDesc').value);
+  var rawPoster=clean($('shPoster').value);
+  if(rawPoster && !/^https?:\/\//i.test(rawPoster)){ shErr('لينك الصورة لازم يبدأ بـ https'); return }
+  it.poster=rawPoster; it.desc=clean($('shDesc').value);
   it.servers=it.servers.filter(function(v){return clean(v.url)||clean(v.name)});
   it.servers.forEach(function(v){ v.name=clean(v.name)||'سيرفر'; v.url=clean(v.url); v.type=v.type||'hls' });
   it.notify={on:$('shNotify').classList.contains('on'),at:clean($('shAt').value),body:clean($('shBody').value)||clean(it.title),ttl:(parseInt($('shTtl').value,10)||180)};
@@ -410,6 +436,7 @@ $('shSave').onclick=async function(){
   if(edit.ii==null) s.items.push(it); else s.items[edit.ii]=it;
   var btn=$('shSave'); btn.disabled=true;
   try{
+    if(it.poster && /\.ico(\?|#|$)/i.test(it.poster)){ shErr('بحوّل الصورة لـPNG...'); it.poster=await kkPng(it.poster); shErr(''); $('shPoster').value=it.poster }
     await saveDraft();
     sheet.hidden=true; edit=null; render();
     setSt('اتحفظت مسودة ✓ — اضغط نشر لما تكون جاهز','ok');
