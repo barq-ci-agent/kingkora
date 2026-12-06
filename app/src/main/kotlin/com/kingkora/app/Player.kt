@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -232,6 +233,11 @@ fun NativePlayer(act: MainActivity, url: String, full: Boolean, onFull: (Boolean
             Text(err!!, color = Color.White)
             Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(10.dp).clip(RoundedCornerShape(20.dp)).background(ACC).clickable { err = null; player.prepare(); player.play() }.padding(horizontal = 20.dp, vertical = 8.dp))
+        }
+        if (qOpen || sOpen) {
+            Box(Modifier.matchParentSize().clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null) { qOpen = false; sOpen = false })
         }
         if (controls) {
           CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

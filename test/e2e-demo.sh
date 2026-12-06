@@ -56,7 +56,7 @@ adb shell screenrecord --size 480x960 --bit-rate 3000000 --time-limit 30 /sdcard
 sleep 1
 tapt "فيلم 1" first
 sleep 1; shot 02-opening-spinner
-sleep 3; shot 03-player-playing
+sleep 6; shot 03-player-playing
 tapx $VIDEO_CENTER; sleep 1; tapx $BTN_QUALITY; sleep 1; shot 04-quality-menu
 tapx $OUTSIDE; sleep 4
 tapx $VIDEO_CENTER; sleep 1; tapx $BTN_SPEED; sleep 1; shot 05-speed-menu
