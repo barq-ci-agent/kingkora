@@ -126,6 +126,7 @@ sheet.innerHTML=`<div class="in">
       <div class="field" style="margin:0"><label>نص الإشعار</label><input id="shBody" placeholder="نزلنا فيلم جديد..."></div>
     </div>
   </div>
+  <div class="hint" id="shErr" style="color:#fca5a5;font-weight:700;margin-top:6px" hidden></div>
   <div style="display:flex;gap:8px;margin-top:14px">
     <button class="btn" id="shSave" style="flex:1">حفظ كمسودة</button>
     <button class="btn ghost" id="shCancel">إلغاء</button>
@@ -241,15 +242,15 @@ function render(){
 }
 
 /* ---------- drafts ---------- */
-function scheduleDraft(){ clearTimeout(saveT); saveT=setTimeout(saveDraft,1200) }
+function scheduleDraft(){ clearTimeout(saveT); saveT=setTimeout(function(){ saveDraft().catch(function(){}) },1200) }
 async function saveDraft(){
-  if(!DKEY) return;
+  if(!DKEY) throw new Error('المسودات مقفولة — افتحها بالباسورد الأول');
   if(saving){ again=true; return }
   saving=true;
   try{
     await ghWrite('drafts.json',await enc({v:1,at:new Date().toISOString(),sections:SECTIONS,log:LOG}));
     setSt('المسودة اتحفظت ✓','ok');
-  }catch(e){ setSt('مشكلة في حفظ المسودة: '+e.message,'bad') }
+  }catch(e){ setSt('مشكلة في حفظ المسودة: '+e.message,'bad'); throw e }
   finally{ saving=false; if(again){again=false;scheduleDraft()} }
 }
 
@@ -347,18 +348,29 @@ $('shAddSrv').onclick=function(){ edit.item.servers.push({name:'سيرفر '+(ed
 $('shVis').onclick=function(){ edit.item.visible=!edit.item.visible; setVis(edit.item.visible) };
 $('shNotify').onclick=function(){ var on=!$('shNotify').classList.contains('on'); $('shNotify').classList.toggle('on',on); $('shNotifyBox').hidden=!on };
 $('shCancel').onclick=function(){ sheet.hidden=true; edit=null };
-$('shSave').onclick=function(){
+function shErr(t){ var e=$('shErr'); if(!e) return; e.textContent=t||''; e.hidden=!t }
+$('shSave').onclick=async function(){
   if(!edit) return;
-  var it=edit.item, s=SECTIONS[edit.si];
+  shErr('');
+  var it=edit.item, s=SECTIONS[edit.si], prev=(edit.ii==null?null:s.items[edit.ii]);
   it.title=clean($('shName').value); it.cat=$('shCat').value;
   it.poster=clean($('shPoster').value); it.desc=clean($('shDesc').value);
   it.servers=it.servers.filter(function(v){return clean(v.url)||clean(v.name)});
   it.servers.forEach(function(v){ v.name=clean(v.name)||'سيرفر'; v.url=clean(v.url); v.type=v.type||'hls' });
   it.notify={on:$('shNotify').classList.contains('on'),at:clean($('shAt').value),body:clean($('shBody').value)||clean(it.title)};
-  if(!it.title){ alert('اكتب اسم العنصر'); return }
-  if(!it.servers.length){ alert('ضيف سيرفر واحد على الأقل'); return }
+  if(!it.title){ shErr('اكتب اسم العنصر'); return }
+  if(!it.servers.length){ shErr('ضيف سيرفر واحد على الأقل — العنصر من غير لينك تشغيل مش هينفع'); return }
   if(edit.ii==null) s.items.push(it); else s.items[edit.ii]=it;
-  sheet.hidden=true; edit=null; render();
+  var btn=$('shSave'); btn.disabled=true;
+  try{
+    await saveDraft();
+    sheet.hidden=true; edit=null; render();
+    setSt('اتحفظت مسودة ✓ — اضغط نشر لما تكون جاهز','ok');
+  }catch(e){
+    if(prev===null) s.items.pop(); else s.items[edit.ii]=prev;
+    var m=(e&&e.message)||'خطأ غير معروف';
+    shErr('الحفظ فشل: '+m); setSt('الحفظ فشل: '+m,'bad');
+  }finally{ btn.disabled=false }
 };
 $('cmsAddSec').onclick=function(){ var t=prompt('اسم القسم (مثال: أفلام، مسلسلات، مباريات)'); if(!t)return;
   SECTIONS.push(normSection({title:t})); render() };
@@ -435,7 +447,7 @@ $('cmsUnlock').onclick=async function(){
     var d=null; try{ d=await ghRead('drafts.json') }catch(e){}
     if(d&&d.ct){ var payload=await dec(d); SECTIONS=(payload.sections||[]).map(normSection); LOG=payload.log||{}; }
     $('cmsLock').hidden=true; lockUI(false); render(); setSt('المسودات اتفتحت','ok');
-  }catch(e){ DKEY=null; alert('الباسورد غلط أو المسودة مش قابلة للفتح') }
+  }catch(e){ DKEY=null; alert('الباسورد غلط أو المسودة مش قابلة للفتح — المسودات هتفضل مقفولة والحفظ مش هيشتغل') }
 };
 document.addEventListener('click',function(e){
   if(e.target&&e.target.id==='loginBtn'){ var p=$('pw'); if(p&&p.value) PW=p.value }
