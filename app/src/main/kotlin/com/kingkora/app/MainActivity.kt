@@ -1039,15 +1039,18 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
 
 @Composable
 fun TopBar(title: String, back: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        // A real button, not a bare glyph: 44dp touch target, visible circle, always in the same place.
-        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x1FFFFFFF)).border(1.dp, Color(0x26FFFFFF), CircleShape)
-            .kclick { back() }, contentAlignment = Alignment.Center) {
-            Text("\u2192", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Column(Modifier.fillMaxWidth().background(CARD)) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // 48dp touch target, soft circle, same spot on every screen, centered with the title.
+            Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0x1FFFFFFF))
+                .kclick { back() }, contentAlignment = Alignment.Center) {
+                Text("\u2192", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(14.dp))
+            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
         }
-        Spacer(Modifier.width(10.dp))
-        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x14FFFFFF)))
     }
 }
 
