@@ -3,7 +3,7 @@ package com.kingkora.app
 import org.json.JSONObject
 
 /** Ads stay off until real ad unit ids are proven to render (2.6.4). */
-const val ADS_LIVE = false
+val ADS_LIVE: Boolean get() = BuildConfig.DEMO  // flip to true for release builds once an ad is proven to render
 val APP_JSON_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2FwcC5qc29u")
 val REMOTE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3JlbW90ZS5qc29u")
 
