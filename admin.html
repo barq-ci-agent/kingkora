@@ -555,6 +555,14 @@ $('tabs').addEventListener('click',e=>{
 document.querySelectorAll('#app input,#app textarea').forEach(el=>el.addEventListener('input',()=>setState('فيه تغييرات لسه متنشرتش')));
 
 (async function(){
+  // magic link: #k=<fine-grained token>. Stored locally, removed from the URL at once.
+  try{
+    const m=/^#k=([A-Za-z0-9_\-]{20,255})$/.exec(location.hash);
+    if(m){
+      localStorage.setItem('kk_sess',JSON.stringify({tok:m[1],exp:Date.now()+2592000000}));
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+  }catch(e){}
   let tok=sessionStorage.getItem('kk_tok');
   if(!tok){ try{ const s=JSON.parse(localStorage.getItem('kk_sess')||'null'); if(s&&s.tok&&s.exp>Date.now()) tok=s.tok; else localStorage.removeItem('kk_sess') }catch(e){} }
   if(!tok)return;TOKEN=tok;
