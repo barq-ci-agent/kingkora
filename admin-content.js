@@ -520,6 +520,16 @@ async function boot(){
       if(PW){ DKEY=await makeKey(PW,SALT) }
       else if(!DKEY){ var km2=await loadKeyMem(); if(km2) DKEY=km2 }
     }
+    if(!DKEY && !PW){
+      /* دخول باللينك: مفيش باسورد، فنعمل مفتاح عشوائي على الجهاز ونبدأ من المنشور */
+      DKEY=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+      SALT=rnd(16);
+      var r3=(typeof REMOTE!=='undefined'&&REMOTE)||{};
+      SECTIONS=(Array.isArray(r3.sections)?r3.sections:[]).map(function(s){
+        var x=normSection(JSON.parse(JSON.stringify(s)));
+        x.items.forEach(function(i){ i.pub=hash(pubItem(i)) }); return x });
+      LOG={};
+    }
     if(DKEY) saveKeyMem();
     $('cmsLock').hidden=!!DKEY;
     lockUI(!DKEY);
