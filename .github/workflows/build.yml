@@ -206,4 +206,9 @@ jobs:
           touch .nojekyll
           git add -A
           git commit -qm "publish" || true
-          git push origin gh-pages
+          for i in 1 2 3 4 5; do
+            git push origin gh-pages && break
+            git pull --rebase -X theirs origin gh-pages || { git rebase --abort; git fetch origin gh-pages; git reset --soft origin/gh-pages; git commit -qm publish || true; }
+            sleep 3
+          done
+          git fetch origin gh-pages && git diff --quiet HEAD origin/gh-pages
