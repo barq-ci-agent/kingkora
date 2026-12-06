@@ -81,19 +81,6 @@ css.textContent=`
 .nbox .nrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .nbox .nrow span{flex:1;font-size:13.5px}
 `;
-css.textContent+=`
-.nprev{border:1px solid rgba(34,197,94,.35);background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(10,18,32,.85));border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.nprev .ic{width:30px;height:30px;border-radius:9px;background:rgba(34,197,94,.22);color:#86efac;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto}
-.nprev .tx{flex:1;min-width:0}
-.nprev .t1{font-size:12.5px;font-weight:800;color:#e8eef7;margin-bottom:2px}
-.nprev .t2{font-size:11.5px;color:#9fb0c7;line-height:1.5}
-.nprev .tm{font-size:10.5px;color:var(--gold);font-weight:700;margin-top:4px}
-.nprev[hidden]{display:none}
-.advb{margin-top:8px;font-size:11.5px;color:var(--muted);cursor:pointer;user-select:none}
-.advbox{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.25)}
-.advbox[hidden]{display:none}
-`;
-`;
 document.head.appendChild(css);
 
 /* ---------- markup ---------- */
@@ -137,12 +124,6 @@ sheet.innerHTML=`<div class="in">
     <div id="shNotifyBox" hidden>
       <div class="field" style="margin:0 0 8px"><label>وقت الإشعار (بتوقيت القاهرة)</label><input type="datetime-local" id="shAt"></div>
       <div class="field" style="margin:0"><label>نص الإشعار</label><input id="shBody" placeholder="نزلنا فيلم جديد..."></div>
-      <div class="advb" id="shAdvBtn">خيارات متقدمة ▾</div>
-      <div class="advbox" id="shAdvBox" hidden>
-        <div class="field" style="margin:0"><label>مدة الظهور بالدقايق</label><input id="shTtl" type="number" min="5" max="10080" value="180" placeholder="180"></div>
-      </div>
-      <div class="hint" style="margin:10px 0 4px">كده هيبان للمستخدم في التطبيق:</div>
-      <div class="nprev" id="shPrev"></div>
     </div>
   </div>
   <div class="hint" id="shErr" style="color:#fca5a5;font-weight:700;margin-top:6px" hidden></div>
@@ -164,7 +145,7 @@ function normItem(i){
   i=i||{}; i.id=i.id||uid(); i.title=i.title||''; i.cat=i.cat||''; i.poster=i.poster||''; i.desc=i.desc||'';
   i.visible=i.visible!==false; i.servers=Array.isArray(i.servers)?i.servers:[];
   i.servers.forEach(function(v){ v.type=(v.type||'hls') });
-  i.notify=i.notify&&typeof i.notify==='object'?i.notify:{on:false,at:'',body:'',ttl:180}; if(i.notify.ttl==null)i.notify.ttl=180;
+  i.notify=i.notify&&typeof i.notify==='object'?i.notify:{on:false,at:'',body:''};
   i.pub=i.pub||null; i.nkey=i.nkey||null;
   return i;
 }
@@ -285,9 +266,9 @@ async function publish(){
       if(it.visible===false) return;
       var n=it.notify||{};
       if(!n.on) return;
-      var body=clean(n.body||it.title), atL=clean(n.at), ttl=(parseInt(n.ttl,10)||180), key=it.id+'|'+body+'|'+atL+'|'+ttl;
+      var body=clean(n.body||it.title), atL=clean(n.at), key=it.id+'|'+body+'|'+atL;
       if(it.nkey===key && it.pub){ keep[it.id]=1; return }
-      var entry={id:it.id,title:clean(it.title),body:body,at:atL?withTz(atL):'',atLocal:atL,tz:'Africa/Cairo',ttlMinutes:ttl,publishedAt:now.toISOString()};
+      var entry={id:it.id,title:clean(it.title),body:body,at:atL?withTz(atL):'',atLocal:atL,tz:'Africa/Cairo',publishedAt:now.toISOString()};
       var ix=-1; for(var i=0;i<notifs.length;i++) if(notifs[i].id===it.id) ix=i;
       if(ix>=0) notifs[ix]=entry; else notifs.push(entry);
       keep[it.id]=1; it.nkey=key;
@@ -335,11 +316,9 @@ function openItem(si,ii){
   var n=it.notify||{on:false,at:'',body:''};
   $('shNotify').classList.toggle('on',!!n.on); $('shNotifyBox').hidden=!n.on;
   $('shAt').value=n.at||''; $('shBody').value=n.body||'';
-  $('shTtl').value=(n.ttl||180); $('shAdvBox').hidden=true;
   if(!it.servers.length) it.servers.push({name:'سيرفر 1',type:'hls',url:''});
   renderSrv();
   sheet.hidden=false;
-  updPrev();
 }
 function setVis(on){ $('shVis').classList.toggle('on',on); $('shVisLbl').textContent=on?'ظاهر':'مخفي' }
 function renderSrv(){
@@ -367,20 +346,7 @@ function renderSrv(){
 }
 $('shAddSrv').onclick=function(){ edit.item.servers.push({name:'سيرفر '+(edit.item.servers.length+1),type:'hls',url:''}); renderSrv() };
 $('shVis').onclick=function(){ edit.item.visible=!edit.item.visible; setVis(edit.item.visible) };
-$('shNotify').onclick=function(){ var on=!$('shNotify').classList.contains('on'); $('shNotify').classList.toggle('on',on); $('shNotifyBox').hidden=!on; updPrev() };
-function updPrev(){
-  var box=$('shPrev'); if(!box) return;
-  var on=$('shNotify').classList.contains('on');
-  box.hidden=!on; if(!on){ box.innerHTML=''; return }
-  var title=clean($('shName').value)||'عنوان العنصر';
-  var body=clean($('shBody').value)||title;
-  var at=clean($('shAt').value), ttl=parseInt($('shTtl').value,10)||180;
-  var when=(at?('مجدول '+at.replace('T',' ')+' (القاهرة)'):'هيوصل مع النشر')+' · هيقعد '+ttl+' دقيقة';
-  box.innerHTML='<div class="ic">🔔</div><div class="tx"><div class="t1">'+esc(title)+'</div><div class="t2">'+esc(body)+'</div><div class="tm">'+esc(when)+'</div></div>';
-}
-sheet.addEventListener('input',updPrev);
-sheet.addEventListener('change',updPrev);
-$('shAdvBtn').onclick=function(){ var b=$('shAdvBox'); b.hidden=!b.hidden; $('shAdvBtn').textContent=(b.hidden?'خيارات متقدمة ▾':'خيارات متقدمة ▴') };
+$('shNotify').onclick=function(){ var on=!$('shNotify').classList.contains('on'); $('shNotify').classList.toggle('on',on); $('shNotifyBox').hidden=!on };
 $('shCancel').onclick=function(){ sheet.hidden=true; edit=null };
 function shErr(t){ var e=$('shErr'); if(!e) return; e.textContent=t||''; e.hidden=!t }
 $('shSave').onclick=async function(){
@@ -391,7 +357,7 @@ $('shSave').onclick=async function(){
   it.poster=clean($('shPoster').value); it.desc=clean($('shDesc').value);
   it.servers=it.servers.filter(function(v){return clean(v.url)||clean(v.name)});
   it.servers.forEach(function(v){ v.name=clean(v.name)||'سيرفر'; v.url=clean(v.url); v.type=v.type||'hls' });
-  it.notify={on:$('shNotify').classList.contains('on'),at:clean($('shAt').value),body:clean($('shBody').value)||clean(it.title),ttl:(parseInt($('shTtl').value,10)||180)};
+  it.notify={on:$('shNotify').classList.contains('on'),at:clean($('shAt').value),body:clean($('shBody').value)||clean(it.title)};
   if(!it.title){ shErr('اكتب اسم العنصر'); return }
   if(!it.servers.length){ shErr('ضيف سيرفر واحد على الأقل — العنصر من غير لينك تشغيل مش هينفع'); return }
   if(edit.ii==null) s.items.push(it); else s.items[edit.ii]=it;
