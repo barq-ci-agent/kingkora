@@ -37,7 +37,7 @@ tapt "البحث"; sleep 2; adb shell input tap 540 420; sleep 1; adb shell inpu
 adb shell input keyevent KEYCODE_BACK; sleep 2
 tapt "المزيد"; sleep 2; shot 10-more
 tapt "الإشعارات"; sleep 3; shot 11-notif-settings
-tapt "إشعار تجريبي"; sleep 3
+adb shell am broadcast -a com.kingkora.app.TEST_NOTIF -n com.kingkora.app/.TestReceiver >/dev/null 2>&1; sleep 3
 adb shell cmd statusbar expand-notifications; sleep 3; shot 12-shade-notifications
 adb shell cmd statusbar collapse; sleep 1
 adb logcat -d -s AndroidRuntime:E > shots-demo/crash.txt

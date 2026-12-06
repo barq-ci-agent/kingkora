@@ -96,7 +96,8 @@ object Shell {
         mp4.forEachIndexed { i, u ->
             if (i > 0) sb.append(",")
             sb.append("{\"title\":\"فيلم " + (i + 1) + "\",\"cat\":\"أكشن\",\"poster\":\"\",\"desc\":\"اختبار المشغل\",")
-            sb.append("\"servers\":[{\"name\":\"سيرفر 1\",\"type\":\"mp4\",\"url\":\"" + u + "\"}]}")
+            sb.append("\"servers\":[{\"name\":\"سيرفر 1\",\"type\":\"hls\",\"url\":\"" + hls[i % hls.size] + "\"},")
+            sb.append("{\"name\":\"سيرفر 2\",\"type\":\"mp4\",\"url\":\"" + u + "\"}]}")
         }
         sb.append("]},")
         sb.append("{\"id\":\"channels\",\"title\":\"قنوات\",\"items\":[")

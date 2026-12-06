@@ -451,7 +451,7 @@ fun AppRoot(act: MainActivity) {
     all["search"] = remote.t("search", "البحث") to Icons.Filled.Search
     all["more"] = remote.t("more", "المزيد") to Icons.Filled.Menu
     sections.forEach { all[it.id] = it.title to Icons.Filled.List }
-    val wanted = if (remote.tabs.contains("home")) remote.tabs else listOf("home") + sections.map { it.id } + listOf("matches", "search", "more")
+    val wanted = (if (remote.tabs.contains("home")) remote.tabs else listOf("home")) + sections.map { it.id } + listOf("matches", "search", "more")
     val ids = (wanted.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") } + listOf("more")).distinct().take(6)
     val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
