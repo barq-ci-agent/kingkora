@@ -16,6 +16,7 @@ body::before{content:"";position:fixed;inset:-20% -10% auto -10%;height:60vh;z-i
 a{color:inherit}
 .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 14px 130px}
 #login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+#login[hidden],#app[hidden]{display:none !important}
 .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px}
 #login .card{width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 #login img{width:74px;height:74px;border-radius:22px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -211,10 +212,18 @@ async function unlock(pw){
 }
 
 const H=()=>({Authorization:'token '+TOKEN,Accept:'application/vnd.github+json'});
+const HR=()=>({Authorization:'token '+TOKEN,Accept:'application/vnd.github.raw'});
 async function ghRead(path){
-  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,{headers:H(),cache:'no-store'});
-  if(!r.ok) throw new Error('قراءة '+path+' فشلت ('+r.status+')');
-  return JSON.parse(await r.text());
+  let last=null;
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,{headers:HR(),cache:'no-store'});
+      if(r.ok) return JSON.parse(await r.text());
+      last='HTTP '+r.status;
+    }catch(e){last=String(e)}
+    await new Promise(s=>setTimeout(s,700));
+  }
+  throw new Error('قراءة '+path+' فشلت ('+last+')');
 }
 async function ghSha(path){
   try{
@@ -346,7 +355,7 @@ $('loginBtn').onclick=async()=>{
     sessionStorage.setItem('kk_tok',TOKEN);
     $('login').hidden=true;$('app').hidden=false;
     setState('بيحمّل البيانات...');await loadAll();setState('جاهز');
-  }catch(e){$('loginErr').textContent='الباسورد غلط'}
+  }catch(e){$('loginErr').textContent=(e&&e.name==='OperationError')?'الباسورد غلط':('مشكلة: '+(e&&e.message||e))}
   finally{$('loginBtn').disabled=false;$('loginBtn').textContent='دخول'}
 };
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
