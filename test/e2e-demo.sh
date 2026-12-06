@@ -25,7 +25,7 @@ adb install -r kingkora-demo.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am start -n $P/.MainActivity; sleep 25
 shot 01-home-sections
-tapt "فيلم تجريبي 1" first; sleep 6; shot 02-item-player-server1-fails
+tapt "فيلم 1" first; sleep 6; shot 02-item-player-server1-fails
 sleep 8; shot 03-auto-fallback-playing
 tapt "سيرفر 3" first; sleep 8; shot 04-switched-server3
 tapt "سيرفر 2" first; sleep 6; shot 05-switched-back-server2

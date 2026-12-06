@@ -76,22 +76,37 @@ object Shell {
         return out
     }
 
-    /** Test-only sections so the UI and the player can be exercised without the panel. */
-    fun demo(): List<MediaSection> = listOf(
-        MediaSection("movies", "أفلام", listOf(
-            MediaItem("فيلم تجريبي 1", "أكشن", "", "بث تجريبي لاختبار المشغل", listOf(
-                MediaServer("سيرفر 1", "hls", "https://example.invalid/none.m3u8"),
-                MediaServer("سيرفر 2", "hls", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"),
-                MediaServer("سيرفر 3", "hls", "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"))),
-            MediaItem("فيلم تجريبي 2", "دراما", "", "", listOf(MediaServer("سيرفر 1", "hls", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8")))
-        )),
-        MediaSection("series", "مسلسلات", listOf(
-            MediaItem("مسلسل تجريبي - حلقة 1", "دراما", "", "", listOf(MediaServer("سيرفر 1", "hls", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8")))
-        )),
-        MediaSection("channels", "قنوات", listOf(
-            MediaItem("قناة تجريبية", "اختبار", "", "بث تجريبي لاختبار المشغل", listOf(
-                MediaServer("سيرفر 1", "hls", "https://example.invalid/none.m3u8"),
-                MediaServer("سيرفر 2", "hls", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8")))
-        ))
-    )
+    /** Test-only content: 12 HLS channels + 6 mp4 films, in the same JSON shape the panel publishes. */
+    fun demo(): List<MediaSection> {
+        val hls = listOf(
+            "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+            "https://test-streams.mux.dev/pts_shift/master.m3u8"
+        )
+        val mp4 = listOf(
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+            "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4"
+        )
+        val sb = StringBuilder("{\"sections\":[")
+        sb.append("{\"id\":\"movies\",\"title\":\"أفلام\",\"items\":[")
+        mp4.forEachIndexed { i, u ->
+            if (i > 0) sb.append(",")
+            sb.append("{\"title\":\"فيلم " + (i + 1) + "\",\"cat\":\"أكشن\",\"poster\":\"\",\"desc\":\"اختبار المشغل\",")
+            sb.append("\"servers\":[{\"name\":\"سيرفر 1\",\"type\":\"mp4\",\"url\":\"" + u + "\"}]}")
+        }
+        sb.append("]},")
+        sb.append("{\"id\":\"channels\",\"title\":\"قنوات\",\"items\":[")
+        for (i in 0 until 12) {
+            if (i > 0) sb.append(",")
+            sb.append("{\"title\":\"قناة " + (i + 1) + "\",\"cat\":\"اختبار\",\"poster\":\"\",\"desc\":\"بث تجريبي\",")
+            sb.append("\"servers\":[{\"name\":\"سيرفر 1\",\"type\":\"hls\",\"url\":\"https://example.invalid/none.m3u8\"},")
+            sb.append("{\"name\":\"سيرفر 2\",\"type\":\"hls\",\"url\":\"" + hls[i % hls.size] + "\"}]}")
+        }
+        sb.append("]}]}")
+        return parseSections(org.json.JSONArray(org.json.JSONObject(sb.toString()).getJSONArray("sections").toString()))
+    }
 }
