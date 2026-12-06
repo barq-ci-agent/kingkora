@@ -1,7 +1,6 @@
 package com.kingkora.app
 
 import android.app.Activity
-import android.util.Log
 import android.view.View
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -27,7 +26,8 @@ import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
  *  - A pre-roll is requested before every video; if none is ready the video starts at once.
  */
 object AdsManager {
-    private const val TAG = "KKAds"
+    // R8 strips android.util.Log in release builds, so the proof log goes through stderr.
+    private fun say(m: String) { try { System.err.println("KKAds: " + m) } catch (_: Throwable) {} }
     private const val APP_KEY = "2a3875785"
     private const val DEF_BANNER = "z9i99blz8qptcyso"
     private const val DEF_INTER = "ix1ceqhzuxpv4sct"
@@ -56,17 +56,17 @@ object AdsManager {
         if (started) return
         started = true
         try {
-            Log.i(TAG, "init key=$APP_KEY banner=$bannerId inter=$interId")
+            say("init key=$APP_KEY banner=$bannerId inter=$interId")
             if (BuildConfig.DEMO) try { LevelPlay.setAdaptersDebug(true) } catch (_: Throwable) {}
             val req = LevelPlayInitRequest.Builder(APP_KEY).build()
             LevelPlay.init(act.applicationContext, req, object : LevelPlayInitListener {
                 override fun onInitSuccess(configuration: LevelPlayConfiguration) {
-                    Log.i(TAG, "init success")
+                    say("init success")
                     ready = true
                     loadInterstitial(act)
                 }
                 override fun onInitFailed(error: LevelPlayInitError) {
-                    Log.w(TAG, "init failed: $error")
+                    say("init failed: $error")
                     ready = false
                     started = false
                 }
@@ -83,15 +83,15 @@ object AdsManager {
         try {
             val ad = inter ?: LevelPlayInterstitialAd(interId).also { a ->
                 a.setListener(object : LevelPlayInterstitialAdListener {
-                    override fun onAdLoaded(adInfo: LevelPlayAdInfo) { Log.i(TAG, "interstitial loaded"); loadingInter = false; interReady = true; retries = 0 }
+                    override fun onAdLoaded(adInfo: LevelPlayAdInfo) { say("interstitial loaded"); loadingInter = false; interReady = true; retries = 0 }
                     override fun onAdLoadFailed(error: LevelPlayAdError) {
-                        Log.w(TAG, "interstitial load failed: $error")
+                        say("interstitial load failed: $error")
                         loadingInter = false
                         interReady = false
                         if (retries++ < 8) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ loadInterstitial(act) }, 20_000L)
                     }
-                    override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { Log.i(TAG, "interstitial displayed") }
-                    override fun onAdDisplayFailed(error: LevelPlayAdError, adInfo: LevelPlayAdInfo) { Log.w(TAG, "interstitial display failed: $error"); finishPending(act) }
+                    override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { say("interstitial displayed") }
+                    override fun onAdDisplayFailed(error: LevelPlayAdError, adInfo: LevelPlayAdInfo) { say("interstitial display failed: $error"); finishPending(act) }
                     override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
                     override fun onAdClosed(adInfo: LevelPlayAdInfo) { finishPending(act) }
                     override fun onAdInfoChanged(adInfo: LevelPlayAdInfo) {}
@@ -117,9 +117,9 @@ object AdsManager {
             LevelPlayBannerAdView(act, bannerId).also {
                 it.setAdSize(LevelPlayAdSize.BANNER)
                 it.setBannerListener(object : LevelPlayBannerAdViewListener {
-                    override fun onAdLoaded(adInfo: LevelPlayAdInfo) { Log.i(TAG, "banner loaded") }
-                    override fun onAdLoadFailed(error: LevelPlayAdError) { Log.w(TAG, "banner load failed: $error") }
-                    override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { Log.i(TAG, "banner displayed") }
+                    override fun onAdLoaded(adInfo: LevelPlayAdInfo) { say("banner loaded") }
+                    override fun onAdLoadFailed(error: LevelPlayAdError) { say("banner load failed: $error") }
+                    override fun onAdDisplayed(adInfo: LevelPlayAdInfo) { say("banner displayed") }
                     override fun onAdDisplayFailed(adInfo: LevelPlayAdInfo, error: LevelPlayAdError) {}
                     override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
                     override fun onAdExpanded(adInfo: LevelPlayAdInfo) {}
