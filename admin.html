@@ -114,6 +114,7 @@ section.tab.on{display:block}
 
     <div class="tabs" id="tabs">
       <button data-tab="app" class="on">النسخ</button>
+      <button data-tab="matches">المباريات</button>
       <button data-tab="channels">قنوات التطبيق</button>
       <button data-tab="ads">الإعلانات</button>
       <button data-tab="src">المصادر</button>
@@ -128,6 +129,16 @@ section.tab.on{display:block}
       </div>
     </section>
 
+    <section class="tab" data-tab="matches">
+      <div class="card">
+        <h3>مباريات يدوية</h3>
+        <p class="hint">مباريات بتضيفها بإيدك وبتظهر في التطبيق جنب مباريات ESPN. اربط كل مباراة بقناة من قنوات التطبيق.</p>
+        <div id="mList"></div>
+        <button class="btn ghost small" id="addMatch" style="margin-top:12px">+ إضافة مباراة</button>
+        <button class="btn small" id="saveMatches" style="margin-top:12px">حفظ المباريات</button>
+        <div class="hint" id="mMsg" style="margin-top:10px"></div>
+      </div>
+    </section>
     <section class="tab" data-tab="channels">
       <div class="card">
         <h3>قنوات التطبيق</h3>
@@ -599,6 +610,48 @@ $('tokBtn').onclick=function(){
   try{localStorage.setItem('kk_sess',JSON.stringify({tok:m[0],exp:Date.now()+2592000000}))}catch(e){}
   sessionStorage.setItem('kk_tok',m[0]);location.reload();
 };
+var MATCHES=[],__mLoaded=false;
+function mLocal(iso){ if(!iso)return ''; var d=new Date(iso); if(isNaN(d))return ''; var p=function(n){return String(n).padStart(2,'0')};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()) }
+function mChannels(){ try{ var s=(REMOTE.sections||[]).find(function(x){return x.id==='channels'}); return (s&&s.items||[]).map(function(i){return i.title}).filter(Boolean) }catch(e){return []} }
+function renderMatches(){
+  var box=$('mList');box.innerHTML='';var chs=mChannels();
+  if(!MATCHES.length){box.innerHTML='<p class="hint">مفيش مباريات. اضغط + إضافة مباراة.</p>'}
+  MATCHES.forEach(function(m,i){
+    var d=document.createElement('div');d.className='card';
+    var opts='<option value="">بدون قناة</option>'+chs.map(function(c){return '<option'+(c===m.channelTitle?' selected':'')+'>'+escAttr(c)+'</option>'}).join('');
+    d.innerHTML='<div class="field"><label>الدوري / البطولة</label><input data-k="league" value="'+escAttr(m.league)+'"></div>'+
+      '<div class="field"><label>الفريق الأول</label><input data-k="home" value="'+escAttr(m.home)+'"></div>'+
+      '<div class="field"><label>الفريق التاني</label><input data-k="away" value="'+escAttr(m.away)+'"></div>'+
+      '<div class="field"><label>الميعاد</label><input type="datetime-local" data-k="startsAt" value="'+mLocal(m.startsAt)+'"></div>'+
+      '<div class="field"><label>الحالة</label><select data-k="status"><option value="scheduled"'+(m.status==='scheduled'?' selected':'')+'>قادمة</option><option value="live"'+(m.status==='live'?' selected':'')+'>لايف</option><option value="ended"'+(m.status==='ended'?' selected':'')+'>انتهت</option></select></div>'+
+      '<div class="field"><label>القناة</label><select data-k="channelTitle">'+opts+'</select></div>'+
+      '<button class="btn ghost small" data-del="'+i+'">مسح</button>';
+    d.querySelectorAll('[data-k]').forEach(function(el){ el.addEventListener('input',function(){
+      var k=el.dataset.k;m[k]=(k==='startsAt')?(el.value?new Date(el.value).toISOString():''):el.value; $('mMsg').textContent='فيه تغييرات لسه متحفظتش' }) });
+    d.querySelector('[data-del]').onclick=function(){MATCHES.splice(i,1);renderMatches();$('mMsg').textContent='فيه تغييرات لسه متحفظتش'};
+    box.appendChild(d);
+  });
+}
+async function loadMatches(){
+  try{ var a=await ghRead('app.json'); MATCHES=Array.isArray(a.matches)?a.matches:[]; __mLoaded=true; renderMatches() }
+  catch(e){ $('mMsg').textContent='مشكلة في القراءة: '+e.message }
+}
+$('addMatch').onclick=function(){MATCHES.push({id:'m'+Date.now().toString(36),league:'',home:'',away:'',startsAt:'',status:'scheduled',channelTitle:'',manual:true});renderMatches();$('mMsg').textContent='فيه تغييرات لسه متحفظتش'};
+$('saveMatches').onclick=async function(){
+  var b=$('saveMatches');b.disabled=true;$('mMsg').textContent='بيحفظ...';
+  try{
+    var bad=MATCHES.find(function(m){return !(m.home&&m.away&&m.startsAt)});
+    if(bad) throw new Error('كل مباراة لازم فريقين وميعاد');
+    var a=await ghRead('app.json'); a.matches=MATCHES.map(function(m){return {id:m.id,league:m.league||'',home:m.home,away:m.away,startsAt:m.startsAt,status:m.status||'scheduled',channelTitle:m.channelTitle||'',manual:true}});
+    a.updatedAt=new Date().toISOString();
+    await __kkRawWrite('app.json',a);
+    $('mMsg').textContent='اتحفظ ✓ هيظهر في التطبيق خلال دقيقة';
+  }catch(e){ $('mMsg').textContent='مشكلة: '+e.message }
+  finally{ b.disabled=false }
+};
+(function(){ var t=setInterval(function(){ var app=$('app'); if(app&&!app.hidden&&TOKEN&&!__mLoaded){ clearInterval(t); loadMatches() } },700) })();
+
 (async function(){
   // magic link: #k=<fine-grained token>. Stored locally, removed from the URL at once.
   try{
