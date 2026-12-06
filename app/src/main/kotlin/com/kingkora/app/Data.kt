@@ -12,11 +12,11 @@ import java.util.TimeZone
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
-const val SITE_URL = "https://kingkora-tv.blogspot.com/"
-const val APK_URL = "https://barq-ci-agent.github.io/kingkora/kingkora.apk"
-const val TV_APK_URL = "https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk"
-const val VERSION_URL = "https://barq-ci-agent.github.io/kingkora/version.json"
-const val ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/"
+val SITE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS10di5ibG9nc3BvdC5jb20v")
+val APK_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS9raW5na29yYS5hcGs=")
+val TV_APK_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS9raW5na29yYS10di5hcGs=")
+val VERSION_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS92ZXJzaW9uLmpzb24=")
+val ESPN = Obf.s("aHR0cHM6Ly9zaXRlLmFwaS5lc3BuLmNvbS9hcGlzL3NpdGUvdjIvc3BvcnRzL3NvY2Nlci9hbGwv")
 
 data class Channel(val name: String, val cat: String, val logo: String, val url: String, val desc: String)
 data class Server(val channel: String, val name: String, val type: String, val value: String)

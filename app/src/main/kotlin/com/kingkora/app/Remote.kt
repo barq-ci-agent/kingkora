@@ -2,7 +2,7 @@ package com.kingkora.app
 
 import org.json.JSONObject
 
-const val REMOTE_URL = "https://barq-ci-agent.github.io/kingkora/remote.json"
+val REMOTE_URL = Obf.s("aHR0cHM6Ly9iYXJxLWNpLWFnZW50LmdpdGh1Yi5pby9raW5na29yYS9yZW1vdGUuanNvbg==")
 
 /** Remote-controlled settings. Edit remote.json on the Pages site and the app applies it on next open. */
 data class Remote(
