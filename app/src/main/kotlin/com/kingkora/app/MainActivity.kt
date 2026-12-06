@@ -403,8 +403,12 @@ fun AppRoot(act: MainActivity) {
     var loading by remember { mutableStateOf(true) }
     var refreshErr by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf("home") }
-    // Deliberately not restored across launches: the app always opens on a tab, never on a stale sub-screen.
-    var screen by remember { mutableStateOf<Screen?>(null) }
+    // A real back stack: every screen pushes, back pops one step, so back never lands on an empty screen.
+    var stack by remember { mutableStateOf<List<Screen>>(emptyList()) }
+    val screen: Screen? = stack.lastOrNull()
+    fun push(s: Screen) { stack = stack + s }
+    fun pop() { if (stack.isNotEmpty()) stack = stack.dropLast(1) }
+    var confirmExit by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
     var firstNet by remember { mutableStateOf(true) }
     LaunchedEffect(reload, Net.online) {
@@ -441,12 +445,18 @@ fun AppRoot(act: MainActivity) {
     AdsManager.applyConfig(remote)
     if (remote.adsEnabled) AdsManager.start(act)
     val d = base.withRemote(remote).noYt()
-    BackHandler(enabled = screen != null) { screen = null }
-    BackHandler(enabled = screen == null && tab != "home") { tab = "home" }
-    Nav.openMatch = { m -> screen = Screen.Detail(m.id) }
-    Nav.notif = { screen = Screen.NotifScreen }
-    Nav.openItem = { it -> screen = Screen.Item("", it.title) }
-    Nav.openSearch = { screen = Screen.Search }
+    // One handler, in priority order: close the open screen, then go back to the home tab, then ask before leaving.
+    BackHandler(enabled = true) {
+        when {
+            stack.isNotEmpty() -> pop()
+            tab != "home" -> tab = "home"
+            else -> confirmExit = true
+        }
+    }
+    Nav.openMatch = { mm -> push(Screen.Detail(mm.id)) }
+    Nav.notif = { push(Screen.NotifScreen) }
+    Nav.openItem = { it -> push(Screen.Item("", it.title)) }
+    Nav.openSearch = { push(Screen.Search) }
     val sections = if (BuildConfig.DEMO) Shell.demo() else Shell.fromRemote(remote)
     fun sectionRank(sec: MediaSection): Int {
         val s = (sec.id + " " + sec.title).lowercase()
@@ -458,19 +468,19 @@ fun AppRoot(act: MainActivity) {
     }
     val orderedSections = sections.sortedBy { sectionRank(it) }
     val openItemDirect: (MediaItem) -> Unit = { it -> Nav.openItem(it) }
-    val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
+    val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) push(Screen.Watch(c)) else push(Screen.Browser(c.name, c.url)) }
     val s = screen
     if (s != null) {
         when (s) {
-            is Screen.Watch -> WatchScreen(act, d, s.channel, { screen = null })
-            is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
-            is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, sections, openItemDirect, { screen = null })
-            is Screen.NotifScreen -> NotificationsScreen(act, { screen = null })
+            is Screen.Watch -> WatchScreen(act, d, s.channel) { pop() }
+            is Screen.Browser -> BrowserScreen(s.title, s.url) { pop() }
+            is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, sections, openItemDirect) { pop() }
+            is Screen.NotifScreen -> NotificationsScreen(act) { pop() }
             is Screen.Search -> ShellSearch(sections, matches, openItemDirect)
-            is Screen.Section -> SectionScreen(sections.firstOrNull { it.id == s.id } ?: MediaSection(s.id, s.id, emptyList()), openItemDirect, { screen = null })
+            is Screen.Section -> SectionScreen(sections.firstOrNull { it.id == s.id } ?: MediaSection(s.id, s.id, emptyList()), openItemDirect) { pop() }
             is Screen.Item -> {
                 val mi = sections.flatMap { it.items }.firstOrNull { it.title == s.title }
-                if (mi == null) TopBar(s.title, { screen = null }) else PlayerScreen(act, mi.title, mi.servers, mi.desc) { screen = null }
+                if (mi == null) TopBar(s.title) { pop() } else PlayerScreen(act, mi.title, mi.servers, mi.desc) { pop() }
             }
         }
         return
@@ -517,10 +527,10 @@ fun AppRoot(act: MainActivity) {
                     modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     val openChannel: (Channel) -> Unit = { c ->
-                        AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
+                        AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) push(Screen.Watch(c)) else push(Screen.Browser(c.name, c.url)) }
                     }
                     when (cur) {
-                        "home" -> ShellHome(act, orderedSections, remote, matches, { sec -> screen = Screen.Section(sec.id) }, openItemDirect, { tab = "matches" }) { screen = Screen.Browser("كينج كورة", it) }
+                        "home" -> ShellHome(act, orderedSections, remote, matches, { sec -> push(Screen.Section(sec.id)) }, openItemDirect, { tab = "matches" }) { push(Screen.Browser("كينج كورة", it)) }
                         "matches" -> MatchesScreen(matches, failed) { reload++ }
                         "more" -> MoreScreen(act, remote)
                         else -> {
@@ -533,6 +543,15 @@ fun AppRoot(act: MainActivity) {
             }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { navBar() }
         }
+    }
+    if (confirmExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { Text("تقفل كينج كورة؟") },
+            text = { Text("اضغط خروج عشان تقفل التطبيق، أو خليك تكمل.") },
+            confirmButton = { TextButton(onClick = { confirmExit = false; act.finish() }) { Text("خروج", color = ACC) } },
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("خليك", color = MUTED) } }
+        )
     }
 }
 
@@ -1020,9 +1039,15 @@ fun MoreScreen(act: MainActivity, rm: Remote) {
 
 @Composable
 fun TopBar(title: String, back: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("\u2192", color = Color.White, fontSize = 24.sp, modifier = Modifier.kclick { back() }.padding(horizontal = 12.dp))
-        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // A real button, not a bare glyph: 44dp touch target, visible circle, always in the same place.
+        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x1FFFFFFF)).border(1.dp, Color(0x26FFFFFF), CircleShape)
+            .kclick { back() }, contentAlignment = Alignment.Center) {
+            Text("\u2192", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f))
     }
 }
 

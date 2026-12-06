@@ -11,3 +11,9 @@
 # constructors must survive, but the class names themselves can be scrambled.
 -keep,allowobfuscation class com.kingkora.app.MainActivity { <init>(...); }
 -keep,allowobfuscation class * extends androidx.work.ListenableWorker { <init>(...); }
+
+# Unity Ads / LevelPlay: the SDK reflects on its own services, so keep it whole.
+-keep class com.unity3d.** { *; }
+-keep class com.google.android.gms.ads.identifier.** { *; }
+-dontwarn com.unity3d.**
+-dontwarn com.google.android.gms.**
