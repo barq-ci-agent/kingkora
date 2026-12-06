@@ -4,45 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>كينج كورة — تحميل التطبيق</title>
-<meta name="description" content="حمّل تطبيق كينج كورة للأندرويد.">
+<meta name="description" content="حمّل تطبيق كينج كورة: أندرويد، شاشات، وكمبيوتر.">
 <meta name="theme-color" content="#070a10">
 <link rel="icon" href="assets/logo.png">
 <style>
-:root{--bg:#070a10;--card:#111a29;--line:rgba(148,163,184,.16);--txt:#f2f6fc;--muted:#93a1b5;--gold:#f5c445;--green:#22c55e;--green2:#16a34a}
+:root{--bg:#070a10;--card:#111a29;--card2:#0e1522;--line:rgba(148,163,184,.16);--txt:#f2f6fc;--muted:#93a1b5;--gold:#f5c445;--green:#22c55e;--green2:#16a34a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,-apple-system,Arial,sans-serif;line-height:1.6;overflow-x:hidden;min-height:100dvh;display:flex;flex-direction:column}
 body::before{content:"";position:fixed;inset:-25% -10% auto -10%;height:75vh;z-index:0;pointer-events:none;
  background:radial-gradient(58% 58% at 50% 0%,rgba(34,197,94,.24),transparent 70%),radial-gradient(45% 45% at 86% 8%,rgba(245,196,69,.14),transparent 70%);filter:blur(8px)}
 a{color:inherit;text-decoration:none}
-.wrap{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;padding:0 18px;flex:1;display:flex;flex-direction:column}
+.wrap{position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto;padding:0 18px;flex:1;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:10px;justify-content:center;padding:22px 0 0}
 .brand img{width:40px;height:40px;border-radius:13px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .brand b{font-size:17px;letter-spacing:.3px}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 0 10px;text-align:center}
-.logo{width:118px;height:118px;border-radius:32px;margin:0 auto 18px;display:block;
+.logo{width:112px;height:112px;border-radius:30px;margin:0 auto 16px;display:block;
  box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 1px rgba(245,196,69,.22) inset}
-h1{margin:0;font-size:clamp(28px,8vw,38px);font-weight:800;letter-spacing:-.5px;
+h1{margin:0;font-size:clamp(28px,8vw,36px);font-weight:800;letter-spacing:-.5px;
  background:linear-gradient(180deg,#fff,#cfd9e6);-webkit-background-clip:text;background-clip:text;color:transparent}
 p.sub{margin:8px auto 0;color:var(--muted);font-size:15px;max-width:340px}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:26px;padding:18px 30px;width:100%;
- border-radius:22px;font-size:19px;font-weight:800;color:#04170c;
- background:linear-gradient(180deg,#3ee37a,var(--green2));
- box-shadow:0 18px 40px rgba(34,197,94,.32),0 0 0 1px rgba(255,255,255,.16) inset;
- position:relative;overflow:hidden;transition:transform .15s}
-.cta:active{transform:translateY(2px) scale(.99)}
-.cta::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:shine 3.8s ease-in-out infinite}
-@keyframes shine{0%{right:-60%}55%{right:130%}100%{right:130%}}
-.cta .ver{font-size:12.5px;font-weight:800;background:rgba(4,23,12,.2);padding:5px 10px;border-radius:9px}
-.meta{margin-top:13px;font-size:12.5px;color:#7f8ea3;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
-.ad{margin:22px auto 0;width:100%;min-height:0;display:none}
+.plats{display:grid;gap:11px;margin-top:26px;text-align:right}
+.plat{
+  display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:20px;
+  background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  position:relative;overflow:hidden;transition:transform .15s,border-color .15s
+}
+.plat:active{transform:scale(.99)}
+.plat.on{border-color:rgba(34,197,94,.45);box-shadow:0 14px 34px rgba(34,197,94,.14)}
+.plat .ico{width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:rgba(245,196,69,.1)}
+.plat.on .ico{background:rgba(34,197,94,.13)}
+.plat .tx{flex:1;min-width:0}
+.plat .tx b{display:block;font-size:16px;font-weight:800}
+.plat .tx small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plat .go{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:14px;
+  font-size:14px;font-weight:800;color:#04170c;background:linear-gradient(180deg,#3ee37a,var(--green2));
+  box-shadow:0 10px 22px rgba(34,197,94,.3)
+}
+.plat.off{opacity:.5}
+.plat.off .go{background:#1b2637;color:#7f8ea3;box-shadow:none}
+.meta{margin-top:16px;font-size:12px;color:#7f8ea3;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.ad{margin:22px auto 0;width:100%;display:none}
 .ad.on{display:block}
-.ad .lbl{font-size:10px;color:#5b6879;letter-spacing:1px;margin-bottom:6px}
+.ad .lbl{font-size:10px;color:#5b6879;letter-spacing:1px;margin-bottom:6px;text-align:center}
 .ad .box{display:grid;place-items:center;min-height:100px;border:1px dashed rgba(148,163,184,.22);border-radius:16px;background:rgba(17,26,41,.45);padding:10px;overflow:hidden}
-.ad .box:empty{display:none}
 footer{padding:26px 0 calc(22px + env(safe-area-inset-bottom));text-align:center;color:#63718a;font-size:12px}
 footer a{opacity:.6;margin-right:6px}
-@media(min-height:760px){.logo{width:136px;height:136px}.cta{margin-top:32px}}
+@media(min-width:720px){.plats{grid-template-columns:1fr;gap:12px}.logo{width:126px;height:126px}}
 </style>
 </head>
 <body>
@@ -54,31 +64,28 @@ footer a{opacity:.6;margin-right:6px}
     <h1 id="heroTitle">كينج كورة</h1>
     <p class="sub" id="heroSub">حمّل التطبيق واتفرج على مبارياتك</p>
 
-    <a class="cta" id="dl" href="kingkora.apk" download>
-      <span id="ctaTxt">تحميل التطبيق</span>
-      <span class="ver" id="verTxt">v2.1.1</span>
-    </a>
-    <div class="meta">
-      <span>🤖 أندرويد</span><span>•</span>
-      <span id="sizeTxt">3.8 ميجا</span><span>•</span>
-      <span id="dateTxt"></span>
-    </div>
+    <div class="plats" id="plats"></div>
+    <div class="meta" id="meta"></div>
 
     <div class="ad" id="adTop"><div class="lbl">إعلان</div><div class="box" id="adTopBox"></div></div>
   </main>
 
   <div class="ad" id="adBottom"><div class="lbl">إعلان</div><div class="box" id="adBottomBox"></div></div>
 
-  <footer>
-    <span id="footTxt">كينج كورة © 2026</span> · <a href="admin.html">لوحة التحكم</a>
-  </footer>
+  <footer><span id="footTxt">كينج كورة © 2026</span> · <a href="admin.html">لوحة التحكم</a></footer>
 </div>
 
 <script>
 const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
-const D={app:{version:'2.1.1',versionCode:6,apkUrl:'kingkora.apk',size:'',updated:''},
-  hero:{title:'كينج كورة',subtitle:'حمّل التطبيق واتفرج على مبارياتك',cta:'تحميل التطبيق'},
-  ads:{enabled:true,top:'',bottom:''},footer:'كينج كورة © 2026'};
+const D={
+  hero:{title:'كينج كورة',subtitle:'حمّل التطبيق واتفرج على مبارياتك'},
+  platforms:[
+    {id:'android',name:'أندرويد',sub:'موبايل وتابلت',icon:'🤖',url:'kingkora.apk',version:'2.1.1',size:'3.8 ميجا',enabled:true},
+    {id:'tv',name:'شاشات',sub:'Android TV',icon:'📺',url:'',version:'',size:'',enabled:true},
+    {id:'pc',name:'كمبيوتر',sub:'ويندوز',icon:'💻',url:'',version:'',size:'',enabled:true}
+  ],
+  ads:{enabled:true,top:'',bottom:''},footer:'كينج كورة © 2026'
+};
 async function loadJSON(p){
   const t=Date.now();
   try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${p}?ref=${BRANCH}&t=${t}`,{headers:{'Accept':'application/vnd.github.raw'},cache:'no-store'});
@@ -86,33 +93,37 @@ async function loadJSON(p){
   try{const r=await fetch(`${p}?t=${t}`,{cache:'no-store'});if(r.ok)return await r.json();}catch(e){}
   return null;
 }
-function inject(html,el){
-  el.innerHTML=html;
-  el.querySelectorAll('script').forEach(old=>{
-    const s=document.createElement('script');
-    for(const a of old.attributes)s.setAttribute(a.name,a.value);
-    s.text=old.textContent;old.replaceWith(s);
-  });
-}
+function inject(html,el){el.innerHTML=html;el.querySelectorAll('script').forEach(o=>{const s=document.createElement('script');for(const a of o.attributes)s.setAttribute(a.name,a.value);s.text=o.textContent;o.replaceWith(s)})}
 function fmt(d){if(!d)return '';const x=new Date(d);if(isNaN(x))return d;
   return 'آخر تحديث '+x.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
 (async()=>{
   const [site,ver]=await Promise.all([loadJSON('site.json'),loadJSON('version.json')]);
   const s=Object.assign({},D,site||{});
-  s.app=Object.assign({},D.app,(site&&site.app)||{});
   s.hero=Object.assign({},D.hero,(site&&site.hero)||{});
   s.ads=Object.assign({},D.ads,(site&&site.ads)||{});
-  if(ver&&ver.versionName)s.app.version=ver.versionName;
-  if(ver&&ver.url)s.app.apkUrl=ver.url;
+  let plats=(site&&Array.isArray(site.platforms)&&site.platforms.length)?site.platforms:D.platforms;
+  plats=plats.map((p,i)=>Object.assign({},D.platforms[i]||{},p));
+  // keep the Android entry in sync with version.json (what the app itself checks)
+  if(ver&&ver.versionName){
+    const a=plats.find(p=>p.id==='android')||plats[0];
+    if(a){a.version=ver.versionName;if(ver.url)a.url=ver.url;}
+  }
   document.getElementById('siteName').textContent=s.hero.title||'كينج كورة';
   document.getElementById('heroTitle').textContent=s.hero.title||'كينج كورة';
   document.getElementById('heroSub').textContent=s.hero.subtitle||'';
-  document.getElementById('ctaTxt').textContent=s.hero.cta||'تحميل التطبيق';
-  document.getElementById('verTxt').textContent='v'+(s.app.version||'1.0');
-  document.getElementById('sizeTxt').textContent=s.app.size||'';
-  document.getElementById('dateTxt').textContent=fmt(s.app.updated);
-  const dl=document.getElementById('dl');dl.href=s.app.apkUrl||'kingkora.apk';
   document.getElementById('footTxt').textContent=s.footer||'';
+  const box=document.getElementById('plats');
+  box.innerHTML=plats.map(p=>{
+    const ready=!!p.url&&p.enabled!==false;
+    const bits=[p.version?('v'+p.version):'',p.size||''].filter(Boolean).join(' · ');
+    return `<a class="plat ${ready?'on':'off'}" ${ready?`href="${p.url}"`:'aria-disabled="true"'} ${ready?'download':''}>
+      <div class="ico">${p.icon||'⬇️'}</div>
+      <div class="tx"><b>${p.name||''}</b><small>${bits||p.sub||''}</small></div>
+      <div class="go">${ready?'تحميل':'قريبًا'}</div>
+    </a>`;
+  }).join('');
+  const a=plats.find(p=>p.id==='android');
+  document.getElementById('meta').innerHTML=a&&a.updated?`<span>${fmt(a.updated)}</span>`:'';
   if(s.ads&&s.ads.enabled!==false){
     if(s.ads.top){document.getElementById('adTop').classList.add('on');inject(s.ads.top,document.getElementById('adTopBox'));}
     if(s.ads.bottom){document.getElementById('adBottom').classList.add('on');inject(s.ads.bottom,document.getElementById('adBottomBox'));}
