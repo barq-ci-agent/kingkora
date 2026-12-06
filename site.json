@@ -1,6 +1,6 @@
 {
   "app": {
-    "version": "2.2.0",
+    "version": "2.3.0",
     "versionCode": 7,
     "apkUrl": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
     "size": "3.8 ميجا",
@@ -13,7 +13,7 @@
       "sub": "موبايل وتابلت",
       "icon": "🤖",
       "url": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
-      "version": "2.1.1",
+      "version": "2.3.0",
       "size": "3.8 ميجا",
       "code": 6,
       "enabled": true,
@@ -25,7 +25,7 @@
       "sub": "Android TV",
       "icon": "📺",
       "url": "https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "size": "3.8 ميجا",
       "code": 7,
       "enabled": true,
