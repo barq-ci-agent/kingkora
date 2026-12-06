@@ -1,9 +1,1 @@
-{
-  "versionCode": 16,
-  "versionName": "2.6.2",
-  "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.2/kingkora-262.apk",
-  "tvUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.2/kingkora-tv-262.apk",
-  "tvVersionCode": 16,
-  "pcUrl": "https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe",
-  "pcVersion": "2.6.2"
-}
+{"versionCode":17,"versionName":"2.6.3","url":"https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.3/kingkora-17.apk","tvUrl":"https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.3/kingkora-tv-17.apk","tvVersionCode":17,"pcUrl":"https://kingkora-app.pages.dev/kingkora-setup.exe","pcVersion":"2.6.3"}
