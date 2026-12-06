@@ -395,6 +395,12 @@ async function preview(item, vi){
 }
 $('pvClose').onclick=function(){ pv.hidden=true; stopPv() };
 
+function lockUI(on){
+  ['cmsQuick','cmsList','cmsAddSec'].forEach(function(id){ var e=$(id); if(e) e.style.display=on?'none':'' });
+  var ex=$('exCard'); if(ex) ex.style.display=on?'none':'';
+  if(on){ $('pubTxt').textContent='المسودات مقفولة — اكتب الباسورد تحت'; $('pubBtn').disabled=true; }
+}
+
 /* ---------- boot ---------- */
 async function boot(){
   if(loaded) return; loaded=true;
@@ -416,6 +422,7 @@ async function boot(){
       if(PW) DKEY=await makeKey(PW,SALT);
     }
     $('cmsLock').hidden=!!DKEY;
+    lockUI(!DKEY);
     render();
     if(DKEY) setSt('جاهز','');
   }catch(e){ setSt('مشكلة في التحميل: '+e.message,'bad') }
@@ -427,7 +434,7 @@ $('cmsUnlock').onclick=async function(){
     DKEY=await makeKey(PW,SALT);
     var d=null; try{ d=await ghRead('drafts.json') }catch(e){}
     if(d&&d.ct){ var payload=await dec(d); SECTIONS=(payload.sections||[]).map(normSection); LOG=payload.log||{}; }
-    $('cmsLock').hidden=true; render(); setSt('المسودات اتفتحت','ok');
+    $('cmsLock').hidden=true; lockUI(false); render(); setSt('المسودات اتفتحت','ok');
   }catch(e){ DKEY=null; alert('الباسورد غلط أو المسودة مش قابلة للفتح') }
 };
 document.addEventListener('click',function(e){
