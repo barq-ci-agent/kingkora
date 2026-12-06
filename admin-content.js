@@ -404,10 +404,12 @@ function renderSrv(){
       <input data-k="url" dir="ltr" placeholder="https://..." value="${esc(v.url)}" style="margin-bottom:8px">
       <div class="acts">
         <button class="btn small" data-test="1">معاينة</button>
+        <button class="btn small ghost" data-chk="1">اختبر</button>
         <button class="iconbtn" data-up="1">▲</button>
         <button class="iconbtn" data-down="1">▼</button>
         <button class="iconbtn del" data-del="1">✕</button>
-      </div>`;
+      </div><div class="chkout" style="font-size:12.5px;margin-top:6px;min-height:16px"></div>`;
+    d.querySelector('[data-chk]').onclick=function(){ testSrv(v,d.querySelector('.chkout'),d.querySelector('[data-chk]')) };
     d.querySelectorAll('[data-k]').forEach(function(el){ el.oninput=el.onchange=function(){ v[el.dataset.k]=el.value } });
     d.querySelector('[data-test]').onclick=function(){ preview(edit.item, vi) };
     d.querySelector('[data-up]').onclick=function(){ if(vi>0){ edit.item.servers.splice(vi-1,0,edit.item.servers.splice(vi,1)[0]); renderSrv() } };
@@ -465,6 +467,33 @@ $('cmsAddSec').onclick=function(){ var t=prompt('اسم القسم (مثال: أ
 $('pubBtn').onclick=publish;
 
 /* ---------- player ---------- */
+
+/* اختبار سيرفر: بيجرب يشغّل اللينك في المتصفح ويقول النتيجة. المتصفح بيتقيّد بـCORS فنتيجة "مش شغال" مش دايمًا نهائية */
+async function testSrv(v,out,btn){
+  var url=clean(v.url), type=(v.type||'hls').toLowerCase();
+  function say(t,c){ out.textContent=t; out.style.color=c==='ok'?'#86efac':(c==='bad'?'#fca5a5':'#94a3b8') }
+  if(!/^https:\/\//i.test(url)){ say('اللينك لازم يبدأ بـhttps://','bad'); return }
+  var isHls=type==='hls'||/\.m3u8(\?|$)/i.test(url), isMp4=type==='mp4'||/\.mp4(\?|$)/i.test(url);
+  if(!isHls&&!isMp4){ say('نوع web: مينفعش يتجرب أوتوماتيك. افتحه بـ«معاينة» وشوف بعينك.'); return }
+  btn.disabled=true; say('بيجرب...');
+  var vid=document.createElement('video'); vid.muted=true; vid.playsInline=true; vid.preload='auto'; vid.style.cssText='position:fixed;left:-9999px;width:2px;height:2px';
+  document.body.appendChild(vid);
+  var done=false, hls=null, timer=null;
+  function fin(ok,msg){ if(done) return; done=true; clearTimeout(timer); try{ if(hls) hls.destroy() }catch(e){}; try{ vid.removeAttribute('src'); vid.load(); vid.remove() }catch(e){}; say(msg,ok?'ok':'bad'); btn.disabled=false }
+  timer=setTimeout(function(){ fin(false,'مردّش في 12 ثانية. غالبًا مش شغال (أو بطيء جدًا).') },12000);
+  vid.addEventListener('loadeddata',function(){ fin(true,'شغال ✓ الفيديو بدأ يحمّل') });
+  try{
+    if(isMp4){ vid.addEventListener('error',function(){ fin(false,'مش شغال (mp4). ممكن السيرفر بيمنع المتصفح بس.') }); vid.src=url; return }
+    if(vid.canPlayType('application/vnd.apple.mpegurl')){ vid.addEventListener('error',function(){ fin(false,'مش شغال (HLS)') }); vid.src=url; return }
+    if(!window.Hls) await loadScript('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js');
+    if(!(window.Hls&&window.Hls.isSupported())){ fin(false,'المتصفح مش بيدعم HLS'); return }
+    hls=new window.Hls({maxBufferLength:8});
+    hls.on(window.Hls.Events.FRAG_LOADED,function(){ fin(true,'شغال ✓ المقطع الأول اتحمّل') });
+    hls.on(window.Hls.Events.ERROR,function(e,d){ if(d&&d.fatal){
+      var net=d.type==='networkError'; fin(false, net?'مش بيرد من المتصفح. ممكن السيرفر بيمنع المتصفح (CORS) وهو شغال في التطبيق، أو اللينك ميت.':'اللينك مش HLS صالح') } });
+    hls.loadSource(url); hls.attachMedia(vid);
+  }catch(e){ fin(false,'حصلت مشكلة في الاختبار') }
+}
 function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s) }) }
 function stopPv(){ var st=$('pvStage'); st.innerHTML=''; if(hlsObj){ try{hlsObj.destroy()}catch(e){}; hlsObj=null } }
 async function preview(item, vi){
