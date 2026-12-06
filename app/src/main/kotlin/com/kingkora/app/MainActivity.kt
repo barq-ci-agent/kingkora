@@ -67,6 +67,7 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import org.json.JSONObject
 import java.io.File
+import kotlinx.coroutines.async
 
 val BG = Color(0xFF0B0F17)
 val CARD = Color(0xFF141B29)
@@ -416,9 +417,9 @@ fun AppRoot(act: MainActivity) {
             // The three calls run together, so the first screen fills in one round trip instead of three.
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 kotlinx.coroutines.coroutineScope {
-                    val c1 = this.async { runCatching { Repo.loadConfig() }.getOrNull() }
-                    val c2 = this.async { runCatching { Remote.fetch() }.getOrNull() }
-                    val c3 = this.async { runCatching { Repo.loadMatches() }.getOrNull() }
+                    val c1 = async { runCatching { Repo.loadConfig() }.getOrNull() }
+                    val c2 = async { runCatching { Remote.fetch() }.getOrNull() }
+                    val c3 = async { runCatching { Repo.loadMatches() }.getOrNull() }
                     val d2 = c1.await(); val r2 = c2.await(); val m2 = c3.await()
                     if (d2 != null && d2 != base) base = d2
                     if (r2 != null && r2 != remote) remote = r2
