@@ -28,6 +28,8 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
 
+val PALETTE = listOf(Color(0xFF1E3A5F), Color(0xFF3B1E5F), Color(0xFF1F4E3D), Color(0xFF5F1E2A), Color(0xFF4A3B12), Color(0xFF133B4A))
+
 @Composable
 fun EmptyBox(title: String, sub: String) {
     Column(Modifier.fillMaxWidth().padding(24.dp).clip(RoundedCornerShape(18.dp)).background(CARD).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -42,9 +44,19 @@ fun EmptyBox(title: String, sub: String) {
 fun PosterCard(it: MediaItem, open: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF141C2B)).clickable { open() }) {
         var bad by remember(it.poster) { mutableStateOf(false) }
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(Color(0xFF1B2434))) {
+        val h = it.title.fold(7) { a, c -> (a * 31 + c.code) % 997 }
+        val grad = Brush.verticalGradient(listOf(PALETTE[h % PALETTE.size], PALETTE[(h / 7) % PALETTE.size]))
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(if (it.poster.isNotEmpty() && !bad) Color(0xFF1B2434) else Color.Transparent)) {
             if (it.poster.isNotEmpty() && !bad) AsyncImage(model = it.poster, contentDescription = it.title, contentScale = ContentScale.Crop, onError = { bad = true }, modifier = Modifier.fillMaxSize())
-            else Text(it.title.filter { c -> c.isLetterOrDigit() }.take(2), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.align(Alignment.Center))
+            else {
+                Box(Modifier.fillMaxSize().background(grad))
+                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("\u25B6", color = Color.White.copy(alpha = 0.85f), fontSize = 26.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(it.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 10.dp))
+                }
+            }
             if (it.cat.isNotEmpty()) Text(it.cat, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(8.dp).clip(RoundedCornerShape(8.dp)).background(ACC.copy(alpha = 0.92f)).padding(horizontal = 7.dp, vertical = 3.dp))
         }

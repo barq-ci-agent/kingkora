@@ -66,7 +66,7 @@ adb shell dumpsys package $P > shots/pkgdump.txt 2>&1 || true
 grep -i -m5 'leanback' shots/pkgdump.txt > shots/leanback-dump.txt 2>&1 || true
 
 # search tab + match details
-tapt "البحث"; sleep 3; shot 21-search-tab
+tapt "البحث" first; sleep 3; shot 21-search-tab
 adb shell input keyevent KEYCODE_BACK; sleep 1
 tapt "الرئيسية"; sleep 3
 tapt "الكل" first; sleep 1

@@ -79,6 +79,7 @@ sealed class Screen {
     data class Browser(val title: String, val url: String) : Screen()
     data class Detail(val id: String) : Screen()
     object NotifScreen : Screen()
+    object Search : Screen()
     data class Section(val id: String) : Screen()
     data class Item(val sectionId: String, val title: String) : Screen()
 }
@@ -121,6 +122,7 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
         is Screen.Browser -> arrayListOf("b", s.title, s.url)
         is Screen.Detail -> arrayListOf("d", s.id)
         is Screen.NotifScreen -> arrayListOf("n")
+        is Screen.Search -> arrayListOf("q")
         is Screen.Section -> arrayListOf("s", s.id)
         is Screen.Item -> arrayListOf("i", s.sectionId, s.title)
         null -> arrayListOf("n") } },
@@ -130,13 +132,15 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
             "b" -> Screen.Browser(l[1], l[2])
             "d" -> Screen.Detail(l[1])
             "n" -> Screen.NotifScreen
+            "q" -> Screen.Search
             "s" -> Screen.Section(l[1])
             "i" -> Screen.Item(l[1], l[2])
             else -> null } })
 
 object Nav { var openMatch: (Match) -> Unit = {}
     var notif: () -> Unit = {}
-    var openItem: (MediaItem) -> Unit = {} }
+    var openItem: (MediaItem) -> Unit = {}
+    var openSearch: () -> Unit = {} }
 
 object TvMode {
     var on by mutableStateOf(false)
@@ -428,6 +432,7 @@ fun AppRoot(act: MainActivity) {
     Nav.openMatch = { m -> screen = Screen.Detail(m.id) }
     Nav.notif = { screen = Screen.NotifScreen }
     Nav.openItem = { it -> screen = Screen.Item("", it.title) }
+    Nav.openSearch = { screen = Screen.Search }
     val sections = if (BuildConfig.DEMO) Shell.demo() else Shell.fromRemote(remote)
     val openItemDirect: (MediaItem) -> Unit = { it -> Nav.openItem(it) }
     val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
@@ -438,6 +443,7 @@ fun AppRoot(act: MainActivity) {
             is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
             is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, sections, openItemDirect, { screen = null })
             is Screen.NotifScreen -> NotificationsScreen(act, { screen = null })
+            is Screen.Search -> ShellSearch(sections, matches, openItemDirect)
             is Screen.Section -> SectionScreen(sections.firstOrNull { it.id == s.id } ?: MediaSection(s.id, s.id, emptyList()), openItemDirect, { screen = null })
             is Screen.Item -> {
                 val mi = sections.flatMap { it.items }.firstOrNull { it.title == s.title }
@@ -453,7 +459,7 @@ fun AppRoot(act: MainActivity) {
     all["more"] = remote.t("more", "المزيد") to Icons.Filled.Menu
     sections.forEach { all[it.id] = it.title to Icons.Filled.List }
     val wanted = (if (remote.tabs.contains("home")) remote.tabs else listOf("home")) + sections.map { it.id } + listOf("matches", "search", "more")
-    val ids = (wanted.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") } + listOf("more")).distinct().take(6)
+    val ids = (wanted.filter { all.containsKey(it) && it != "search" }.ifEmpty { listOf("home", "more") } + listOf("more")).distinct().take(5)
     val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
         containerColor = BG,
@@ -525,11 +531,12 @@ fun NoticeBar(notices: List<RemoteNotice>) {
 }
 
 @Composable
-fun Header(title: String) {
+fun Header(title: String, search: Boolean = true) {
     Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("\u265B", color = Color(0xFFFACC15), fontSize = 22.sp)
         Spacer(Modifier.width(8.dp))
-        Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        if (search) Icon(Icons.Filled.Search, contentDescription = "البحث", tint = MUTED, modifier = Modifier.size(24.dp).kclick { Nav.openSearch() })
     }
 }
 
