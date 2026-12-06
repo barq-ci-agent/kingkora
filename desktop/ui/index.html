@@ -100,6 +100,7 @@ const ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/";
 const BASE = "https://barq-ci-agent.github.io/kingkora/";
 const SITE = "https://kingkora-tv.blogspot.com/";
 const APP_VER = "2.2.0";
+const APP_CODE = 7;
 
 let D = null, R = {}, M = [], tab = "home", view = null, sel = 0, dayI = 0, off = false, VERJSON = {};
 
@@ -162,7 +163,7 @@ function render() {
   $("#nav").innerHTML = tabs.map(t => `<button data-t="${t}" class="${t == tab ? "on" : ""}"><i>${NAMES[t][1]}</i>${NAMES[t][0]}</button>`).join("");
   const d = applyRemote(D);
   const bar = off ? `<div class=off>${navigator.onLine ? "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا" : "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة"}</div>` : "";
-  const newer = (VERJSON.versionCode || 0) > 0 && VERJSON.versionName && VERJSON.versionName != APP_VER;
+  const newer = (VERJSON.versionCode || 0) > APP_CODE;
   const upb = newer ? `<div class=off style="background:#166534">يتوفر إصدار أحدث (${esc(VERJSON.versionName)}) من تطبيق الكمبيوتر. <a href="#" data-x="update" style="color:#fff;text-decoration:underline">تحميل التحديث</a></div>` : "";
   let h = bar + upb;
 
@@ -298,7 +299,7 @@ async function checkUpdate(manual) {
   try {
     const j = await (await fetch(BASE + "version.json?t=" + Date.now())).json();
     VERJSON = j;
-    const newer = j.versionName && j.versionName != APP_VER;
+    const newer = (j.versionCode || 0) > APP_CODE;
     if (newer && j.pcUrl) {
       if (msg) msg.innerHTML = `يتوفر إصدار أحدث ${esc(j.versionName)}`;
       openUrl(j.pcUrl);
