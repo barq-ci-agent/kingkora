@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كينج كورة | الرئيسية</title>
+<meta name="description" content="حمّل تطبيق كينج كورة: مباريات اليوم والقنوات الرسمية لأندرويد والشاشات والكمبيوتر.">
+<meta name="theme-color" content="#bf0f14">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#bf0f14;--red2:#a30d11;--gray:#505050;--bg:#f8f9fa;--txt:#212529;--card:#505050}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+a{text-decoration:none;color:inherit}
+.nav{background:var(--red);color:#fff;position:sticky;top:0;z-index:50}
+.nav .in{max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:26px}
+.brand{font-size:23px;font-weight:700;display:flex;align-items:center;gap:10px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.menu{display:flex;gap:22px;font-size:15px;flex:1}
+.menu a{opacity:.92}.menu a:hover{opacity:1}
+.burger{display:none;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:6px 12px;font-size:20px;cursor:pointer;margin-right:auto}
+.hero{background:var(--gray);color:#fff;text-align:center;padding:92px 20px 84px}
+.hero h1{margin:0 0 20px;font-size:44px;font-weight:400}
+.hero p{max-width:760px;margin:0 auto 30px;font-size:18px;font-weight:300}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:6px;padding:11px 22px;font:inherit;font-size:16px;cursor:pointer}
+.btn:hover{background:var(--red2)}
+.btn.off{background:#777;pointer-events:none}
+section{padding:46px 0}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+h2.t{text-align:center;font-size:30px;font-weight:400;margin:0 0 34px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:var(--card);color:#fff;border-radius:10px;padding:26px 22px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18);min-height:230px;display:flex;flex-direction:column;align-items:center}
+.card .ic{font-size:40px;line-height:1.2}
+.card h3{margin:6px 0 10px;font-size:22px;font-weight:400}
+.card p{margin:0 0 14px;font-size:15px;font-weight:300}
+.card .btn{margin-top:auto}
+.card small{display:block;color:#ddd;font-size:13px;margin-bottom:12px}
+.faq{max-width:1220px;margin:0 auto;border-radius:6px;overflow:hidden;border:1px solid #dee2e6}
+.faq details{background:var(--card);color:#fff;border-top:1px solid #6a6a6a}
+.faq details:first-child{border-top:0}
+.faq summary{list-style:none;padding:15px 20px;cursor:pointer;font-size:15px}
+.faq summary::-webkit-details-marker{display:none}
+.faq details[open]{background:#fff;color:var(--txt)}
+.faq details[open] summary{background:#fdecec;color:var(--red)}
+.faq .a{padding:15px 20px;font-size:15px}
+.ad{display:none;margin:0 auto;max-width:1220px;padding:0 24px}
+.ad.on{display:block}
+.ad .lbl{font-size:11px;color:#888;text-align:center;margin-bottom:4px}
+.ad .box{display:grid;place-items:center;min-height:90px;overflow:hidden}
+footer{background:var(--gray);color:#fff;padding:44px 0 0;margin-top:30px}
+footer .cols{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+footer h4{margin:0 0 14px;font-size:20px;font-weight:400}
+footer p,footer a{font-size:14px;font-weight:300;display:block;margin-bottom:6px}
+footer .bar{border-top:1px solid #6a6a6a;margin-top:26px;padding:16px 0;display:flex;justify-content:space-between;font-size:14px;font-weight:300}
+.up{position:fixed;left:22px;bottom:22px;width:42px;height:42px;border-radius:50%;background:#fff;color:#333;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;font-size:20px;border:0}
+@media(max-width:820px){
+ .menu{display:none;position:absolute;top:100%;right:0;left:0;background:var(--red);flex-direction:column;padding:10px 24px 16px;gap:12px}
+ .menu.open{display:flex}.burger{display:block}.nav .in{position:relative}
+ .hero{padding:60px 18px}.hero h1{font-size:30px}.hero p{font-size:16px}
+ .grid3,footer .cols{grid-template-columns:1fr}
+ footer .bar{flex-direction:column;gap:6px;text-align:center}
+}
+</style>
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="brand" href="#home"><img src="assets/logo.png" alt=""><span id="siteName">كينج كورة</span></a>
+  <nav class="menu" id="menu">
+    <a href="#home">الرئيسية</a><a href="#download">التحميل</a><a href="#features">الميزات</a><a href="#faq">الأسئلة الشائعة</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="القائمة">&#9776;</button>
+</div></header>
+
+<div id="home" class="hero">
+  <h1 id="heroTitle">مرحبا بكم في كينج كورة!</h1>
+  <p id="heroSub">قم بتنزيل تطبيق كينج كورة في الآن واستمتع بمتابعة مباريات اليوم والقنوات الرسمية بجودة عالية.</p>
+  <a class="btn" href="#download">التحميل</a>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2 class="t">مميزات تطبيق كينج كورة</h2>
+  <div class="grid3">
+    <div class="card"><div class="ic">⚽</div><h3>مباريات اليوم</h3><p>جدول المباريات بتوقيتك المحلي مع القنوات الناقلة لكل مباراة.</p></div>
+    <div class="card"><div class="ic">📺</div><h3>قنوات رسمية</h3><p>روابط القنوات والمنصات الرسمية مرتبة في مكان واحد وتتحدث باستمرار.</p></div>
+    <div class="card"><div class="ic">⚡</div><h3>تحديث تلقائي</h3><p>أي إصدار جديد يوصلك من داخل التطبيق من غير ما تنزّل من جديد.</p></div>
+  </div>
+</div></section>
+
+<div class="ad" id="adTop"><div class="lbl">إعلان</div><div class="box" id="adTopBox"></div></div>
+
+<section id="download"><div class="wrap">
+  <h2 class="t">التحميل</h2>
+  <div class="grid3" id="plats"></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="t">الأسئلة الشائعة</h2>
+  <div class="faq">
+    <details open><summary>كيف يمكنني تثبيت كينج كورة؟</summary><div class="a">نزّل الملف المناسب لجهازك من قسم التحميل، وافتحه واتبع خطوات التثبيت. على أندرويد فعّل «التثبيت من مصادر غير معروفة» لو الجهاز طلب كده.</div></details>
+    <details><summary>هل يعمل التطبيق على الهواتف بكل إصداراتها؟</summary><div class="a">التطبيق يعمل على أغلب هواتف أندرويد الحديثة، ويوجد نسخة مخصصة للشاشات ونسخة للكمبيوتر.</div></details>
+    <details><summary>هل أحتاج لتحميل التطبيق كل مرة يصدر فيها تحديث؟</summary><div class="a">لا. التحديثات تنزل وتتثبت من داخل التطبيق نفسه.</div></details>
+    <details><summary>ما هو تطبيق كينج كورة؟</summary><div class="a">تطبيق يعرض مباريات اليوم والقنوات الرسمية في مكان واحد.</div></details>
+  </div>
+</div></section>
+
+<div class="ad" id="adBottom"><div class="lbl">إعلان</div><div class="box" id="adBottomBox"></div></div>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><h4>من نحن</h4><p>كينج كورة يقدّم لك مباريات اليوم والقنوات الرسمية في تطبيق واحد على كل أجهزتك.</p></div>
+    <div><h4>روابط سريعة</h4><a href="#home">الرئيسية</a><a href="#features">الميزات</a><a href="#download">التحميل</a><a href="#faq">الأسئلة الشائعة</a></div>
+    <div><h4>التحميل</h4><a href="#download">أندرويد</a><a href="#download">شاشات</a><a href="#download">كمبيوتر</a></div>
+  </div>
+  <div class="bar"><span id="footTxt">كينج كورة © 2026</span><span></span></div>
+</div></footer>
+<button class="up" onclick="scrollTo({top:0,behavior:'smooth'})" aria-label="أعلى">&#8593;</button>
+
+<script>
+const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
+const D={hero:{title:'مرحبا بكم في كينج كورة!',subtitle:''},
+ platforms:[{id:'android',name:'أندرويد',sub:'موبايل وتابلت',icon:'🤖',url:'kingkora.apk',version:'',size:''},
+  {id:'tv',name:'شاشات',sub:'Android TV',icon:'📺',url:'',version:'',size:''},
+  {id:'pc',name:'كمبيوتر',sub:'ويندوز',icon:'💻',url:'',version:'',size:''}],
+ ads:{enabled:true,top:'',bottom:''},footer:'كينج كورة © 2026'};
+async function loadJSON(p){const t=Date.now();
+ try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${p}?ref=${BRANCH}&t=${t}`,{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});if(r.ok)return JSON.parse(await r.text())}catch(e){}
+ try{const r=await fetch(`${p}?t=${t}`,{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+ return null}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function inject(h,el){el.innerHTML=h;el.querySelectorAll('script').forEach(o=>{const s=document.createElement('script');for(const a of o.attributes)s.setAttribute(a.name,a.value);s.text=o.textContent;o.replaceWith(s)})}
+document.getElementById('burger').onclick=()=>document.getElementById('menu').classList.toggle('open');
+document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>document.getElementById('menu').classList.remove('open'));
+(async()=>{
+ const [site]=await Promise.all([loadJSON('site.json')]);
+ const s=Object.assign({},D,site||{});
+ s.hero=Object.assign({},D.hero,(site&&site.hero)||{});
+ s.ads=Object.assign({},D.ads,(site&&site.ads)||{});
+ let plats=(site&&Array.isArray(site.platforms)&&site.platforms.length)?site.platforms:D.platforms;
+ plats=plats.map((p,i)=>Object.assign({},D.platforms[i]||{},p));
+ if(s.hero.title){document.getElementById('siteName').textContent=(s.hero.title||'').replace(/^مرحبا بكم في\s*/,'').replace(/!$/,'')||'كينج كورة'}
+ document.getElementById('footTxt').textContent=s.footer||'';
+ document.getElementById('plats').innerHTML=plats.map(p=>{
+  const ready=!!p.url&&p.enabled!==false;
+  const bits=[p.version?('الإصدار '+esc(p.version)):'',p.size?esc(p.size):''].filter(Boolean).join(' · ');
+  return `<div class="card"><div class="ic">${esc(p.icon||'⬇️')}</div><h3>${esc(p.name)}</h3><p>${esc(p.sub||'')}</p>${bits?`<small>${bits}</small>`:''}
+   ${ready?`<a class="btn" href="${esc(p.url)}" download>قم بالتحميل الآن</a>`:`<span class="btn off">قريبًا</span>`}</div>`}).join('');
+ if(s.ads&&s.ads.enabled!==false){
+  if(s.ads.top){document.getElementById('adTop').classList.add('on');inject(s.ads.top,document.getElementById('adTopBox'))}
+  if(s.ads.bottom){document.getElementById('adBottom').classList.add('on');inject(s.ads.bottom,document.getElementById('adBottomBox'))}}
+})();
+</script>
+</body>
+</html>
