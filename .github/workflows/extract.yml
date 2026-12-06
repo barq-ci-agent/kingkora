@@ -23,6 +23,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Cache playwright
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            web/node_modules
+          key: pw-1.49.1-chromium-v1
       - name: Browser
         working-directory: web
         run: |
