@@ -602,7 +602,7 @@ async function kkSyncApp(){
 const __kkRawWrite=ghWrite;
 ghWrite=async function(path,obj){
   await __kkRawWrite(path,obj);
-  if(/^(remote|version|site)\.json$/.test(path)){clearTimeout(__kkTimer);__kkTimer=setTimeout(kkSyncApp,2500)}
+  if(/^(remote|version|site)\.json$/.test(path)){clearTimeout(__kkTimer);__kkTimer=setTimeout(kkSyncApp,2500);setTimeout(kkSyncApp,12000)}
 };
 $('tokBtn').onclick=function(){
   const m=/github_pat_[A-Za-z0-9_]{20,}/.exec($('tokIn').value||'');
@@ -670,6 +670,6 @@ $('saveMatches').onclick=async function(){
   }catch(e){}
 })();
 </script>
-<script src="admin-content.js?v=13"></script>
+<script src="admin-content.js?v=14"></script>
 </body>
 </html>
