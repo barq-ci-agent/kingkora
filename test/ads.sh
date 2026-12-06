@@ -37,6 +37,6 @@ sleep 2; shot 04-tap-plus-4s
 sleep 3; shot 05-tap-plus-7s
 sleep 4; shot 06-tap-plus-11s
 sleep 6; shot 07-tap-plus-17s
-adb logcat -d | grep -iE "UnityAds|unityads|LevelPlay|ironSource|AdsManager" > shots-ads/ads-log.txt || true
+adb logcat -d | grep -iE "KKAds|UnityAds|unityads|LevelPlay|ironSource|AdsManager" > shots-ads/ads-log.txt || true
 adb logcat -d -s AndroidRuntime:E > shots-ads/crash.txt || true
 wc -l shots-ads/ads-log.txt
