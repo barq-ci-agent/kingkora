@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة تحكم كينج كورة</title>
+<meta name="theme-color" content="#070a10">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--bg:#070a10;--card:#111a29;--card2:#0e1522;--line:rgba(148,163,184,.16);--txt:#f2f6fc;--muted:#93a1b5;--gold:#f5c445;--green:#22c55e;--green2:#16a34a;--red:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,-apple-system,Arial,sans-serif}
+body{min-height:100dvh}
+body::before{content:"";position:fixed;inset:-20% -10% auto -10%;height:60vh;z-index:0;pointer-events:none;
+ background:radial-gradient(60% 60% at 50% 0%,rgba(34,197,94,.16),transparent 70%),radial-gradient(50% 50% at 88% 6%,rgba(245,196,69,.12),transparent 70%)}
+a{color:inherit}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 14px 120px}
+/* login */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px}
+#login .card{width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+#login img{width:74px;height:74px;border-radius:22px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#login h1{margin:0 0 4px;font-size:20px}
+#login p{margin:0 0 18px;color:var(--muted);font-size:13px}
+input,textarea,select{
+  width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#0a1220;color:var(--txt);
+  font:inherit;font-size:15px;outline:none;transition:border-color .15s
+}
+input:focus,textarea:focus,select:focus{border-color:rgba(34,197,94,.55)}
+textarea{min-height:78px;resize:vertical}
+button{font:inherit;cursor:pointer;border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:16px;font-weight:800;font-size:15px;
+ color:#04170c;background:linear-gradient(180deg,#3ee37a,var(--green2));box-shadow:0 12px 26px rgba(34,197,94,.28)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.btn.small{padding:9px 14px;border-radius:12px;font-size:13px}
+.btn.red{background:transparent;border:1px solid rgba(239,68,68,.4);color:#fca5a5;box-shadow:none;font-weight:600}
+#loginBtn{width:100%;margin-top:12px}
+.err{color:#fca5a5;font-size:13px;min-height:18px;margin-top:10px}
+/* app shell */
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 4px;background:rgba(7,10,16,.82);backdrop-filter:blur(14px)}
+header.top img{width:34px;height:34px;border-radius:11px}
+header.top b{font-size:15px}
+header.top .sp{flex:1}
+.pill{font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{color:#bbf7d0;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;padding:10px 16px;border-radius:999px;background:rgba(17,26,41,.9);border:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:700}
+.tabs button.on{background:linear-gradient(180deg,#2ddc6d,#15a34a);color:#04170c;border-color:transparent;box-shadow:0 8px 20px rgba(34,197,94,.25)}
+section.tab{display:none}
+section.tab.on{display:block}
+.card + .card{margin-top:12px}
+.card h3{margin:0 0 4px;font-size:15px}
+.card .hint{color:var(--muted);font-size:12px;margin:0 0 14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1)}
+.switch:last-child{border-bottom:0}
+.switch span{font-size:14px}
+.sw{position:relative;width:50px;height:29px;flex:0 0 50px;border-radius:999px;background:#22304a;transition:background .18s}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:#93a1b5;transition:.18s}
+.sw.on{background:rgba(34,197,94,.85)}
+.sw.on::after{right:24px;background:#04170c}
+/* channels editor */
+.chrow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1)}
+.chrow:last-child{border-bottom:0}
+.chrow .idx{color:var(--muted);font-size:12px;padding-top:14px;text-align:center}
+.chrow .g{display:grid;gap:8px}
+.chrow .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chrow input{padding:10px 12px;font-size:13.5px;border-radius:11px}
+.chrow .acts{display:flex;flex-direction:column;gap:6px}
+.iconbtn{width:34px;height:34px;border-radius:10px;background:rgba(148,163,184,.1);color:var(--muted);display:grid;place-items:center;font-size:14px}
+.iconbtn.del{color:#fca5a5;background:rgba(239,68,68,.12)}
+.savebar{position:fixed;right:0;left:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+ background:rgba(9,14,22,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.savebar .st{flex:1;font-size:12.5px;color:var(--muted);min-height:18px}
+.savebar .st.ok{color:#bbf7d0}
+.savebar .st.bad{color:#fca5a5}
+.footlinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+@media(max-width:520px){.row2,.row3{grid-template-columns:1fr}.chrow .two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <img src="assets/logo.png" alt="">
+    <h1>لوحة تحكم كينج كورة</h1>
+    <p>اكتب الباسورد عشان تدخل</p>
+    <input type="password" id="pw" placeholder="الباسورد" autocomplete="current-password">
+    <button class="btn" id="loginBtn">دخول</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="top">
+      <img src="assets/logo.png" alt="">
+      <b>لوحة التحكم</b>
+      <div class="sp"></div>
+      <span class="pill" id="verPill">—</span>
+      <button class="iconbtn" id="logoutBtn" title="خروج">⏏</button>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="app" class="on">التطبيق</button>
+      <button data-tab="channels">القنوات</button>
+      <button data-tab="texts">النصوص</button>
+      <button data-tab="ads">الإعلانات</button>
+      <button data-tab="site">الموقع</button>
+    </div>
+
+    <section class="tab on" data-tab="app">
+      <div class="card">
+        <h3>إصدار التطبيق</h3>
+        <p class="hint">لما تغيّر الإصدار أو اللينك، التطبيق القديم يعرف إن فيه تحديث ويحمّله لوحده.</p>
+        <div class="row2">
+          <div class="field"><label>رقم الإصدار (اسم)</label><input id="fVer" placeholder="2.1.2"></div>
+          <div class="field"><label>versionCode (رقم أكبر من اللي قبله)</label><input id="fCode" type="number" placeholder="7"></div>
+        </div>
+        <div class="field"><label>لينك ملف التطبيق (APK)</label><input id="fApk" placeholder="https://.../kingkora.apk" dir="ltr"></div>
+        <div class="row2">
+          <div class="field"><label>حجم الملف</label><input id="fSize" placeholder="3.8 ميجا"></div>
+          <div class="field"><label>شريط فوق زر التحميل</label><input id="fNotes" placeholder="جديد: تحسين المشغل"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="channels">
+      <div class="card">
+        <h3>القنوات</h3>
+        <p class="hint">نفس القنوات بتظهر في الموقع وفي التطبيق. رتّبها بالأسهم، وامسح اللي مش عايزه.</p>
+        <div id="chList"></div>
+        <button class="btn ghost small" id="addCh" style="margin-top:12px">+ إضافة قناة</button>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="texts">
+      <div class="card">
+        <h3>نصوص الموقع والتطبيق</h3>
+        <p class="hint">الكلام اللي بيظهر للزائر.</p>
+        <div class="field"><label>عنوان الموقع</label><input id="fTitle"></div>
+        <div class="field"><label>الوصف تحت العنوان</label><textarea id="fSub"></textarea></div>
+        <div class="field"><label>كلام زر التحميل</label><input id="fCta"></div>
+        <div class="field"><label>تنبيه أعلى الموقع (سيبه فاضي لو مش عايزه)</label><input id="fNotice"></div>
+        <div class="field"><label>عنوان التطبيق</label><input id="fAppTitle"></div>
+        <div class="field"><label>نبذة التطبيق (تظهر جوه التطبيق)</label><textarea id="fAbout"></textarea></div>
+        <div class="field"><label>كلام تحت الموقع</label><input id="fFooter"></div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="ads">
+      <div class="card">
+        <h3>الإعلانات</h3>
+        <p class="hint">تتحكم فيها من غير ما تعمل تحديث للتطبيق.</p>
+        <div class="switch"><span>الإعلانات شغالة</span><div class="sw" id="swAds"></div></div>
+        <div class="switch"><span>إعلان قبل تشغيل أي فيديو</span><div class="sw" id="swBefore"></div></div>
+        <div class="row2" style="margin-top:14px">
+          <div class="field"><label>إعلان كل كام فتحة</label><input id="fEvery" type="number" min="1"></div>
+          <div class="field"><label>إعلان قبل الفيديو كل كام مرة</label><input id="fBeforeEvery" type="number" min="1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" data-tab="site">
+      <div class="card">
+        <h3>روابط الموقع</h3>
+        <p class="hint">روابط إضافية تظهر تحت الموقع.</p>
+        <div class="field"><label>لينك قناة تيليجرام (اختياري)</label><input id="fTg" dir="ltr" placeholder="https://t.me/..."></div>
+        <div class="field"><label>لينك معاينة التطبيق</label><input id="fPreview" dir="ltr"></div>
+        <div class="field"><label>شعار الموقع (لينك صورة، اختياري)</label><input id="fLogo" dir="ltr" placeholder="assets/logo.png"></div>
+      </div>
+      <div class="card">
+        <h3>معلومات</h3>
+        <p class="hint">النشر بيحدّث 3 ملفات على السيرفر: site.json و version.json و remote.json.</p>
+        <div class="footlinks">
+          <a class="btn ghost small" href="index.html" target="_blank">فتح الموقع</a>
+          <a class="btn ghost small" href="preview/" target="_blank">معاينة التطبيق</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="savebar">
+    <span class="st" id="saveState">جاهز</span>
+    <button class="btn" id="publishBtn">نشر التحديث</button>
+  </div>
+</div>
+
+<script>
+const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
+const VAULT_BLOB={"v":1,"iter":600000,"salt":"4+z5z+hhhNQgddKMz9Dc5A==","iv":"rWrzDJ1qIJAE2cP1","ct":"evhtogIflZtVRGhMf/t8mAuUHVt4gejAjw1Ohr2vIg0vViwyj0VSpLxnFHjOh6m3XczxclXFR30="};
+
+let TOKEN=null, SITE={}, REMOTE={}, VER={}, CH=[];
+
+/* ---------- crypto ---------- */
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+async function unlock(pw){
+  const key=await deriveKey(pw,b64d(VAULT_BLOB.salt),VAULT_BLOB.iter);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(VAULT_BLOB.iv)},key,b64d(VAULT_BLOB.ct));
+  return new TextDecoder().decode(pt);
+}
+
+/* ---------- github ---------- */
+const H=()=>({Authorization:'token '+TOKEN,Accept:'application/vnd.github+json'});
+async function ghRead(path){
+  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,{headers:H(),cache:'no-store'});
+  if(!r.ok) throw new Error('قراءة '+path+' فشلت ('+r.status+')');
+  return JSON.parse(await r.text());
+}
+async function ghSha(path){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,{headers:H(),cache:'no-store'});
+    if(!r.ok) return null;
+    return (await r.json()).sha||null;
+  }catch(e){return null;}
+}
+function b64u(str){
+  const bytes=new TextEncoder().encode(str); let s='';
+  for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+async function ghWrite(path,obj){
+  const sha=await ghSha(path);
+  const body={message:'تحديث من لوحة التحكم: '+path,content:b64u(JSON.stringify(obj,null,2)),branch:BRANCH};
+  if(sha) body.sha=sha;
+  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`,{
+    method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H()),body:JSON.stringify(body)});
+  if(!r.ok){let m=r.status;try{m=(await r.json()).message||m}catch(e){};throw new Error(path+': '+m)}
+}
+
+/* ---------- ui helpers ---------- */
+const $=id=>document.getElementById(id);
+function setState(t,cls){const e=$('saveState');e.textContent=t;e.className='st'+(cls?' '+cls:'')}
+function todayISO(){const d=new Date();return d.toISOString().slice(0,10)}
+
+/* ---------- channels ---------- */
+function renderChannels(){
+  const box=$('chList');
+  box.innerHTML='';
+  CH.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='chrow';
+    d.innerHTML=`<div class="idx">${i+1}</div>
+      <div class="g">
+        <div class="two"><input data-k="name" placeholder="اسم القناة" value="${escAttr(c.name)}"><input data-k="cat" placeholder="التصنيف" value="${escAttr(c.cat)}"></div>
+        <div class="two"><input data-k="url" dir="ltr" placeholder="اللينك" value="${escAttr(c.url)}"><input data-k="logo" dir="ltr" placeholder="لينك اللوجو (اختياري)" value="${escAttr(c.logo)}"></div>
+        <input data-k="desc" placeholder="وصف قصير (اختياري)" value="${escAttr(c.desc)}">
+      </div>
+      <div class="acts">
+        <button class="iconbtn" data-up="1">▲</button>
+        <button class="iconbtn" data-down="1">▼</button>
+        <button class="iconbtn del" data-del="1">✕</button>
+      </div>`;
+    d.querySelectorAll('input[data-k]').forEach(inp=>{
+      inp.oninput=()=>{CH[i][inp.dataset.k]=inp.value;setState('فيه تغييرات لسه متكتبتش')};
+    });
+    d.querySelector('[data-up]').onclick=()=>{if(i>0){const t=CH[i-1];CH[i-1]=CH[i];CH[i]=t;renderChannels();setState('فيه تغييرات لسه متكتبتش')}};
+    d.querySelector('[data-down]').onclick=()=>{if(i<CH.length-1){const t=CH[i+1];CH[i+1]=CH[i];CH[i]=t;renderChannels();setState('فيه تغييرات لسه متكتبتش')}};
+    d.querySelector('[data-del]').onclick=()=>{CH.splice(i,1);renderChannels();setState('فيه تغييرات لسه متكتبتش')};
+    box.appendChild(d);
+  });
+}
+function escAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+
+/* ---------- load / fill ---------- */
+async function loadAll(){
+  const [site,remote,ver]=await Promise.all([ghRead('site.json'),ghRead('remote.json'),ghRead('version.json')]);
+  SITE=site||{};REMOTE=remote||{};VER=ver||{};
+  const app=SITE.app||{}, hero=SITE.hero||{}, links=SITE.links||{};
+  CH=(SITE.channels||[]).map(c=>({name:c.name||'',cat:c.cat||'',logo:c.logo||'',url:c.url||'',desc:c.desc||''}));
+  if(!CH.length&&REMOTE.channels){
+    CH=String(REMOTE.channels).split('\n').map(l=>l.split('|')).filter(a=>a.length>=4)
+      .map(a=>({name:a[0],cat:a[1],logo:a[2],url:a[3],desc:a[4]||''}));
+  }
+  $('fVer').value=VER.versionName||app.version||'';
+  $('fCode').value=VER.versionCode||app.versionCode||'';
+  $('fApk').value=VER.url||app.apkUrl||'';
+  $('fSize').value=app.size||'';
+  $('fNotes').value=app.notes||'';
+  $('fTitle').value=hero.title||'كينج كورة';
+  $('fSub').value=hero.subtitle||'';
+  $('fCta').value=hero.cta||'حمّل التطبيق';
+  $('fNotice').value=SITE.notice||'';
+  $('fFooter').value=SITE.footer||'';
+  const tx=REMOTE.texts||{};
+  $('fAppTitle').value=tx.app_title||'كينج كورة';
+  $('fAbout').value=tx.about||'';
+  $('fPreview').value=hero.previewUrl||'preview/';
+  $('fTg').value=links.telegram||'';
+  $('fLogo').value=(SITE.brand&&SITE.brand.logo)||'assets/logo.png';
+  $('swAds').classList.toggle('on',REMOTE.adsEnabled!==false);
+  $('swBefore').classList.toggle('on',REMOTE.adBeforePlay!==false);
+  $('fEvery').value=REMOTE.interstitialEvery||4;
+  $('fBeforeEvery').value=REMOTE.adBeforePlayEvery||2;
+  $('verPill').textContent='v'+(VER.versionName||'-');
+  renderChannels();
+}
+
+/* ---------- publish ---------- */
+async function publish(){
+  const btn=$('publishBtn');
+  btn.disabled=true;setState('جاري النشر...','');
+  try{
+    const version=$('fVer').value.trim()||'1.0';
+    const code=parseInt($('fCode').value,10)||1;
+    const apk=$('fApk').value.trim()||'kingkora.apk';
+    const site=Object.assign({},SITE,{
+      app:{version,versionCode:code,apkUrl:apk,size:$('fSize').value.trim(),updated:todayISO(),notes:$('fNotes').value.trim()},
+      hero:{title:$('fTitle').value.trim(),subtitle:$('fSub').value.trim(),cta:$('fCta').value.trim(),previewUrl:$('fPreview').value.trim()},
+      notice:$('fNotice').value.trim(),
+      footer:$('fFooter').value.trim(),
+      links:{telegram:$('fTg').value.trim()},
+      brand:{logo:$('fLogo').value.trim()||'assets/logo.png'},
+      channels:CH.filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),cat:(c.cat||'').trim(),logo:(c.logo||'').trim(),url:(c.url||'').trim(),desc:(c.desc||'').trim()}))
+    });
+    const ver={versionCode:code,versionName:version,url:apk};
+    const remote=Object.assign({},REMOTE,{
+      adsEnabled:$('swAds').classList.contains('on'),
+      adBeforePlay:$('swBefore').classList.contains('on'),
+      interstitialEvery:parseInt($('fEvery').value,10)||4,
+      adBeforePlayEvery:parseInt($('fBeforeEvery').value,10)||2,
+      texts:Object.assign({},REMOTE.texts||{},{app_title:$('fAppTitle').value.trim(),about:$('fAbout').value.trim()}),
+      notice:$('fNotice').value.trim(),
+      banner:Object.assign({text:'',url:''},REMOTE.banner||{},{}),
+      channels:site.channels.map(c=>[c.name,c.cat,c.logo,c.url,c.desc].join('|')).join('\n')
+    });
+    await ghWrite('site.json',site);
+    setState('تم حفظ الموقع...','');
+    await ghWrite('version.json',ver);
+    setState('تم حفظ إصدار التطبيق...','');
+    await ghWrite('remote.json',remote);
+    SITE=site;VER=ver;REMOTE=remote;
+    $('verPill').textContent='v'+version;
+    setState('تم النشر ✓ الموقع والتطبيق هيتحدثوا خلال دقيقة','ok');
+  }catch(e){
+    setState('مشكلة: '+e.message,'bad');
+  }finally{btn.disabled=false}
+}
+
+/* ---------- wiring ---------- */
+$('loginBtn').onclick=async()=>{
+  const pw=$('pw').value;
+  $('loginErr').textContent='';
+  if(!pw){$('loginErr').textContent='اكتب الباسورد';return}
+  $('loginBtn').disabled=true;$('loginBtn').textContent='بيدخل...';
+  try{
+    TOKEN=await unlock(pw);
+    const r=await fetch('https://api.github.com/user',{headers:H()});
+    if(!r.ok) throw new Error('التوكن مش شغال');
+    sessionStorage.setItem('kk_tok',TOKEN);
+    $('login').hidden=true;$('app').hidden=false;
+    setState('بيحمّل البيانات...');
+    await loadAll();
+    setState('جاهز');
+  }catch(e){
+    $('loginErr').textContent='الباسورد غلط';
+  }finally{$('loginBtn').disabled=false;$('loginBtn').textContent='دخول'}
+};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('logoutBtn').onclick=()=>{sessionStorage.removeItem('kk_tok');location.reload()};
+$('publishBtn').onclick=publish;
+$('addCh').onclick=()=>{CH.push({name:'',cat:'',logo:'',url:'',desc:''});renderChannels();setState('فيه تغييرات لسه متكتبتش')};
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.dataset.tab===b.dataset.tab));
+});
+['swAds','swBefore'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');setState('فيه تغييرات لسه متكتبتش')});
+document.querySelectorAll('#app input,#app textarea').forEach(el=>el.addEventListener('input',()=>setState('فيه تغييرات لسه متكتبتش')));
+
+/* auto resume within the same tab session */
+(async function(){
+  const tok=sessionStorage.getItem('kk_tok');
+  if(!tok) return;
+  TOKEN=tok;
+  try{
+    const r=await fetch('https://api.github.com/user',{headers:H()});
+    if(!r.ok) return;
+    $('login').hidden=true;$('app').hidden=false;
+    await loadAll();setState('جاهز');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
