@@ -1,0 +1,293 @@
+{
+  "schema": 2,
+  "updatedAt": "2026-12-06T20:04:39.359Z",
+  "app": {
+    "versionCode": 17,
+    "versionName": "2.6.3",
+    "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.3/kingkora-17.apk",
+    "tvUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.3/kingkora-tv-17.apk",
+    "tvVersionCode": 17,
+    "pcUrl": "https://kingkora-app.pages.dev/kingkora-setup.exe",
+    "pcVersion": "2.6.3",
+    "size": "2.3 ميجا",
+    "forceUpdate": false,
+    "changelog": ""
+  },
+  "matches": [],
+  "version": 1,
+  "adsEnabled": true,
+  "interstitialEvery": 4,
+  "adBeforePlay": true,
+  "adBeforePlayEvery": 2,
+  "accent": "#22c55e",
+  "tabs": [
+    "home",
+    "matches",
+    "channels",
+    "videos",
+    "more"
+  ],
+  "texts": {
+    "app_title": "كينج كورة",
+    "home_matches": "مباريات اليوم",
+    "home_channels": "القنوات",
+    "home_videos": "أحدث الفيديوهات",
+    "about": "كينج كورة. مصادر رسمية فقط: مباريات من ESPN، وقنوات ويوتيوب الرسمية، وروابط المنصات الرسمية."
+  },
+  "banner": {
+    "text": "",
+    "url": ""
+  },
+  "notice": "",
+  "channels": "beIN SPORTS (الموقع الرسمي)|قنوات beIN||https://www.bein.com/ar/|كل قنوات beIN SPORTS بالاشتراك الرسمي\nbeIN CONNECT|قنوات beIN||https://connect.bein.com/|منصة المشاهدة الرسمية لمشتركي beIN\nbeIN SPORTS 1|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 2|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 3|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 4|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 5|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 6|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 7|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 8|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS 9|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS Premium 1|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS Premium 2|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS Premium 3|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS XTRA 1|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS XTRA 2|قنوات beIN||https://connect.bein.com/|قناة رسمية بالاشتراك عبر beIN CONNECT\nbeIN SPORTS (يوتيوب)|قنوات beIN||https://www.youtube.com/@beINSPORTS|القناة الرسمية على يوتيوب\nثمانية|قنوات عربية||https://thmanyah.com/|ثمانية، المحتوى الرياضي والبث الرسمي\nقنوات الكأس|قنوات عربية||https://www.alkass.net/|قنوات الكأس الرياضية\nShahid / MBC|قنوات عربية||https://shahid.mbc.net/ar|المنصة الرسمية من MBC\nCazéTV|بث رسمي على يوتيوب||https://www.youtube.com/@CazeTV|بث مباراة مجاني بالبرتغالية\nBundesliga|بث رسمي على يوتيوب||https://www.youtube.com/@bundesliga|القناة الرسمية للدوري الألماني\nLaLiga|بث رسمي على يوتيوب||https://www.youtube.com/@LaLiga|القناة الرسمية للدوري الإسباني\nPremier League|بث رسمي على يوتيوب||https://www.youtube.com/@premierleague|القناة الرسمية للدوري الإنجليزي\nSerie A|بث رسمي على يوتيوب||https://www.youtube.com/@SerieA|القناة الرسمية للدوري الإيطالي\nUEFA|بث رسمي على يوتيوب||https://www.youtube.com/@UEFA|القناة الرسمية للاتحاد الأوروبي\nFIFA|بث رسمي على يوتيوب||https://www.youtube.com/@FIFA|القناة الرسمية للفيفا\nDAZN|منصات رسمية||https://www.dazn.com/|منصة بث رياضية بالاشتراك\nالجزيرة|قنوات عربية|https://www.aljazeera.net/apple-touch-icon.png|https://www.aljazeera.net/|بث مباشر رسمي — الجزيرة\nالجزيرة مباشر|قنوات عربية|https://www.aljazeera.net/favicon.ico|https://www.aljazeera.net/mubasher/|بث مباشر رسمي — الجزيرة مباشر\nالعربية|قنوات عربية||https://www.alarabiya.net/|بث مباشر رسمي — العربية\nسكاي نيوز عربية|قنوات عربية||https://www.skynewsarabia.com/|بث مباشر رسمي — سكاي نيوز عربية\nروسيا اليوم|قنوات عربية|https://arabic.rt.com/favicon.ico|https://arabic.rt.com/|بث مباشر رسمي — روسيا اليوم\nTRT عربي|قنوات عربية|https://www.trtarabi.com/apple-touch-icon.png|https://www.trtarabi.com/|بث مباشر رسمي — TRT عربي\nDW عربية|قنوات عربية|https://www.dw.com/favicon.ico|https://www.dw.com/ar/|بث مباشر رسمي — DW عربية\nTRT 1|قنوات تركية|https://www.trt1.com.tr/apple-touch-icon.png|https://www.trt1.com.tr/|بث مباشر رسمي — TRT 1\nTRT Haber|قنوات تركية|https://www.trthaber.com/favicon.ico|https://www.trthaber.com/|بث مباشر رسمي — TRT Haber\nTRT World|قنوات عالمية|https://www.trtworld.com/apple-touch-icon.png|https://www.trtworld.com/|بث مباشر رسمي — TRT World\nTRT Müzik|قنوات تركية|https://www.trtmuzik.net.tr/apple-touch-icon.png|https://www.trtmuzik.net.tr/|بث مباشر رسمي — TRT Müzik\nTRT Avaz|قنوات تركية|https://www.trtavaz.com.tr/favicon.ico|https://www.trtavaz.com.tr/|بث مباشر رسمي — TRT Avaz\nهيز جيرل فرايدي (1940)|أفلام ووثائقيات|https://archive.org/services/img/his_girl_friday|https://archive.org/details/his_girl_friday|كوميديا كلاسيكية — ملكية عامة\nبيت على التل المسكون (1959)|أفلام ووثائقيات|https://archive.org/services/img/house_on_haunted_hill_ipod|https://archive.org/details/house_on_haunted_hill_ipod|رعب كلاسيكي — ملكية عامة\nكتاب الأدغال (1942)|أفلام ووثائقيات|https://archive.org/services/img/JungleBook|https://archive.org/details/JungleBook|مغامرات — ملكية عامة\nيوتوبيا (1951)|أفلام ووثائقيات|https://archive.org/services/img/utopia|https://archive.org/details/utopia|كوميديا — ملكية عامة\nمهرجان تشارلي شابلن|أفلام ووثائقيات|https://archive.org/services/img/charlie_chaplin_film_fest|https://archive.org/details/charlie_chaplin_film_fest|كوميديا صامتة — ملكية عامة\nسيتا تغني البلوز (2008)|أفلام ووثائقيات|https://archive.org/services/img/Sita_Sings_the_Blues|https://archive.org/details/Sita_Sings_the_Blues|رسوم متحركة — مشاع إبداعي",
+  "servers": "الجزيرة|بث مباشر|hls|https://live-hls-web-aja.getaj.net/AJA/index.m3u8\nالجزيرة مباشر|بث مباشر|hls|https://live-hls-web-ajm.getaj.net/AJM/index.m3u8\nالعربية|بث مباشر|hls|https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8\nسكاي نيوز عربية|بث مباشر|hls|https://stream.skynewsarabia.com/hls/sna.m3u8\nروسيا اليوم|بث مباشر|hls|https://rt-glb.rttv.com/live/rtarab/playlist.m3u8\nTRT عربي|بث مباشر|hls|https://tv-trtarabi.medya.trt.com.tr/master.m3u8\nDW عربية|بث مباشر|hls|https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8\nTRT 1|بث مباشر|hls|https://tv-trt1.medya.trt.com.tr/master.m3u8\nTRT Haber|بث مباشر|hls|https://tv-trthaber.medya.trt.com.tr/master.m3u8\nTRT World|بث مباشر|hls|https://tv-trtworld.medya.trt.com.tr/master.m3u8\nTRT Müzik|بث مباشر|hls|https://tv-trtmuzik.medya.trt.com.tr/master.m3u8\nTRT Avaz|بث مباشر|hls|https://tv-trtavaz.medya.trt.com.tr/master.m3u8\nهيز جيرل فرايدي (1940)|نسخة MP4|mp4|https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4\nبيت على التل المسكون (1959)|نسخة MP4|mp4|https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill_512kb.mp4\nكتاب الأدغال (1942)|نسخة MP4|mp4|https://archive.org/download/JungleBook/Jungle_Book_512kb.mp4\nيوتوبيا (1951)|نسخة MP4|mp4|https://archive.org/download/utopia/Utopia.mp4\nمهرجان تشارلي شابلن|نسخة MP4|mp4|https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest_512kb.mp4\nسيتا تغني البلوز (2008)|نسخة MP4|mp4|https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_DVD_NTSC4.mp4",
+  "videos": "",
+  "sections": [
+    {
+      "id": "channels",
+      "title": "قنوات",
+      "items": [
+        {
+          "title": "الجزيرة",
+          "cat": "فيلم",
+          "poster": "https://www.aljazeera.net/apple-touch-icon.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://live-hls-web-aja.getaj.net/AJA/index.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "الجزيرة مباشر",
+          "cat": "فيلم",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/aljazeera-mubasher.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "العربية",
+          "cat": "بث مباشر",
+          "poster": "",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "سكاي نيوز عربية",
+          "cat": "بث مباشر",
+          "poster": "",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://stream.skynewsarabia.com/hls/sna.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "روسيا اليوم",
+          "cat": "بث مباشر",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/rt-arabic.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://rt-glb.rttv.com/live/rtarab/playlist.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "TRT عربي",
+          "cat": "بث مباشر",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-arabi.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "DW عربية",
+          "cat": "بث مباشر",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/dw-arabic.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "TRT 1",
+          "cat": "بث مباشر",
+          "poster": "https://www.trt1.com.tr/apple-touch-icon.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "TRT Haber",
+          "cat": "فيلم",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/poster-1796565647361.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "TRT World",
+          "cat": "بث مباشر",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-world.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "TRT Müzik",
+          "cat": "بث مباشر",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-muzik.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"
+            }
+          ]
+        },
+        {
+          "title": "TRT Avaz",
+          "cat": "بث مباشر",
+          "poster": "https://barq-ci-agent.github.io/kingkora/logos/trt-avaz.png",
+          "desc": "",
+          "servers": [
+            {
+              "name": "بث مباشر",
+              "type": "hls",
+              "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "movies",
+      "title": "أفلام",
+      "items": [
+        {
+          "title": "هيز جيرل فرايدي (1940)",
+          "cat": "أفلام",
+          "poster": "https://archive.org/services/img/his_girl_friday",
+          "desc": "",
+          "servers": [
+            {
+              "name": "نسخة MP4",
+              "type": "mp4",
+              "url": "https://archive.org/download/his_girl_friday/his_girl_friday_512kb.mp4"
+            }
+          ]
+        },
+        {
+          "title": "بيت على التل المسكون (1959)",
+          "cat": "أفلام",
+          "poster": "https://archive.org/services/img/house_on_haunted_hill_ipod",
+          "desc": "",
+          "servers": [
+            {
+              "name": "نسخة MP4",
+              "type": "mp4",
+              "url": "https://archive.org/download/house_on_haunted_hill_ipod/house_on_haunted_hill_512kb.mp4"
+            }
+          ]
+        },
+        {
+          "title": "كتاب الأدغال (1942)",
+          "cat": "أفلام",
+          "poster": "https://archive.org/services/img/JungleBook",
+          "desc": "",
+          "servers": [
+            {
+              "name": "نسخة MP4",
+              "type": "mp4",
+              "url": "https://archive.org/download/JungleBook/Jungle_Book_512kb.mp4"
+            }
+          ]
+        },
+        {
+          "title": "يوتوبيا (1951)",
+          "cat": "أفلام",
+          "poster": "https://archive.org/services/img/utopia",
+          "desc": "",
+          "servers": [
+            {
+              "name": "نسخة MP4",
+              "type": "mp4",
+              "url": "https://archive.org/download/utopia/Utopia.mp4"
+            }
+          ]
+        },
+        {
+          "title": "مهرجان تشارلي شابلن",
+          "cat": "أفلام",
+          "poster": "https://archive.org/services/img/charlie_chaplin_film_fest",
+          "desc": "",
+          "servers": [
+            {
+              "name": "نسخة MP4",
+              "type": "mp4",
+              "url": "https://archive.org/download/charlie_chaplin_film_fest/charlie_chaplin_film_fest_512kb.mp4"
+            }
+          ]
+        },
+        {
+          "title": "سيتا تغني البلوز (2008)",
+          "cat": "أفلام",
+          "poster": "https://archive.org/services/img/Sita_Sings_the_Blues",
+          "desc": "",
+          "servers": [
+            {
+              "name": "نسخة MP4",
+              "type": "mp4",
+              "url": "https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues_DVD_NTSC4.mp4"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
