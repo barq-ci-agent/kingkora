@@ -589,20 +589,20 @@ function kkSameApp(a,b){
 }
 
 var __kkTimer=null,__kkBusy=false;
-async function kkSyncApp(){
+async function kkSyncApp(retry){
   if(__kkBusy)return;__kkBusy=true;
   try{
     const [r,v,st]=await Promise.all([ghRead('remote.json'),ghRead('version.json'),ghRead('site.json')]);
     let prev=null;try{prev=await ghRead('app.json')}catch(e){}
     const a=kkBuildApp(r,v,st,prev);
     if(!kkSameApp(a,prev)) await __kkRawWrite('app.json',a);
-  }catch(e){try{setState('app.json: '+e.message,'bad')}catch(_){}}
+  }catch(e){ if(!retry){ setTimeout(function(){kkSyncApp(1)},4000) } else { try{setState('app.json: '+e.message,'bad')}catch(_){} } }
   finally{__kkBusy=false}
 }
 const __kkRawWrite=ghWrite;
 ghWrite=async function(path,obj){
   await __kkRawWrite(path,obj);
-  if(/^(remote|version|site)\.json$/.test(path)){clearTimeout(__kkTimer);__kkTimer=setTimeout(kkSyncApp,2500);setTimeout(kkSyncApp,12000)}
+  if(/^(remote|version|site)\.json$/.test(path)){clearTimeout(__kkTimer);__kkTimer=setTimeout(kkSyncApp,2500);setTimeout(function(){kkSyncApp()},12000)}
 };
 $('tokBtn').onclick=function(){
   const m=/github_pat_[A-Za-z0-9_]{20,}/.exec($('tokIn').value||'');
@@ -670,6 +670,6 @@ $('saveMatches').onclick=async function(){
   }catch(e){}
 })();
 </script>
-<script src="admin-content.js?v=14"></script>
+<script src="admin-content.js?v=15"></script>
 </body>
 </html>
