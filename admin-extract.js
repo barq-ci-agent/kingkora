@@ -35,7 +35,7 @@ card.innerHTML=`
   <div class="exrow"><input id="exUrl" dir="ltr" placeholder="https://example.com/live"><button class="btn" id="exGo">استخرج اللينكات</button></div>
   <div class="hint" id="exMsg" style="margin-top:10px;margin-bottom:0"></div>
   <div id="exList" style="margin-top:10px"></div>`;
-function mount(){ var m=$('cmsMainCard'); if(m&&m.parentNode) m.parentNode.insertBefore(card,m.nextSibling) }
+function mount(){ var m=$('cmsList'); if(m&&m.parentNode) m.parentNode.insertBefore(card,m) }
 
 async function dispatch(url,id){
   var r=await fetch('https://api.github.com/repos/'+REPO+'/actions/workflows/extract.yml/dispatches',{
