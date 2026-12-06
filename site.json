@@ -4,7 +4,7 @@
     "versionCode": 6,
     "apkUrl": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
     "size": "3.8 ميجا",
-    "updated": "2026-12-04"
+    "updated": "2026-12-06"
   },
   "platforms": [
     {
@@ -17,7 +17,7 @@
       "size": "3.8 ميجا",
       "code": 6,
       "enabled": true,
-      "updated": "2026-12-04"
+      "updated": "2026-12-06"
     },
     {
       "id": "tv",
@@ -29,7 +29,7 @@
       "size": "",
       "code": 0,
       "enabled": true,
-      "updated": ""
+      "updated": "2026-12-06"
     },
     {
       "id": "pc",
@@ -41,12 +41,13 @@
       "size": "",
       "code": 0,
       "enabled": true,
-      "updated": ""
+      "updated": "2026-12-06"
     }
   ],
   "hero": {
     "title": "كينج كورة",
-    "subtitle": "حمّل التطبيق واتفرج على مبارياتك"
+    "subtitle": "حمّل التطبيق واتفرج على مبارياتك",
+    "cta": "تحميل التطبيق"
   },
   "ads": {
     "enabled": true,
