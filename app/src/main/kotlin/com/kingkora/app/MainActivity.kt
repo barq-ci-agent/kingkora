@@ -185,6 +185,7 @@ class MainActivity : ComponentActivity() {
     var fsCb: WebChromeClient.CustomViewCallback? = null
     var update by mutableStateOf<Pair<Int, String>?>(null)
     var updateMsg by mutableStateOf("")
+    var resumeTick by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -377,6 +378,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        resumeTick++
         val f = pendingApk
         if (f != null && (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls())) installApk(f)
     }
@@ -410,18 +412,28 @@ fun AppRoot(act: MainActivity) {
         firstNet = false
         var n = 0
         while (true) {
+            val started = System.currentTimeMillis()
+            // The three calls run together, so the first screen fills in one round trip instead of three.
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                try { val d = Repo.loadConfig(); if (d != base) base = d } catch (e: Exception) {}
-                try { val r = Remote.fetch(); if (r != remote) remote = r } catch (e: Exception) {}
-                val m = try { Repo.loadMatches() } catch (e: Exception) { null }
-                if (m != null) { Repo.saveMatches(m); matches = m; refreshErr = false } else refreshErr = true
+                kotlinx.coroutines.coroutineScope {
+                    val c1 = kotlinx.coroutines.async { runCatching { Repo.loadConfig() }.getOrNull() }
+                    val c2 = kotlinx.coroutines.async { runCatching { Remote.fetch() }.getOrNull() }
+                    val c3 = kotlinx.coroutines.async { runCatching { Repo.loadMatches() }.getOrNull() }
+                    val d2 = c1.await(); val r2 = c2.await(); val m2 = c3.await()
+                    if (d2 != null && d2 != base) base = d2
+                    if (r2 != null && r2 != remote) remote = r2
+                    if (m2 != null) { Repo.saveMatches(m2); if (m2 != matches) matches = m2; refreshErr = false } else if (matches == null) refreshErr = true
+                }
             }
             loading = false
-            if (n % 10 == 0 && act.update == null && act.dlProgress == null) act.checkUpdate(false)
+            // New builds are picked up within minutes, not every ten.
+            if (n % 3 == 0 && act.update == null && act.dlProgress == null) act.checkUpdate(false)
             n++
-            kotlinx.coroutines.delay(60_000)
+            kotlinx.coroutines.delay((60_000L - (System.currentTimeMillis() - started)).coerceAtLeast(5_000L))
         }
     }
+    // Coming back to the app refreshes at once instead of waiting for the next tick.
+    LaunchedEffect(act.resumeTick) { if (act.resumeTick > 1) reload++ }
     val failed = matches == null && !loading
     ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
     Ads.enabled = remote.adsEnabled
@@ -435,6 +447,15 @@ fun AppRoot(act: MainActivity) {
     Nav.openItem = { it -> screen = Screen.Item("", it.title) }
     Nav.openSearch = { screen = Screen.Search }
     val sections = if (BuildConfig.DEMO) Shell.demo() else Shell.fromRemote(remote)
+    fun sectionRank(sec: MediaSection): Int {
+        val s = (sec.id + " " + sec.title).lowercase()
+        return when {
+            s.contains("film") || s.contains("movie") || s.contains("أفلام") || s.contains("افلام") -> 0
+            s.contains("channel") || s.contains("قناة") || s.contains("قنوات") -> 1
+            else -> 2
+        }
+    }
+    val orderedSections = sections.sortedBy { sectionRank(it) }
     val openItemDirect: (MediaItem) -> Unit = { it -> Nav.openItem(it) }
     val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
     val s = screen
@@ -456,61 +477,60 @@ fun AppRoot(act: MainActivity) {
     val all = HashMap<String, Pair<String, androidx.compose.ui.graphics.vector.ImageVector>>()
     all["home"] = remote.t("home", "الرئيسية") to Icons.Filled.Home
     all["matches"] = remote.t("matches", "المباريات") to Icons.Filled.DateRange
-    all["search"] = remote.t("search", "البحث") to Icons.Filled.Search
-    all["more"] = remote.t("more", "المزيد") to Icons.Filled.Menu
-    sections.forEach { all[it.id] = it.title to Icons.Filled.List }
     all["more"] = remote.t("more", "الإعدادات") to Icons.Filled.Settings
-    val ids = (listOf("home", "matches") + sections.map { it.id }.filter { all.containsKey(it) }).distinct().take(4) + listOf("more")
+    sections.forEach { all[it.id] = it.title to Icons.Filled.PlayArrow }
+    // Bar order he asked for: home, matches, then movies, channels, then settings.
+    val secIds = orderedSections.map { it.id }.filter { all.containsKey(it) }.take(2)
+    val ids = (listOf("home", "matches") + secIds + listOf("more")).distinct()
     val cur = if (ids.contains(tab)) tab else ids.first()
+    // Floating and see-through: it sits over the content instead of taking a strip of the screen.
     val navBar: @Composable () -> Unit = {
-        Column {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)) {
             AdSlot("bottom_banner")
-                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
-                    .shadow(18.dp, RoundedCornerShape(32.dp), ambientColor = ACC, spotColor = Color.Black)
-                    .clip(RoundedCornerShape(32.dp)).background(Color(0xCC0E1420))
-                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(32.dp)).padding(6.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    ids.forEach { id ->
-                        val (l, ic) = all[id]!!
-                        val on = cur == id
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp))
-                            .background(if (on) ACC.copy(alpha = 0.18f) else Color.Transparent)
-                            .kclick { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } }
-                            .padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(ic, contentDescription = l, tint = if (on) ACC else MUTED, modifier = Modifier.size(if (on) 28.dp else 25.dp))
-                            Text(l, color = if (on) ACC else MUTED, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+            Row(Modifier.fillMaxWidth()
+                .shadow(22.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(RoundedCornerShape(30.dp)).background(Color(0xC70E1420))
+                .border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(30.dp)).padding(horizontal = 4.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                ids.forEach { id ->
+                    val (l, ic) = all[id]!!
+                    val on = cur == id
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
+                        .background(if (on) ACC.copy(alpha = 0.20f) else Color.Transparent)
+                        .kclick { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } }
+                        .padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(ic, contentDescription = l, tint = if (on) ACC else MUTED, modifier = Modifier.size(if (on) 26.dp else 23.dp))
+                        Text(l, color = if (on) ACC else MUTED, fontSize = 10.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+    Scaffold(containerColor = BG, bottomBar = {}) { pad ->
+        Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
+            Column(Modifier.fillMaxSize()) {
+                NoticeBar(remote.notices)
+                if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
+                    color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    val openChannel: (Channel) -> Unit = { c ->
+                        AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
+                    }
+                    when (cur) {
+                        "home" -> ShellHome(act, orderedSections, remote, matches, { sec -> screen = Screen.Section(sec.id) }, openItemDirect, { tab = "matches" }) { screen = Screen.Browser("كينج كورة", it) }
+                        "matches" -> MatchesScreen(matches, failed) { reload++ }
+                        "more" -> MoreScreen(act, remote)
+                        else -> {
+                            val sec = orderedSections.firstOrNull { it.id == cur }
+                            if (sec == null) EmptyBox("مفيش محتوى لسه", "ضيف المحتوى من لوحة التحكم")
+                            else SectionScreen(sec, openItemDirect) {}
                         }
                     }
                 }
-        }
-    }
-    Scaffold(
-        containerColor = BG,
-        bottomBar = {}
-    ) { pad ->
-        Box(Modifier.padding(top = pad.calculateTopPadding()).fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-        NoticeBar(remote.notices)
-        if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
-            color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            val openChannel: (Channel) -> Unit = { c ->
-                AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
             }
-            when (cur) {
-                "home" -> ShellHome(act, sections, remote, matches, { sec -> screen = Screen.Section(sec.id) }, openItemDirect, { tab = "matches" }) { screen = Screen.Browser("كينج كورة", it) }
-                "matches" -> MatchesScreen(matches, failed) { reload++ }
-                "search" -> ShellSearch(sections, matches, openItemDirect)
-                "more" -> MoreScreen(act, remote)
-                else -> {
-                    val sec = sections.firstOrNull { it.id == cur }
-                    if (sec == null) EmptyBox("مفيش محتوى لسه", "ضيف المحتوى من لوحة التحكم")
-                    else SectionScreen(sec, openItemDirect) {}
-                }
-            }
-        }
-        Box(Modifier.align(Alignment.BottomCenter)) { navBar() }
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { navBar() }
         }
     }
 }
@@ -606,9 +626,11 @@ fun Chips(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEachIndexed { i, label ->
-            Text(label, color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
-                    .kclick { onSel(i) }.padding(horizontal = 16.dp, vertical = 9.dp))
+            Text(label, color = if (i == sel) BG else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                    .background(if (i == sel) Brush.horizontalGradient(listOf(ACC, ACC.copy(alpha = 0.78f))) else Brush.horizontalGradient(listOf(CARD, CARD)))
+                    .border(1.dp, if (i == sel) Color.Transparent else Color(0x1AFFFFFF), RoundedCornerShape(20.dp))
+                    .kclick { onSel(i) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     }
 }
@@ -765,7 +787,7 @@ fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) 
 fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Header("المباريات")
-        if (matches == null && !failed) { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)); return }
+        if (matches == null && !failed) { MatchesLoading(); return }
         if (matches == null) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("لا يوجد اتصال أو تعذر تحميل المباريات", color = Color.White)
@@ -773,23 +795,51 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
             }
             return
         }
+        val liveAll = matches.filter { it.state == "in" }
         val days = matches.map { Repo.cairoKey(it.time) }.distinct()
         var sel by remember { mutableStateOf(0) }
         var lg by remember { mutableStateOf(0) }
         if (sel >= days.size) sel = 0
-        Chips(days.map { Repo.dayLabel(it) }, sel) { sel = it; lg = 0 }
         val ofDay = matches.filter { Repo.cairoKey(it.time) == days[sel] }
         val leagues = listOf("كل البطولات") + ofDay.map { it.league }.distinct()
         if (lg >= leagues.size) lg = 0
-        Chips(leagues, lg) { lg = it }
-        val list = (if (lg == 0) ofDay else ofDay.filter { it.league == leagues[lg] }).groupBy { it.league }
+        val shown = if (lg == 0) ofDay else ofDay.filter { it.league == leagues[lg] }
+        Chips(days.map { d -> Repo.dayLabel(d) + " · " + matches.count { Repo.cairoKey(it.time) == d } }, sel) { sel = it; lg = 0 }
+        if (leagues.size > 2) Chips(leagues, lg) { lg = it }
         LazyColumn(Modifier.weight(1f)) {
-            list.forEach { (l, ms) ->
-                item { Text(l, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 10.dp, 16.dp, 2.dp)) }
+            if (liveAll.isNotEmpty() && lg == 0) {
+                item { LeagueHeader("مباشر الآن", liveAll.size, true) }
+                items(liveAll) { MatchCard(it) }
+                item { Spacer(Modifier.height(4.dp)) }
+            }
+            val rest = if (lg == 0) shown.filter { it.state != "in" } else shown
+            rest.groupBy { it.league }.forEach { (l, ms) ->
+                item { LeagueHeader(l, ms.size) }
                 items(ms) { MatchCard(it) }
             }
-            item { Spacer(Modifier.height(110.dp)) }
+            if (shown.isEmpty()) item { Text("لا توجد مباريات في هذا اليوم", color = MUTED, modifier = Modifier.padding(20.dp)) }
+            item { Spacer(Modifier.height(104.dp)) }
         }
+    }
+}
+
+@Composable
+fun LeagueHeader(name: String, count: Int, live: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(4.dp, 16.dp).clip(RoundedCornerShape(2.dp)).background(if (live) Color(0xFFEF4444) else ACC))
+        Spacer(Modifier.width(8.dp))
+        Text(name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("$count", color = MUTED, fontSize = 11.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x1FFFFFFF)).padding(horizontal = 8.dp, vertical = 2.dp))
+    }
+}
+
+@Composable
+fun MatchesLoading() {
+    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+        repeat(4) {
+            Box(Modifier.fillMaxWidth().height(92.dp).padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF141B29)))
+        }
+        Text("جاري تحميل المباريات…", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally))
     }
 }
 

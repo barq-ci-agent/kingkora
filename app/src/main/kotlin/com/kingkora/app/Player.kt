@@ -54,6 +54,16 @@ import kotlinx.coroutines.delay
 /** Opens a cheap connection to the stream host so DNS/TLS are already warm when the player starts. */
 object Warmup {
     private val done = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** Warms the image cache so posters are on screen the moment a grid is built. */
+    fun img(url: String) {
+        if (url.isBlank() || !url.startsWith("http") || !done.add("img:" + url)) return
+        try {
+            val ctx = Repo.ctx
+            val req = coil.request.ImageRequest.Builder(ctx).data(url).build()
+            coil.Coil.imageLoader(ctx).enqueue(req)
+        } catch (_: Exception) {}
+    }
     fun hit(url: String) {
         if (url.isBlank() || !url.startsWith("http") || !done.add(url)) return
         try {

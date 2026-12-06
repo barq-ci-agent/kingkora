@@ -66,7 +66,10 @@ fun PosterCard(it: MediaItem, open: () -> Unit) {
 
 @Composable
 fun PosterGrid(list: List<MediaItem>, open: (MediaItem) -> Unit) {
-    LaunchedEffect(list) { list.take(6).forEach { it.servers.firstOrNull()?.url?.let { u -> Warmup.hit(u) } } }
+    LaunchedEffect(list) {
+        list.take(6).forEach { it.servers.firstOrNull()?.url?.let { u -> Warmup.hit(u) } }
+        list.take(12).forEach { if (it.poster.isNotEmpty()) Warmup.img(it.poster) }
+    }
     list.chunked(3).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { it2 -> Box(Modifier.weight(1f)) { PosterCard(it2) { open(it2) } } }
