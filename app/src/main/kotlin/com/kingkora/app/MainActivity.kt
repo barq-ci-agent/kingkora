@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
@@ -605,25 +606,28 @@ fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
 }
 
 @Composable
+fun ChannelTile(d: AppData, c: Channel, open: (Channel) -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(CARD).kclick { open(c) }.padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Logo(Repo.logoFor(d, c), c.name, if (TvMode.on) 74 else 60)
+        Spacer(Modifier.height(8.dp))
+        Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+        Text(if (c.cat.isEmpty()) "قناة" else c.cat, color = MUTED, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
 fun ChannelsScreen(d: AppData, open: (Channel) -> Unit) {
     val groups = d.channels.groupBy { it.cat }
     Column(Modifier.fillMaxSize()) {
         Header("القنوات")
-        LazyColumn(Modifier.weight(1f)) {
+        LazyVerticalGrid(GridCells.Adaptive(if (TvMode.on) 190.dp else 145.dp), Modifier.weight(1f),
+            contentPadding = PaddingValues(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             groups.forEach { (cat, chs) ->
-                item { Text(cat, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)) }
-                items(chs) { c ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
-                        .kclick { open(c) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Logo(Repo.logoFor(d, c), c.name, 46)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text(c.desc, color = MUTED, fontSize = 12.sp, maxLines = 2)
-                        }
-                        Text("\u25B6", color = ACC)
-                    }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(cat, color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(6.dp, 10.dp))
                 }
+                gridItems(chs) { c -> ChannelTile(d, c, open) }
             }
         }
     }
@@ -633,7 +637,7 @@ fun ChannelsScreen(d: AppData, open: (Channel) -> Unit) {
 fun VideosScreen(d: AppData, open: (Video) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Header("الفيديو والملخصات")
-        LazyVerticalGrid(GridCells.Fixed(2), Modifier.weight(1f), contentPadding = PaddingValues(10.dp),
+        LazyVerticalGrid(GridCells.Adaptive(if (TvMode.on) 280.dp else 180.dp), Modifier.weight(1f), contentPadding = PaddingValues(10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             gridItems(d.videos) { v -> VideoCard(v, Modifier.fillMaxWidth()) { open(v) } }
         }
@@ -800,11 +804,20 @@ fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
                 CtlBtn("فتح في يوتيوب", 14) { act.openYouTube(kind, value) }
             }
         }
-        LazyRow(contentPadding = PaddingValues(12.dp)) {
+        Text("السيرفرات", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
+        LazyColumn(Modifier.weight(1f)) {
             items(servers.size) { i ->
-                Text(servers[i].name, color = if (i == sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(20.dp)).background(if (i == sel) ACC else CARD)
-                        .kclick { sel = i; vid = null }.padding(horizontal = 14.dp, vertical = 8.dp))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (i == sel) ACC.copy(alpha = 0.18f) else CARD)
+                    .border(if (i == sel) 1.dp else 0.dp, if (i == sel) ACC else Color.Transparent, RoundedCornerShape(14.dp))
+                    .kclick { sel = i; vid = null }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(34.dp).clip(CircleShape).background(if (i == sel) ACC else Color(0xFF243044)), contentAlignment = Alignment.Center) {
+                        Text("\u25B6", color = if (i == sel) BG else Color.White, fontSize = 14.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(servers[i].name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text(if (i == sel) "محدد" else "", color = ACC, fontSize = 11.sp)
+                }
             }
         }
         if (s.type == "ids") {
