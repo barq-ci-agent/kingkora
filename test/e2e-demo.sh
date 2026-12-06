@@ -1,5 +1,5 @@
 #!/bin/bash
-# Phone emulator test of the player + server switching, using the demo build (public test streams).
+# Phone emulator test: dynamic shell UI from remote.json, unified player with server switching, notifications.
 P=com.kingkora.app
 mkdir -p shots-demo
 shot(){ adb exec-out screencap -p > shots-demo/$1.png; }
@@ -22,33 +22,23 @@ PYX
   if [ -n "$xy" ]; then adb shell input tap $xy; else echo "tapt: '$1' not found" >> shots-demo/tap-misses.txt; fi; }
 
 adb install -r kingkora-demo.apk
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am start -n $P/.MainActivity; sleep 25
-shot 01-home
-# match details: open first live/upcoming card
-tapt "القناة غير معلنة" first; sleep 3; shot 02-match-details
+shot 01-home-sections
+tapt "فيلم تجريبي 1" first; sleep 6; shot 02-item-player-server1-fails
+sleep 8; shot 03-auto-fallback-playing
+tapt "سيرفر 3" first; sleep 8; shot 04-switched-server3
+tapt "سيرفر 2" first; sleep 6; shot 05-switched-back-server2
+adb shell input keyevent KEYCODE_BACK; sleep 3; shot 06-back-home
+tapt "أفلام" first; sleep 3; shot 07-section-movies
 adb shell input keyevent KEYCODE_BACK; sleep 2
-tapt "القنوات"; sleep 3; shot 03-channels
-tapt "قناة تجريبية" first; sleep 4; shot 04-player-opening-server1-fails
-sleep 6; shot 05-auto-fallback-to-server2
-sleep 6; shot 06-server2-playing
-tapt "سيرفر 3" first; sleep 8; shot 07-switched-to-server3
-tapt "سيرفر 2" first; sleep 6; shot 08-switched-back-server2
-adb shell input tap 540 520; sleep 2; shot 09-player-controls
-adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $P/.MainActivity; sleep 5; shot 10-after-background
-adb shell input keyevent KEYCODE_BACK; sleep 2; shot 11-back-to-channels
-tapt "البحث"; sleep 2; adb shell input tap 540 420; sleep 1; adb shell input text "Real"; sleep 3; shot 12-search-real
-# notifications: settings screen, permission prompt, then the shade
-tapt "المزيد"; sleep 2; shot 13-more-tab
-tapt "الإشعارات"; sleep 3; shot 14-notif-settings
-adb shell pm revoke com.kingkora.app android.permission.POST_NOTIFICATIONS 2>/dev/null || true
-adb shell am force-stop com.kingkora.app; sleep 1; adb shell am start -n com.kingkora.app/.MainActivity; sleep 12
-tapt "المزيد"; sleep 2; tapt "الإشعارات"; sleep 3
-tapt "الإشعارات موقوفة"; sleep 3; shot 15-permission-prompt
-adb shell pm grant com.kingkora.app android.permission.POST_NOTIFICATIONS; sleep 2
-adb shell input keyevent KEYCODE_BACK; sleep 1
+tapt "مباريات" first; sleep 4; shot 08-matches-tab
+tapt "البحث"; sleep 2; adb shell input tap 540 420; sleep 1; adb shell input text "test"; sleep 3; shot 09-search
+adb shell input keyevent KEYCODE_BACK; sleep 2
+tapt "المزيد"; sleep 2; shot 10-more
+tapt "الإشعارات"; sleep 3; shot 11-notif-settings
 tapt "إشعار تجريبي"; sleep 3
-adb shell cmd statusbar expand-notifications; sleep 3; shot 16-shade-notifications
+adb shell cmd statusbar expand-notifications; sleep 3; shot 12-shade-notifications
 adb shell cmd statusbar collapse; sleep 1
-tapt "5 دقيقة"; sleep 2; shot 17-lead-5
 adb logcat -d -s AndroidRuntime:E > shots-demo/crash.txt
 adb logcat -d | grep -i "ANR in" > shots-demo/anr.txt || true

@@ -20,7 +20,8 @@ data class Remote(
     val servers: String = "",
     val videos: String = "",
     val items: String = "",
-    val feeds: String = ""
+    val feeds: String = "",
+    val sections: List<MediaSection> = emptyList()
 ) {
     fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
 
@@ -37,7 +38,8 @@ data class Remote(
                 if (tabs.isEmpty()) Remote().tabs else tabs, tx,
                 b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
                 j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", ""),
-                j.optString("items", ""), j.optString("feeds", "")
+                j.optString("items", ""), j.optString("feeds", ""),
+                Shell.parseSections(j.optJSONArray("sections"))
             )
         }
         fun cached(): Remote = try {

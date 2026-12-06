@@ -77,6 +77,8 @@ sealed class Screen {
     data class Browser(val title: String, val url: String) : Screen()
     data class Detail(val id: String) : Screen()
     object NotifScreen : Screen()
+    data class Section(val id: String) : Screen()
+    data class Item(val sectionId: String, val title: String) : Screen()
 }
 
 object Net {
@@ -117,6 +119,8 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
         is Screen.Browser -> arrayListOf("b", s.title, s.url)
         is Screen.Detail -> arrayListOf("d", s.id)
         is Screen.NotifScreen -> arrayListOf("n")
+        is Screen.Section -> arrayListOf("s", s.id)
+        is Screen.Item -> arrayListOf("i", s.sectionId, s.title)
         null -> arrayListOf("n") } },
     restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
         when (l[0]) {
@@ -124,10 +128,13 @@ val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = android
             "b" -> Screen.Browser(l[1], l[2])
             "d" -> Screen.Detail(l[1])
             "n" -> Screen.NotifScreen
+            "s" -> Screen.Section(l[1])
+            "i" -> Screen.Item(l[1], l[2])
             else -> null } })
 
 object Nav { var openMatch: (Match) -> Unit = {}
-    var notif: () -> Unit = {} }
+    var notif: () -> Unit = {}
+    var openItem: (MediaItem) -> Unit = {} }
 
 object TvMode {
     var on by mutableStateOf(false)
@@ -416,6 +423,9 @@ fun AppRoot(act: MainActivity) {
     BackHandler(enabled = screen == null && tab != "home") { tab = "home" }
     Nav.openMatch = { m -> screen = Screen.Detail(m.id) }
     Nav.notif = { screen = Screen.NotifScreen }
+    Nav.openItem = { it -> screen = Screen.Item("", it.title) }
+    val sections = if (BuildConfig.DEMO) Shell.demo() else Shell.fromRemote(remote)
+    val openItemDirect: (MediaItem) -> Unit = { it -> Nav.openItem(it) }
     val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
     val s = screen
     if (s != null) {
@@ -424,12 +434,22 @@ fun AppRoot(act: MainActivity) {
             is Screen.Browser -> BrowserScreen(s.title, s.url) { screen = null }
             is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, d, openChannelDirect, { screen = null })
             is Screen.NotifScreen -> NotificationsScreen(act, { screen = null })
+            is Screen.Section -> SectionScreen(sections.firstOrNull { it.id == s.id } ?: MediaSection(s.id, s.id, emptyList()), openItemDirect, { screen = null })
+            is Screen.Item -> {
+                val mi = sections.flatMap { it.items }.firstOrNull { it.title == s.title }
+                if (mi == null) TopBar(s.title, { screen = null }) else PlayerScreen(act, mi.title, mi.servers, mi.desc) { screen = null }
+            }
         }
         return
     }
-    val all = mapOf("home" to ("الرئيسية" to Icons.Filled.Home), "matches" to ("المباريات" to Icons.Filled.DateRange), "channels" to ("القنوات" to Icons.Filled.List),
-        "search" to ("البحث" to Icons.Filled.Search), "more" to ("المزيد" to Icons.Filled.Menu))
-    val ids = listOf("home", "matches", "channels", "search", "more").filter { it == "search" || it == "more" || remote.tabs.contains(it) }
+    val all = HashMap<String, Pair<String, androidx.compose.ui.graphics.vector.ImageVector>>()
+    all["home"] = remote.t("home", "الرئيسية") to Icons.Filled.Home
+    all["matches"] = remote.t("matches", "المباريات") to Icons.Filled.DateRange
+    all["search"] = remote.t("search", "البحث") to Icons.Filled.Search
+    all["more"] = remote.t("more", "المزيد") to Icons.Filled.Menu
+    sections.forEach { all[it.id] = it.title to Icons.Filled.List }
+    val wanted = if (remote.tabs.contains("home")) remote.tabs else listOf("home") + sections.map { it.id } + listOf("matches", "search", "more")
+    val ids = (wanted.filter { all.containsKey(it) }.ifEmpty { listOf("home", "more") } + listOf("more")).distinct().take(6)
     val cur = if (ids.contains(tab)) tab else ids.first()
     Scaffold(
         containerColor = BG,
@@ -465,11 +485,15 @@ fun AppRoot(act: MainActivity) {
                 AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) screen = Screen.Watch(c) else screen = Screen.Browser(c.name, c.url) }
             }
             when (cur) {
-                "home" -> HomeScreen(d, remote, matches, openChannel, { tab = "matches" }, { tab = "channels" }, { screen = Screen.Browser("كينج كورة", it) })
+                "home" -> ShellHome(act, sections, remote, matches, { sec -> screen = Screen.Section(sec.id) }, openItemDirect, { tab = "matches" }) { screen = Screen.Browser("كينج كورة", it) }
                 "matches" -> MatchesScreen(matches, failed) { reload++ }
-                "channels" -> ChannelsScreen(d, openChannel)
-                "search" -> SearchScreen(d, matches, openChannel)
-                else -> MoreScreen(act, remote)
+                "search" -> ShellSearch(sections, matches, openItemDirect)
+                "more" -> MoreScreen(act, remote)
+                else -> {
+                    val sec = sections.firstOrNull { it.id == cur }
+                    if (sec == null) EmptyBox("مفيش محتوى لسه", "ضيف المحتوى من لوحة التحكم")
+                    else SectionScreen(sec, openItemDirect) {}
+                }
             }
         }
         }
