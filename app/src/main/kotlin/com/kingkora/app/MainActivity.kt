@@ -419,6 +419,7 @@ fun AppRoot(act: MainActivity) {
     val failed = matches == null && !loading
     ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
     Ads.enabled = remote.adsEnabled
+    AdsManager.applyConfig(remote)
     if (remote.adsEnabled) AdsManager.start(act)
     val d = base.withRemote(remote).noYt()
     BackHandler(enabled = screen != null) { screen = null }

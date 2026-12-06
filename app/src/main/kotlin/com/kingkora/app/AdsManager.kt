@@ -20,6 +20,17 @@ object AdsManager {
     private const val APP_KEY = "2a3875785"
     private const val BANNER_ID = "z9i99blz8qptcyso"
     private const val INTER_ID = "ix1ceqhzuxpv4sct"
+    var bannerId: String = BANNER_ID
+    var interId: String = INTER_ID
+    var gapSec: Int = 180
+    private var lastInterAt = 0L
+    var rewardedId: String = ""
+    fun applyConfig(rm: Remote) {
+        if (rm.adsBannerId.isNotEmpty()) bannerId = rm.adsBannerId
+        if (rm.adsInterstitialId.isNotEmpty()) interId = rm.adsInterstitialId
+        rewardedId = rm.adsRewardedId
+        gapSec = rm.adsGapSec.coerceAtLeast(0)
+    }
     var ready by androidx.compose.runtime.mutableStateOf(false)
     private var started = false
     private var inter: LevelPlayInterstitialAd? = null
@@ -35,7 +46,7 @@ object AdsManager {
                     act.runOnUiThread {
                         ready = true
                         try {
-                            inter = LevelPlayInterstitialAd(INTER_ID).also {
+                            inter = LevelPlayInterstitialAd(interId).also {
                                 it.setListener(object : LevelPlayInterstitialAdListener {
                                     override fun onAdLoaded(i: LevelPlayAdInfo) {}
                                     override fun onAdLoadFailed(e: LevelPlayAdError) { retryLoad() }
@@ -75,7 +86,7 @@ object AdsManager {
         if (!ready) return null
         banner?.let { return it }
         return try {
-            val b = LevelPlayBannerAdView(act, BANNER_ID)
+            val b = LevelPlayBannerAdView(act, bannerId)
             b.loadAd()
             banner = b
             b
@@ -96,7 +107,9 @@ object AdsManager {
         plays++
         val n = if (rm.adBeforePlayEvery < 1) 1 else rm.adBeforePlayEvery
         val i = inter
-        if (!rm.adsEnabled || !rm.adBeforePlay || !ready || i == null || (plays - 1) % n != 0) { proceed(); return }
+        val tooSoon = gapSec > 0 && System.currentTimeMillis() - lastInterAt < gapSec * 1000L
+        if (!rm.adsEnabled || !rm.adBeforePlay || !ready || i == null || (plays - 1) % n != 0 || tooSoon) { proceed(); return }
+        lastInterAt = System.currentTimeMillis()
         try {
             if (i.isAdReady()) { pending = proceed; i.showAd(act) } else { i.loadAd(); proceed() }
         } catch (e: Throwable) { pending = null; proceed() }

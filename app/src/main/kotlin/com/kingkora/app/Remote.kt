@@ -21,7 +21,12 @@ data class Remote(
     val videos: String = "",
     val items: String = "",
     val feeds: String = "",
-    val sections: List<MediaSection> = emptyList()
+    val sections: List<MediaSection> = emptyList(),
+    val adsNetwork: String = "levelplay",
+    val adsBannerId: String = "",
+    val adsInterstitialId: String = "",
+    val adsRewardedId: String = "",
+    val adsGapSec: Int = 180
 ) {
     fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
 
@@ -39,7 +44,12 @@ data class Remote(
                 b?.optString("text", "") ?: "", b?.optString("url", "") ?: "",
                 j.optString("notice", ""), j.optString("channels", ""), j.optString("servers", ""), j.optString("videos", ""),
                 j.optString("items", ""), j.optString("feeds", ""),
-                Shell.parseSections(j.optJSONArray("sections"))
+                Shell.parseSections(j.optJSONArray("sections")),
+                j.optJSONObject("ads")?.optString("network", "levelplay") ?: "levelplay",
+                j.optJSONObject("ads")?.optString("banner", "") ?: "",
+                j.optJSONObject("ads")?.optString("interstitial", "") ?: "",
+                j.optJSONObject("ads")?.optString("rewarded", "") ?: "",
+                j.optJSONObject("ads")?.optInt("gapSeconds", 180) ?: 180
             )
         }
         fun cached(): Remote = try {
