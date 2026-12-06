@@ -3,264 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>كينج كورة — حمّل التطبيق</title>
-<meta name="description" content="كينج كورة: مباريات اليوم والقنوات الرسمية في تطبيق أندرويد واحد.">
+<title>كينج كورة — تحميل التطبيق</title>
+<meta name="description" content="حمّل تطبيق كينج كورة للأندرويد.">
 <meta name="theme-color" content="#070a10">
 <link rel="icon" href="assets/logo.png">
 <style>
-:root{
-  --bg:#070a10; --bg2:#0b111c; --card:#111a29; --card2:#0e1522;
-  --line:rgba(148,163,184,.16); --txt:#f2f6fc; --muted:#93a1b5;
-  --gold:#f5c445; --green:#22c55e; --green2:#16a34a;
-}
+:root{--bg:#070a10;--card:#111a29;--line:rgba(148,163,184,.16);--txt:#f2f6fc;--muted:#93a1b5;--gold:#f5c445;--green:#22c55e;--green2:#16a34a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--txt);
-  font-family:"Segoe UI",Tahoma,-apple-system,"Noto Naskh Arabic",Arial,sans-serif;
-  line-height:1.6; overflow-x:hidden;
-}
-body::before{
-  content:""; position:fixed; inset:-20% -10% auto -10%; height:70vh; z-index:0; pointer-events:none;
-  background:radial-gradient(60% 60% at 50% 0%,rgba(34,197,94,.22),transparent 70%),
-             radial-gradient(50% 50% at 85% 10%,rgba(245,196,69,.16),transparent 70%);
-  filter:blur(10px);
-}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,-apple-system,Arial,sans-serif;line-height:1.6;overflow-x:hidden;min-height:100dvh;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:-25% -10% auto -10%;height:75vh;z-index:0;pointer-events:none;
+ background:radial-gradient(58% 58% at 50% 0%,rgba(34,197,94,.24),transparent 70%),radial-gradient(45% 45% at 86% 8%,rgba(245,196,69,.14),transparent 70%);filter:blur(8px)}
 a{color:inherit;text-decoration:none}
-.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 18px}
-.nav{
-  position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:10px;
-  margin:14px auto 0;max-width:640px;width:calc(100% - 36px);
-  padding:9px 14px;border-radius:999px;
-  background:rgba(17,26,41,.78);border:1px solid var(--line);
-  backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35);
-}
-.nav img{width:34px;height:34px;border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.nav b{font-size:16px;letter-spacing:.2px}
-.nav .sp{flex:1}
-.nav a.mini{font-size:13px;color:var(--muted);padding:7px 12px;border-radius:999px;border:1px solid var(--line)}
-.nav a.mini:active{background:#1a2436}
-.hero{text-align:center;padding:44px 0 8px}
-.hero .badge{
-  display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#d7f5e3;
-  background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);
-  padding:6px 13px;border-radius:999px;margin-bottom:18px
-}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.18)}
-.hero .logo{
-  width:104px;height:104px;border-radius:28px;display:block;margin:0 auto 16px;
-  box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px rgba(245,196,69,.25) inset;
-}
-.hero h1{
-  margin:0;font-size:clamp(30px,7vw,46px);font-weight:800;letter-spacing:-.5px;
-  background:linear-gradient(180deg,#fff,#cfd9e6);-webkit-background-clip:text;background-clip:text;color:transparent
-}
-.hero p.sub{margin:10px auto 0;max-width:520px;color:var(--muted);font-size:clamp(14px,3.6vw,17px)}
-.cta{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  margin-top:26px;padding:17px 34px;border-radius:20px;font-size:18px;font-weight:800;
-  color:#04170c;background:linear-gradient(180deg,#3ee37a,var(--green2));
-  box-shadow:0 16px 34px rgba(34,197,94,.32),0 0 0 1px rgba(255,255,255,.16) inset;
-  position:relative;overflow:hidden;transition:transform .15s ease
-}
+.wrap{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;padding:0 18px;flex:1;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;justify-content:center;padding:22px 0 0}
+.brand img{width:40px;height:40px;border-radius:13px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.brand b{font-size:17px;letter-spacing:.3px}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 0 10px;text-align:center}
+.logo{width:118px;height:118px;border-radius:32px;margin:0 auto 18px;display:block;
+ box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 1px rgba(245,196,69,.22) inset}
+h1{margin:0;font-size:clamp(28px,8vw,38px);font-weight:800;letter-spacing:-.5px;
+ background:linear-gradient(180deg,#fff,#cfd9e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{margin:8px auto 0;color:var(--muted);font-size:15px;max-width:340px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:26px;padding:18px 30px;width:100%;
+ border-radius:22px;font-size:19px;font-weight:800;color:#04170c;
+ background:linear-gradient(180deg,#3ee37a,var(--green2));
+ box-shadow:0 18px 40px rgba(34,197,94,.32),0 0 0 1px rgba(255,255,255,.16) inset;
+ position:relative;overflow:hidden;transition:transform .15s}
 .cta:active{transform:translateY(2px) scale(.99)}
-.cta::after{
-  content:"";position:absolute;top:0;bottom:0;width:45%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
-  transform:skewX(-18deg);animation:shine 3.6s ease-in-out infinite
-}
+.cta::after{content:"";position:absolute;top:0;bottom:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:shine 3.8s ease-in-out infinite}
 @keyframes shine{0%{right:-60%}55%{right:130%}100%{right:130%}}
-.cta .ver{font-size:12px;font-weight:700;background:rgba(4,23,12,.18);padding:4px 9px;border-radius:8px}
-.meta{margin-top:12px;font-size:12.5px;color:#7f8ea3;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.ghost{
-  display:inline-block;margin-top:16px;font-size:13.5px;color:var(--muted);
-  border-bottom:1px dashed rgba(147,161,181,.45);padding-bottom:2px
-}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:34px 0 6px}
-.feat{
-  background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
-  border-radius:18px;padding:14px 12px;text-align:center
-}
-.feat .ic{font-size:20px;line-height:1}
-.feat b{display:block;font-size:13.5px;margin-top:6px}
-.feat small{color:var(--muted);font-size:11.5px}
-.sec-head{display:flex;align-items:baseline;gap:10px;margin:34px 0 12px}
-.sec-head h2{margin:0;font-size:19px}
-.sec-head span{color:var(--muted);font-size:12.5px}
-.sec-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
-.ch{
-  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;
-  background:linear-gradient(180deg,rgba(17,26,41,.95),rgba(14,21,34,.95));
-  border:1px solid var(--line);transition:border-color .15s,transform .15s
-}
-.ch:active{transform:scale(.985);border-color:rgba(34,197,94,.5)}
-.ch .av{
-  width:34px;height:34px;border-radius:11px;flex:0 0 34px;display:grid;place-items:center;
-  background:rgba(245,196,69,.12);color:var(--gold);font-weight:800;font-size:13px;overflow:hidden
-}
-.ch .av img{width:100%;height:100%;object-fit:cover}
-.ch .nm{min-width:0}
-.ch .nm b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch .nm small{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.more{
-  display:block;width:100%;margin-top:12px;padding:12px;border-radius:14px;font:inherit;font-size:13.5px;
-  color:var(--muted);background:transparent;border:1px dashed rgba(147,161,181,.3);cursor:pointer
-}
-.notice{
-  margin:22px 0 0;padding:12px 14px;border-radius:14px;font-size:13.5px;
-  background:rgba(245,196,69,.09);border:1px solid rgba(245,196,69,.28);color:#f8e6b4
-}
-footer{margin:44px 0 34px;text-align:center;color:#6b7a90;font-size:12.5px}
-footer .row{display:flex;gap:14px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
-footer .row a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12.5px}
-footer .row a:active{background:#141d2c}
-.adminlink{opacity:.55;font-size:11.5px;margin-top:8px;display:inline-block}
-@media(min-width:760px){
-  .hero{padding:64px 0 10px}
-  .feats{gap:14px}
-  .feat{padding:18px 14px}
-  .chs{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-}
+.cta .ver{font-size:12.5px;font-weight:800;background:rgba(4,23,12,.2);padding:5px 10px;border-radius:9px}
+.meta{margin-top:13px;font-size:12.5px;color:#7f8ea3;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.ad{margin:22px auto 0;width:100%;min-height:0;display:none}
+.ad.on{display:block}
+.ad .lbl{font-size:10px;color:#5b6879;letter-spacing:1px;margin-bottom:6px}
+.ad .box{display:grid;place-items:center;min-height:100px;border:1px dashed rgba(148,163,184,.22);border-radius:16px;background:rgba(17,26,41,.45);padding:10px;overflow:hidden}
+.ad .box:empty{display:none}
+footer{padding:26px 0 calc(22px + env(safe-area-inset-bottom));text-align:center;color:#63718a;font-size:12px}
+footer a{opacity:.6;margin-right:6px}
+@media(min-height:760px){.logo{width:136px;height:136px}.cta{margin-top:32px}}
 </style>
 </head>
 <body>
-
-<div class="nav">
-  <img src="assets/logo.png" alt="كينج كورة">
-  <b>كينج كورة</b>
-  <div class="sp"></div>
-  <a class="mini" href="#channels">القنوات</a>
-  <a class="mini" href="#download">تحميل</a>
-</div>
-
 <div class="wrap">
+  <div class="brand"><img src="assets/logo.png" alt=""><b id="siteName">كينج كورة</b></div>
 
-  <section class="hero" id="download">
-    <div class="badge"><i class="dot"></i><span id="badgeTxt">التطبيق متاح الآن</span></div>
+  <main>
     <img class="logo" src="assets/logo.png" alt="شعار كينج كورة">
     <h1 id="heroTitle">كينج كورة</h1>
-    <p class="sub" id="heroSub">مباريات اليوم، القنوات الرسمية، والملخصات — كله في تطبيق واحد</p>
+    <p class="sub" id="heroSub">حمّل التطبيق واتفرج على مبارياتك</p>
 
-    <a class="cta" id="dl" href="#" rel="noopener">
-      <span id="ctaTxt">حمّل التطبيق</span>
+    <a class="cta" id="dl" href="kingkora.apk" download>
+      <span id="ctaTxt">تحميل التطبيق</span>
       <span class="ver" id="verTxt">v2.1.1</span>
     </a>
-
     <div class="meta">
       <span>🤖 أندرويد</span><span>•</span>
-      <span id="sizeTxt">حجم صغير</span><span>•</span>
-      <span id="dateTxt">آخر تحديث</span>
+      <span id="sizeTxt">3.8 ميجا</span><span>•</span>
+      <span id="dateTxt"></span>
     </div>
 
-    <a class="ghost" id="previewLink" href="preview/">جرّب التطبيق من المتصفح قبل التحميل</a>
-  </section>
+    <div class="ad" id="adTop"><div class="lbl">إعلان</div><div class="box" id="adTopBox"></div></div>
+  </main>
 
-  <section class="feats">
-    <div class="feat"><div class="ic">⚽</div><b>مباريات اليوم</b><small>بالتوقيت المحلي</small></div>
-    <div class="feat"><div class="ic">📺</div><b>قنوات رسمية</b><small>مصادر موثوقة</small></div>
-    <div class="feat"><div class="ic">⚡</div><b>تحديث تلقائي</b><small>بدون تحميل من جديد</small></div>
-  </section>
-
-  <div id="noticeBox"></div>
-
-  <section id="channels">
-    <div class="sec-head"><h2>القنوات</h2><span id="chCount"></span><div class="line"></div></div>
-    <div class="chs" id="chGrid"></div>
-    <button class="more" id="moreBtn" hidden></button>
-  </section>
+  <div class="ad" id="adBottom"><div class="lbl">إعلان</div><div class="box" id="adBottomBox"></div></div>
 
   <footer>
-    <div class="row">
-      <a href="#" id="shareBtn">مشاركة الموقع</a>
-      <a href="preview/">معاينة التطبيق</a>
-      <a href="#" id="tgLink" hidden>قناة تيليجرام</a>
-    </div>
-    <div id="footTxt">كينج كورة © 2026</div>
-    <a class="adminlink" href="admin.html">لوحة التحكم</a>
+    <span id="footTxt">كينج كورة © 2026</span> · <a href="admin.html">لوحة التحكم</a>
   </footer>
-
 </div>
 
 <script>
 const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
-const DEFAULT={
-  app:{version:'2.1.1',versionCode:6,apkUrl:'kingkora.apk',size:'3.8 ميجا',updated:'',notes:''},
-  hero:{title:'كينج كورة',subtitle:'مباريات اليوم، القنوات الرسمية، والملخصات — كله في تطبيق واحد',cta:'حمّل التطبيق',previewUrl:'preview/'},
-  notice:'', footer:'كينج كورة © 2026', channels:[], links:{telegram:''}
-};
-async function loadJSON(path){
-  const bust=Date.now();
-  try{
-    const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${bust}`,
-      {headers:{'Accept':'application/vnd.github.raw'},cache:'no-store'});
-    if(r.ok) return JSON.parse(await r.text());
-  }catch(e){}
-  try{
-    const r=await fetch(`${path}?t=${bust}`,{cache:'no-store'});
-    if(r.ok) return await r.json();
-  }catch(e){}
+const D={app:{version:'2.1.1',versionCode:6,apkUrl:'kingkora.apk',size:'',updated:''},
+  hero:{title:'كينج كورة',subtitle:'حمّل التطبيق واتفرج على مبارياتك',cta:'تحميل التطبيق'},
+  ads:{enabled:true,top:'',bottom:''},footer:'كينج كورة © 2026'};
+async function loadJSON(p){
+  const t=Date.now();
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${p}?ref=${BRANCH}&t=${t}`,{headers:{'Accept':'application/vnd.github.raw'},cache:'no-store'});
+    if(r.ok)return JSON.parse(await r.text());}catch(e){}
+  try{const r=await fetch(`${p}?t=${t}`,{cache:'no-store'});if(r.ok)return await r.json();}catch(e){}
   return null;
 }
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function initials(n){n=String(n||'؟').trim();return esc(n.slice(0,2))}
-function fmtDate(d){
-  if(!d) return '';
-  const dt=new Date(d); if(isNaN(dt)) return esc(d);
-  return dt.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+function inject(html,el){
+  el.innerHTML=html;
+  el.querySelectorAll('script').forEach(old=>{
+    const s=document.createElement('script');
+    for(const a of old.attributes)s.setAttribute(a.name,a.value);
+    s.text=old.textContent;old.replaceWith(s);
+  });
 }
-
-let CH=[], shown=8;
-function renderChannels(){
-  const g=document.getElementById('chGrid');
-  g.innerHTML=CH.slice(0,shown).map(c=>{
-    const logo=c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">`:initials(c.name);
-    return `<a class="ch" href="${esc(c.url||'#')}" target="_blank" rel="noopener">
-      <div class="av">${logo}</div>
-      <div class="nm"><b>${esc(c.name)}</b><small>${esc(c.cat||'')}</small></div></a>`;
-  }).join('');
-  const btn=document.getElementById('moreBtn');
-  if(CH.length>shown){btn.hidden=false;btn.textContent=`عرض كل القنوات (${CH.length})`;}
-  else{btn.hidden=true;}
-  document.getElementById('chCount').textContent=CH.length?`${CH.length} قناة`:'';
-}
-
-(async function init(){
+function fmt(d){if(!d)return '';const x=new Date(d);if(isNaN(x))return d;
+  return 'آخر تحديث '+x.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
+(async()=>{
   const [site,ver]=await Promise.all([loadJSON('site.json'),loadJSON('version.json')]);
-  const s=Object.assign({},DEFAULT,site||{});
-  s.app=Object.assign({},DEFAULT.app,(site&&site.app)||{});
-  s.hero=Object.assign({},DEFAULT.hero,(site&&site.hero)||{});
-  if(ver&&ver.versionName) s.app.version=ver.versionName;
-  if(ver&&ver.url) s.app.apkUrl=ver.url;
-  if(ver&&ver.versionCode) s.app.versionCode=ver.versionCode;
-
+  const s=Object.assign({},D,site||{});
+  s.app=Object.assign({},D.app,(site&&site.app)||{});
+  s.hero=Object.assign({},D.hero,(site&&site.hero)||{});
+  s.ads=Object.assign({},D.ads,(site&&site.ads)||{});
+  if(ver&&ver.versionName)s.app.version=ver.versionName;
+  if(ver&&ver.url)s.app.apkUrl=ver.url;
+  document.getElementById('siteName').textContent=s.hero.title||'كينج كورة';
   document.getElementById('heroTitle').textContent=s.hero.title||'كينج كورة';
   document.getElementById('heroSub').textContent=s.hero.subtitle||'';
-  document.getElementById('ctaTxt').textContent=s.hero.cta||'حمّل التطبيق';
+  document.getElementById('ctaTxt').textContent=s.hero.cta||'تحميل التطبيق';
   document.getElementById('verTxt').textContent='v'+(s.app.version||'1.0');
   document.getElementById('sizeTxt').textContent=s.app.size||'';
-  document.getElementById('dateTxt').textContent=s.app.updated?('آخر تحديث '+fmtDate(s.app.updated)):'';
-  const dl=document.getElementById('dl');
-  dl.href=s.app.apkUrl||'kingkora.apk';
-  dl.setAttribute('download','');
-  if(s.app.notes) document.getElementById('badgeTxt').textContent=s.app.notes;
-  const pv=document.getElementById('previewLink');
-  if(s.hero.previewUrl){pv.href=s.hero.previewUrl;} else {pv.style.display='none';}
-  if(s.notice) document.getElementById('noticeBox').innerHTML=`<div class="notice">${esc(s.notice)}</div>`;
-  if(s.footer) document.getElementById('footTxt').textContent=s.footer;
-  if(s.links&&s.links.telegram){const t=document.getElementById('tgLink');t.href=s.links.telegram;t.hidden=false;}
-  CH=(s.channels||[]).filter(c=>c&&c.name);
-  renderChannels();
-  document.getElementById('moreBtn').onclick=()=>{shown=CH.length;renderChannels();};
-  document.title=(s.hero.title||'كينج كورة')+' — حمّل التطبيق';
+  document.getElementById('dateTxt').textContent=fmt(s.app.updated);
+  const dl=document.getElementById('dl');dl.href=s.app.apkUrl||'kingkora.apk';
+  document.getElementById('footTxt').textContent=s.footer||'';
+  if(s.ads&&s.ads.enabled!==false){
+    if(s.ads.top){document.getElementById('adTop').classList.add('on');inject(s.ads.top,document.getElementById('adTopBox'));}
+    if(s.ads.bottom){document.getElementById('adBottom').classList.add('on');inject(s.ads.bottom,document.getElementById('adBottomBox'));}
+  }
+  document.title=(s.hero.title||'كينج كورة')+' — تحميل التطبيق';
 })();
-
-document.getElementById('shareBtn').onclick=async(e)=>{
-  e.preventDefault();
-  const data={title:document.title,text:'حمّل تطبيق كينج كورة',url:location.href};
-  if(navigator.share){try{await navigator.share(data)}catch(_){}}
-  else{try{await navigator.clipboard.writeText(location.href);alert('تم نسخ الرابط')}catch(_){prompt('انسخ الرابط',location.href)}}
-};
 </script>
 </body>
 </html>
