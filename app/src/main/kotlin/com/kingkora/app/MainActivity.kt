@@ -559,7 +559,7 @@ fun PrayerScreen(act: MainActivity, now: Long) {
         Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("تنبيه الأذان", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("إشعار بوقت كل صلاة، حتى والتطبيق مقفول", color = MUTED, fontSize = 11.sp)
+                Text("إشعار بوقت كل صلاة، حتى لو التطبيق مقفول", color = MUTED, fontSize = 11.sp)
             }
             Switch(checked = enabled, onCheckedChange = { on ->
                 if (on && Build.VERSION.SDK_INT >= 33 && !Notify.granted(ctx)) { act.requestPerm(); note = "وافق على إشعارات التطبيق عشان الأذان يوصلك" }
