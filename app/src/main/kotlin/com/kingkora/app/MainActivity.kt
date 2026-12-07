@@ -578,13 +578,15 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
     val enter = remember { Animatable(if (REDUCE) 1f else 0f) }
     LaunchedEffect(Unit) { if (!REDUCE) enter.animateTo(1f, tween(560, easing = LinearOutSlowInEasing)) }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text("كينج كورة", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 12.sp)
-            if (b != null && b.at > 0) Text("آخر تحديث: " + shortDay(b.at) + " · " + timeLabel(b.at), color = MUTED, fontSize = 10.sp)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.weight(1f)) {
+                Text("كينج كورة", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 11.sp)
+            }
+            if (b != null && b.at > 0) Text(timeLabel(b.at), color = MUTED, fontSize = 10.sp, modifier = Modifier.padding(bottom = 2.dp))
         }
         PullRefreshBox({ RELOAD++ }, {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 104.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 150.dp)) {
             if (remote.notice.isNotEmpty()) item {
                 Text(remote.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 4.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp))
@@ -597,11 +599,6 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
             } else {
                 val nextFx = b.nextFixture(now)
                 if (nextFx != null) item { Reveal(enter.value, 0) { NextMatchCard(b, nextFx, now, onFixture) } }
-                val today = b.todayFixtures(now)
-                if (today.isNotEmpty()) {
-                    item { SectionTitle("مباريات اليوم") }
-                    items(today, key = { it.id }) { fx -> FixtureRow(b, fx, now, onFixture) }
-                }
                 item { Reveal(enter.value, 2) { PrayerStrip(now, next, { goTab("prayer") }) } }
                 if (b.rows.isNotEmpty()) {
                     item { SectionTitle("الترتيب", "الجدول كامل", { goTab("table") }) }
@@ -611,15 +608,6 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                 if (last.isNotEmpty()) {
                     item { SectionTitle("آخر النتائج", "كل النتائج", { goTab("matches") }) }
                     items(last, key = { it.id }) { r -> ResultRow(b, r) {} }
-                }
-                if (remote.news.isNotEmpty()) {
-                    item { SectionTitle("أخبار") }
-                    items(remote.news) { n ->
-                        CardBox {
-                            Text(n.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            if (n.body.isNotEmpty()) { Spacer(Modifier.height(4.dp)); Text(n.body, color = MUTED, fontSize = 12.sp) }
-                        }
-                    }
                 }
             }
         }
@@ -670,7 +658,7 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
             return
         }
         PullRefreshBox(retry, {
-        LazyColumn(Modifier.weight(1f).padding(top = 6.dp), contentPadding = PaddingValues(bottom = 104.dp)) {
+        LazyColumn(Modifier.weight(1f).padding(top = 6.dp), contentPadding = PaddingValues(bottom = 150.dp)) {
             if (tab == 0) {
                 val groups = b.fixtures.groupBy { it.round }.toList().sortedBy { it.first }
                 if (groups.isEmpty()) item { Text("لا توجد مباريات قادمة مسجلة", color = MUTED, modifier = Modifier.padding(16.dp)) }
@@ -707,7 +695,7 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
                 Text(it, color = MUTED, fontSize = 10.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
             }
         }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 104.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 150.dp)) {
             items(b.rows, key = { it.team }) { r ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).glass(18)
                     .clickable { onTeam(r.team) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -815,7 +803,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
     var lead by remember { mutableStateOf(Notify.lead(ctx)) }
     Column(Modifier.fillMaxSize()) {
         Text("المزيد", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 104.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 150.dp)) {
             item {
                 CardBox {
                     Text("تحديث التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -977,30 +965,25 @@ fun AppRoot(act: MainActivity) {
                     }
                 }
             }
-            val adBanner = remember { Ads.bannerView(act) }
-            if (adBanner != null) {
-                Box(Modifier.fillMaxWidth().padding(bottom = 86.dp).height(50.dp)) {
-                    AndroidView(factory = { adBanner }, modifier = Modifier.fillMaxSize())
-                }
-            }
         }
         Box(Modifier.fillMaxSize().drawBehind {
                 if (blurOk) {
                     val m = 12.dp.toPx(); val b = 14.dp.toPx(); val h = 62.dp.toPx(); val r = 30.dp.toPx()
-                    glassLayer.renderEffect = BlurEffect(28f, 28f, TileMode.Clamp)
+                    glassLayer.renderEffect = BlurEffect(14f, 14f, TileMode.Clamp)
                     clipPath(Path().apply { addRoundRect(RoundRect(m, size.height - b - h, size.width - m, size.height - b, CornerRadius(r))) }) {
                         drawLayer(glassLayer)
                     }
                     glassLayer.renderEffect = null
                 }
             }) {
+            val adBanner = remember { Ads.bannerView(act) }
+            if (adBanner != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .padding(horizontal = 12.dp).padding(bottom = 84.dp).height(50.dp)) {
+                AndroidView(factory = { adBanner }, modifier = Modifier.fillMaxSize())
+            }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
                 .height(62.dp)
-                .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(RoundedCornerShape(30.dp))
-                .background(if (blurOk) Color(0x240B0E13) else Color(0xB80B0E13))
-                .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF))))
-                .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
+                .background(Brush.verticalGradient(listOf(Color(0x00000000), Color(0x12000000), Color(0x3A0B0E13))))
                 .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
