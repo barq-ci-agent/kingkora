@@ -903,10 +903,13 @@ fun AppRoot(act: MainActivity) {
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)
-            .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(30.dp)).background(Color(0xFF0B0E13)).border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(30.dp))
-            .padding(horizontal = 4.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(30.dp)
+                .background(Brush.verticalGradient(listOf(Color(0x000B0E13), Color(0xFF0B0E13)))))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x1FFFFFFF)))
+            Row(Modifier.fillMaxWidth().background(Color(0xFF0B0E13))
+                .padding(horizontal = 4.dp).padding(top = 8.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
                 Triple("matches", "المباريات", Icons.Filled.DateRange),
@@ -926,6 +929,7 @@ fun AppRoot(act: MainActivity) {
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, textAlign = TextAlign.Center)
                 }
             }
+        }
         }
     }
 
