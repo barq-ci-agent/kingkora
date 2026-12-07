@@ -2,70 +2,66 @@ package com.kingkora.app
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.startapp.sdk.ads.banner.Banner
-import com.startapp.sdk.adsbase.Ad
 import com.startapp.sdk.adsbase.StartAppAd
 import com.startapp.sdk.adsbase.StartAppSDK
-import com.startapp.sdk.adsbase.adlisteners.AdEventListener
 import com.startapp.sdk.adsbase.adlisteners.VideoListener
 
 /**
- * Start.io (app id in [AdSwitches]). Formats are toggled in their dashboard; the app asks for an
- * interstitial at a natural transition, a banner in a quiet spot, and a rewarded video for points.
+ * Start.io (app id lives in [AdSwitches]).
  *
- * Every call answers: a missing or failed ad never blocks the screen it was attached to.
+ * Only the small, stable part of the SDK is used: init, Banner, StartAppAd.loadAd(AdMode) and
+ * showAd(). No load listener is required, so a slow or empty ad never holds up the screen it is
+ * attached to: the banner simply stays empty and the interstitial is skipped.
  */
 object StartIoAds {
     private fun say(m: String) { try { System.err.println("KKAds: startio " + m) } catch (_: Throwable) {} }
 
     private var started = false
-    private var interReady = false
-    private var loading = false
-    private var rewarded: StartAppAd? = null
+    private var inter: StartAppAd? = null
+    private var requestedAt = 0L
     private var banner: View? = null
 
     fun start(act: Activity) {
         if (!AdSwitches.startIo || started) return
-        started = true
         try {
-            StartAppSDK.init(act, AdSwitches.STARTAPP_APP_ID, false)
+            StartAppSDK.init(act, AdSwitches.STARTAPP_APP_ID)
+            started = true
             say("init ok")
-        } catch (e: Throwable) { started = false; say("init failed: $e") }
+        } catch (e: Throwable) { say("init failed: $e") }
     }
 
-    /** Loads an interstitial ahead of time; safe to call on every screen change. */
+    /** Asks for one interstitial ahead of time. Safe to call on every screen. */
     fun preloadInterstitial(act: Activity) {
-        if (!AdSwitches.startIo || !started || interReady || loading) return
-        loading = true
+        if (!AdSwitches.startIo || !started || inter != null) return
         try {
-            val ad = StartAppAd(act)
-            ad.loadAd(StartAppAd.AdMode.AUTOMATIC, object : AdEventListener {
-                override fun onReceiveAd(a: Ad) { say("interstitial loaded"); loading = false; interReady = true; held = ad }
-                override fun onFailedToReceiveAd(a: Ad) { say("interstitial failed"); loading = false; interReady = false }
-            })
-        } catch (e: Throwable) { loading = false; say("interstitial load threw: $e") }
+            val a = StartAppAd(act)
+            a.loadAd(StartAppAd.AdMode.AUTOMATIC)
+            inter = a
+            requestedAt = System.currentTimeMillis()
+            say("interstitial requested")
+        } catch (e: Throwable) { say("interstitial request failed: $e") }
     }
 
-    private var held: StartAppAd? = null
-
-    /** Shows a loaded interstitial if one is ready, otherwise calls [proceed] at once. */
+    /** Shows a loaded interstitial if one is ready, then lets the caller continue. Never blocks. */
     fun beforeContent(act: Activity, proceed: () -> Unit) {
-        if (!AdSwitches.startIo || !started || !interReady) { preloadInterstitial(act); proceed(); return }
-        val ad = held
-        interReady = false; held = null
-        if (ad == null) { proceed(); return }
-        var done = false
-        val once = { if (!done) { done = true; preloadInterstitial(act); proceed() } }
+        if (!AdSwitches.startIo || !started) { proceed(); return }
+        val a = inter
+        if (a == null || System.currentTimeMillis() - requestedAt < 2_000L) { preloadInterstitial(act); proceed(); return }
+        inter = null
         try {
-            ad.show()
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ once() }, 1_500L)
-        } catch (e: Throwable) { once() }
+            if (a.showAd()) say("interstitial shown") else say("interstitial not ready")
+        } catch (e: Throwable) { say("interstitial show failed: $e") }
+        preloadInterstitial(act)
+        proceed()
     }
 
-    /** Banner view for a quiet spot; null when off, not started, or the SDK refused. */
+    /** Banner view for the quiet spot above the tab bar; null when off or not started. */
     fun bannerView(act: Activity): View? {
         if (!AdSwitches.startIo || !started) return null
         banner?.let { return it }
@@ -78,24 +74,26 @@ object StartIoAds {
         } catch (e: Throwable) { say("banner failed: $e"); null }
     }
 
-    /** Rewarded video for the points screen. The reward is granted only in onVideoCompleted. */
+    /**
+     * Rewarded video for the points screen. The reward is granted only from the SDK's completion
+     * callback; anything else answers false so the caller can carry on.
+     */
     fun showRewarded(act: Activity, onReward: (Boolean) -> Unit) {
         if (!AdSwitches.startIo || !started) { onReward(false); return }
+        var granted = false
+        var answered = false
+        val answer = { ok: Boolean -> if (!answered) { answered = true; onReward(ok) } }
         try {
-            val ad = StartAppAd(act)
-            rewarded = ad
-            var granted = false
-            ad.setVideoListener(object : VideoListener {
+            val a = StartAppAd(act)
+            a.setVideoListener(object : VideoListener {
                 override fun onVideoCompleted() { granted = true; say("rewarded completed") }
             })
-            ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, object : AdEventListener {
-                override fun onReceiveAd(a: Ad) {
-                    try { ad.show() } catch (e: Throwable) { onReward(false) }
-                }
-                override fun onFailedToReceiveAd(a: Ad) { onReward(false) }
-            })
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (!granted) onReward(false) }, 30_000L)
-        } catch (e: Throwable) { say("rewarded failed: $e"); onReward(false) }
+            a.loadAd(StartAppAd.AdMode.REWARDED_VIDEO)
+            Handler(Looper.getMainLooper()).postDelayed({
+                try { a.showAd(); say("rewarded shown") } catch (e: Throwable) { say("rewarded show failed: $e") }
+            }, 2_500L)
+            Handler(Looper.getMainLooper()).postDelayed({ answer(granted) }, 25_000L)
+        } catch (e: Throwable) { say("rewarded failed: $e"); answer(false) }
     }
 
     private fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
