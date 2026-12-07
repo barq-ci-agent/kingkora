@@ -12,6 +12,13 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +30,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +68,7 @@ val CARD = Color(0xFF141B29)
 val MUTED = Color(0xFF94A3B8)
 var ACC by mutableStateOf(Color(0xFF22C55E))
 var CH by mutableStateOf<ChannelMap?>(null)
+var SC by mutableStateOf<List<Scorer>>(emptyList())
 
 object Net {
     var online by mutableStateOf(true)
@@ -312,6 +326,26 @@ fun CardBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
         .clip(RoundedCornerShape(20.dp)).background(CARD).border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(20.dp)).padding(14.dp), content = content)
 }
 
+/** Quiet placeholder while the first feed is still on its way, so the screen never jumps. */
+@Composable
+fun SkeletonCard(h: Int = 96) {
+    val t = rememberInfiniteTransition(label = "skeleton")
+    val a by t.animateFloat(0.05f, 0.14f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).height(h.dp)
+        .clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = a)))
+}
+
+/** A crescent for the prayer tab, drawn so the bar needs no extra icon pack. */
+@Composable
+fun CrescentIcon(tint: Color, size: Int = 21) {
+    Canvas(Modifier.size(size.dp)) {
+        val r = this.size.minDimension / 2f
+        drawCircle(tint, radius = r, center = Offset(this.size.width / 2f, this.size.height / 2f))
+        drawCircle(Color(0xFA0E1420), radius = r * 0.80f,
+            center = Offset(this.size.width / 2f + r * 0.42f, this.size.height / 2f - r * 0.16f))
+    }
+}
+
 @Composable
 fun NextMatchCard(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp))
@@ -420,15 +454,18 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                 Text(remote.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 4.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp))
             }
-            if (b == null) item {
-                CardBox { Text("جاري تحميل بيانات الدوري…", color = MUTED, fontSize = 13.sp) }
+            if (b == null) {
+                item { SkeletonCard(150) }
+                item { SkeletonCard(74) }
+                item { SkeletonCard(120) }
+                item { SkeletonCard(96) }
             } else {
                 val nextFx = b.nextFixture(now)
                 if (nextFx != null) item { NextMatchCard(b, nextFx, now, onFixture) }
                 val today = b.todayFixtures(now)
                 if (today.isNotEmpty()) {
                     item { SectionTitle("مباريات اليوم") }
-                    items(today) { fx -> FixtureRow(b, fx, now, onFixture) }
+                    items(today, key = { it.id }) { fx -> FixtureRow(b, fx, now, onFixture) }
                 }
                 item { PrayerStrip(now, next, { goTab("prayer") }) }
                 if (b.rows.isNotEmpty()) {
@@ -438,7 +475,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                 val last = b.results.take(4)
                 if (last.isNotEmpty()) {
                     item { SectionTitle("آخر النتائج", "كل النتائج", { goTab("matches") }) }
-                    items(last) { r -> ResultRow(b, r) {} }
+                    items(last, key = { it.id }) { r -> ResultRow(b, r) {} }
                 }
                 if (remote.news.isNotEmpty()) {
                     item { SectionTitle("أخبار") }
@@ -481,9 +518,15 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
             }
         }
         if (b == null) {
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("تعذر تحميل بيانات الدوري", color = Color.White)
-                Button(onClick = retry, modifier = Modifier.padding(12.dp)) { Text("إعادة المحاولة") }
+            if (!Net.online) {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("تعذر تحميل بيانات الدوري", color = Color.White)
+                    Button(onClick = retry, modifier = Modifier.padding(12.dp)) { Text("إعادة المحاولة") }
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                    repeat(4) { SkeletonCard(88) }
+                }
             }
             return
         }
@@ -493,14 +536,14 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
                 if (groups.isEmpty()) item { Text("لا توجد مباريات قادمة مسجلة", color = MUTED, modifier = Modifier.padding(16.dp)) }
                 groups.forEach { (round, list) ->
                     item { SectionTitle("الجولة $round") }
-                    items(list) { fx -> FixtureRow(b, fx, now, onFixture) }
+                    items(list, key = { it.id }) { fx -> FixtureRow(b, fx, now, onFixture) }
                 }
             } else {
                 val groups = b.results.groupBy { it.round }.toList().sortedByDescending { it.first }
                 if (groups.isEmpty()) item { Text("لا توجد نتائج بعد", color = MUTED, modifier = Modifier.padding(16.dp)) }
                 groups.forEach { (round, list) ->
                     item { SectionTitle("الجولة $round") }
-                    items(list) { r -> ResultRow(b, r) { onResult(r) } }
+                    items(list, key = { it.id }) { r -> ResultRow(b, r) { onResult(r) } }
                 }
             }
             item { Spacer(Modifier.height(112.dp)) }
@@ -525,7 +568,7 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
             }
         }
         LazyColumn(Modifier.weight(1f)) {
-            items(b.rows) { r ->
+            items(b.rows, key = { it.team }) { r ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
                     .clickable { onTeam(r.team) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
@@ -536,6 +579,17 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
                         Text(it, color = MUTED, fontSize = 11.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
                     }
                     Text("${r.points}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+                }
+            }
+            if (SC.isNotEmpty()) {
+                item { SectionTitle("الهدافون") }
+                items(SC.take(10), key = { it.name }) { sc ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("${sc.goals}", color = ACC, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(28.dp))
+                        Text(sc.name, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (sc.team.isNotEmpty()) Text(sc.team, color = MUTED, fontSize = 11.sp)
+                    }
                 }
             }
             item { Spacer(Modifier.height(112.dp)) }
@@ -702,8 +756,10 @@ fun AppRoot(act: MainActivity) {
             val r = withContext(Dispatchers.IO) { runCatching { Remote.fetch() }.getOrNull() }
             val b = withContext(Dispatchers.IO) { runCatching { BallRepo.load(ctx) }.getOrNull() }
             val ch = withContext(Dispatchers.IO) { runCatching { Channels.fetch(ctx) }.getOrNull() }
+            val sc = withContext(Dispatchers.IO) { runCatching { Scorers.fetch(ctx) }.getOrNull() }
             if (r != null) remote = r
             if (ch != null) CH = ch
+            if (sc != null && sc.isNotEmpty()) SC = sc
             if (b != null) { ball = b; err = false } else if (ball == null) err = true
             withContext(Dispatchers.IO) { runCatching { Prayer.refresh(ctx) } }
             prayerNext = Prayer.next(ctx)
@@ -716,7 +772,10 @@ fun AppRoot(act: MainActivity) {
             delay((wait - (System.currentTimeMillis() - started)).coerceAtLeast(20_000L))
         }
     }
-    LaunchedEffect(Unit) { CH = Channels.best(ctx) }
+    LaunchedEffect(Unit) {
+        CH = Channels.best(ctx)
+        SC = Scorers.best(ctx)
+    }
     LaunchedEffect(Unit) {
         while (true) { now = System.currentTimeMillis(); delay(20_000) }
     }
@@ -740,12 +799,14 @@ fun AppRoot(act: MainActivity) {
                 color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 5.dp))
             Box(Modifier.weight(1f)) {
-                when (tab) {
-                    "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it })
-                    "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
-                    "table" -> TableScreen(ball) { openTeam = it }
-                    "prayer" -> PrayerScreen(act, now)
-                    else -> MoreScreen(act, remote, now)
+                Crossfade(targetState = tab, animationSpec = tween(190), label = "tab") { t ->
+                    when (t) {
+                        "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it })
+                        "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
+                        "table" -> TableScreen(ball) { openTeam = it }
+                        "prayer" -> PrayerScreen(act, now)
+                        else -> MoreScreen(act, remote, now)
+                    }
                 }
             }
         }
@@ -753,13 +814,26 @@ fun AppRoot(act: MainActivity) {
             .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
             .clip(RoundedCornerShape(28.dp)).background(Color(0xFA0E1420)).border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(28.dp))
             .padding(horizontal = 4.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            val tabs = listOf("home" to "الرئيسية", "matches" to "المباريات", "table" to "الترتيب", "prayer" to "الصلاة", "more" to "المزيد")
-            tabs.forEach { pair ->
-                val on = tab == pair.first
-                Text(pair.second, color = if (on) BG else MUTED, fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
-                    maxLines = 1, textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (on) ACC else Color.Transparent)
-                        .clickable { if (tab != pair.first) tab = pair.first }.padding(vertical = 9.dp))
+            val tabs = listOf(
+                Triple("home", "الرئيسية", Icons.Filled.Home),
+                Triple("matches", "المباريات", Icons.Filled.DateRange),
+                Triple("table", "الترتيب", Icons.Filled.List),
+                Triple("prayer", "الصلاة", Icons.Filled.Home),
+                Triple("more", "المزيد", Icons.Filled.MoreVert)
+            )
+            tabs.forEach { t ->
+                val id = t.first
+                val on = tab == id
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) ACC.copy(alpha = 0.14f) else Color.Transparent)
+                    .clickable { if (tab != id) tab = id }.padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (id == "prayer") CrescentIcon(if (on) ACC else MUTED, 20)
+                    else Icon(t.second, contentDescription = t.second, tint = if (on) ACC else MUTED,
+                        modifier = Modifier.size(if (on) 21.dp else 20.dp))
+                    Spacer(Modifier.height(3.dp))
+                    Text(t.second, color = if (on) ACC else MUTED, fontSize = 10.5.sp,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, textAlign = TextAlign.Center)
+                }
             }
         }
     }
