@@ -49,6 +49,8 @@ tapt "الترتيب"; sleep 3; shot 06-table
 tapt "بيراميدز"; sleep 3; shot 07-team-sheet; adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 08-table-scrolled
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1400 540 600 180; done; sleep 2; shot 08b-table-end
+# nudge the list back up so a row actually sits behind the floating bar: proves the glass is see-through
+adb shell input swipe 540 1500 540 1180 300; sleep 2; shot 08c-bar-over-content
 tapt "الصلاة"; sleep 5; shot 09-prayer
 tapt "المزيد"; sleep 3; shot 10-more
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
