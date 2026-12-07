@@ -31,15 +31,17 @@ adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || t
 adb shell am start -n $P/.MainActivity
 sleep 25
 shot 01-home
-adb shell input swipe 540 1600 540 800 350; sleep 2; shot 02-home-scrolled
+tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb shell input keyevent 4; sleep 2
+adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
-tapt "المباريات"; sleep 4; shot 03-matches-fixtures
-tapt "النتائج"; sleep 3; shot 04-matches-results
-tapt "الترتيب"; sleep 3; shot 05-table
-adb shell input swipe 540 1500 540 800 350; sleep 2; shot 06-table-scrolled
-tapt "الصلاة"; sleep 5; shot 07-prayer
-tapt "المزيد"; sleep 3; shot 08-more
-adb shell input swipe 540 1500 540 800 350; sleep 2; shot 09-more-scrolled
-tapt "الرئيسية"; sleep 3; shot 10-home-again
+tapt "المباريات"; sleep 4; shot 04-matches-fixtures
+tapt "النتائج"; sleep 3; shot 05-matches-results
+tapt "الترتيب"; sleep 3; shot 06-table
+tapt "بيراميدز"; sleep 3; shot 07-team-sheet; adb shell input keyevent 4; sleep 2
+adb shell input swipe 540 1500 540 800 350; sleep 2; shot 08-table-scrolled
+tapt "الصلاة"; sleep 5; shot 09-prayer
+tapt "المزيد"; sleep 3; shot 10-more
+adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
+tapt "الرئيسية"; sleep 3; shot 12-home-again
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
