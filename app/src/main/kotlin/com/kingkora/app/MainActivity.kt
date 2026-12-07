@@ -80,6 +80,27 @@ val KKFont = FontFamily(
     Font(R.font.plex_bold, FontWeight.Bold)
 )
 
+/** The same type ramp, every style switched to the app font. */
+val KKTypo: Typography = Typography().let { t ->
+    Typography(
+        displayLarge = t.displayLarge.copy(fontFamily = KKFont),
+        displayMedium = t.displayMedium.copy(fontFamily = KKFont),
+        displaySmall = t.displaySmall.copy(fontFamily = KKFont),
+        headlineLarge = t.headlineLarge.copy(fontFamily = KKFont),
+        headlineMedium = t.headlineMedium.copy(fontFamily = KKFont),
+        headlineSmall = t.headlineSmall.copy(fontFamily = KKFont),
+        titleLarge = t.titleLarge.copy(fontFamily = KKFont),
+        titleMedium = t.titleMedium.copy(fontFamily = KKFont),
+        titleSmall = t.titleSmall.copy(fontFamily = KKFont),
+        bodyLarge = t.bodyLarge.copy(fontFamily = KKFont),
+        bodyMedium = t.bodyMedium.copy(fontFamily = KKFont),
+        bodySmall = t.bodySmall.copy(fontFamily = KKFont),
+        labelLarge = t.labelLarge.copy(fontFamily = KKFont),
+        labelMedium = t.labelMedium.copy(fontFamily = KKFont),
+        labelSmall = t.labelSmall.copy(fontFamily = KKFont)
+    )
+}
+
 /** iOS-style glass surface: faint translucent fill, hairline edge, generous rounded corners. */
 fun Modifier.glass(radius: Int = 24, fill: Float = 0.07f): Modifier = this
     .clip(RoundedCornerShape(radius.dp))
@@ -168,7 +189,7 @@ class MainActivity : ComponentActivity() {
                 LocalDensity provides if (TvMode.on) Density(ld.density * 1.2f, ld.fontScale) else ld
             ) {
                 MaterialTheme(colorScheme = darkColorScheme(primary = ACC, background = BG, surface = CARD, onBackground = Color.White),
-                    typography = Typography(defaultFontFamily = KKFont)) {
+                    typography = KKTypo) {
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0C1016), Color(0xFF121821), Color(0xFF05070A))))) {
                         AppRoot(this@MainActivity)
                         dlProgress?.let { pr ->
