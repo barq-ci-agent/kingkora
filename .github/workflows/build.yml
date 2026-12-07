@@ -95,7 +95,8 @@ jobs:
           cp "${{ runner.temp }}/dist/kingkora.apk" "${{ runner.temp }}/kingkora-${VC}.apk"
           cp "${{ runner.temp }}/dist/kingkora-tv.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk"
           gh release upload "v${VN}" "${{ runner.temp }}/kingkora-${VC}.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk" --clobber
-          printf '{"versionCode":%s,"versionName":"%s","url":"%s/kingkora-%s.apk","tvUrl":"%s/kingkora-tv-%s.apk","tvVersionCode":%s,"pcUrl":"%s/kingkora-setup.exe","pcVersion":"%s"}\n' "$VC" "$VN" "$REL" "$VC" "$REL" "$VC" "$VC" "$BASE_URL" "$VN" > version.json
+          # No PC fields: the desktop build ships on its own schedule, so version.json never claims one.
+          printf '{"versionCode":%s,"versionName":"%s","url":"%s/kingkora-%s.apk","tvUrl":"%s/kingkora-tv-%s.apk","tvVersionCode":%s}\n' "$VC" "$VN" "$REL" "$VC" "$REL" "$VC" "$VC" > version.json
           python3 - <<'PYEOF'
           import json, datetime
           v = json.load(open('version.json'))
@@ -106,7 +107,8 @@ jobs:
           if isinstance(a, dict):
               ap = a.get('app') if isinstance(a.get('app'), dict) else {}
               ap.update({'versionCode': v['versionCode'], 'versionName': v['versionName'], 'url': v['url'], 'tvUrl': v['tvUrl'],
-                         'tvVersionCode': v['tvVersionCode'], 'pcUrl': v['pcUrl'], 'pcVersion': v['pcVersion']})
+                         'tvVersionCode': v['tvVersionCode']})
+              ap.pop('pcUrl', None); ap.pop('pcVersion', None)
               a['app'] = ap
               a['updatedAt'] = datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.000Z')
               json.dump(a, open('app.json', 'w'), ensure_ascii=False, indent=1)
