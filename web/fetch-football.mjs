@@ -120,8 +120,9 @@ async function main() {
   }
   // A fresh feed has no history yet: pull the whole season once so the table is complete.
   const fresh = !(old.matches || []).length;
-  const from = Number(process.env.KK_FROM || (fresh ? 1 : Math.max(1, nextRound - 2)));
-  const to = Number(process.env.KK_TO || (fresh ? ROUNDS_TOTAL : Math.min(ROUNDS_TOTAL, nextRound + 4)));
+  // Six rounds either side keeps the whole season filling in quickly without hammering the free key.
+  const from = Number(process.env.KK_FROM || (fresh ? 1 : Math.max(1, nextRound - 6)));
+  const to = Number(process.env.KK_TO || (fresh ? ROUNDS_TOTAL : Math.min(ROUNDS_TOTAL, nextRound + 6)));
 
   const report = [];
   for (let r = from; r <= to; r++) {

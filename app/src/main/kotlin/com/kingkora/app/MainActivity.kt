@@ -12,14 +12,17 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +54,7 @@ val BG = Color(0xFF0B0F17)
 val CARD = Color(0xFF141B29)
 val MUTED = Color(0xFF94A3B8)
 var ACC by mutableStateOf(Color(0xFF22C55E))
+var CH by mutableStateOf<ChannelMap?>(null)
 
 object Net {
     var online by mutableStateOf(true)
@@ -272,12 +276,26 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun TeamBadge(name: String, color: String, size: Int = 42) {
+    val ctx = LocalContext.current
+    val crest = remember(name, size) { Crests.of(ctx, name) }
+    if (crest != null) {
+        Image(crest, contentDescription = name, modifier = Modifier.size(size.dp))
+        return
+    }
     val c = try { Color(android.graphics.Color.parseColor(color)) } catch (e: Exception) { Color(0xFF475569) }
     val core = name.trim().removePrefix("ال").trim().ifEmpty { name.trim() }
     val letters = core.take(2)
     Box(Modifier.size(size.dp).clip(CircleShape).background(c.copy(alpha = 0.22f)).border(1.5.dp, c.copy(alpha = 0.7f), CircleShape), contentAlignment = Alignment.Center) {
         Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 3.2f).sp)
     }
+}
+
+/** "القناة: أون سبورت" — the name only. The app never streams or links to a broadcast. */
+@Composable
+fun ChannelLine(id: String, home: String, away: String, size: Int = 10) {
+    val ch = CH?.of(id, home, away) ?: return
+    if (ch.isEmpty()) return
+    Text("القناة: $ch", color = MUTED, fontSize = size.sp)
 }
 
 @Composable
@@ -312,6 +330,7 @@ fun NextMatchCard(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
                 Text(timeLabel(fx.ts), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                 Text(dayLabel(fx.ts), color = Color(0xCCFFFFFF), fontSize = 12.sp)
                 Text(countdown(fx.ts - now), color = ACC, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                ChannelLine(fx.id, fx.home, fx.away, 11)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 TeamBadge(b.team(fx.away).name, b.team(fx.away).color, 54)
@@ -343,6 +362,8 @@ fun FixtureRow(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
                 Spacer(Modifier.width(8.dp))
                 Text(b.team(fx.away).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            Spacer(Modifier.height(6.dp))
+            ChannelLine(fx.id, fx.home, fx.away, 10)
         }
     }
 }
@@ -392,6 +413,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text("كينج كورة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 12.sp)
+            if (b != null && b.at > 0) Text("آخر تحديث: " + shortDay(b.at) + " · " + timeLabel(b.at), color = MUTED, fontSize = 10.sp)
         }
         LazyColumn(Modifier.weight(1f)) {
             if (remote.notice.isNotEmpty()) item {
@@ -487,7 +509,7 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
 }
 
 @Composable
-fun TableScreen(b: Ball?) {
+fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Text("الترتيب", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
         if (b == null || b.rows.isEmpty()) {
@@ -504,8 +526,8 @@ fun TableScreen(b: Ball?) {
         }
         LazyColumn(Modifier.weight(1f)) {
             items(b.rows) { r ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
+                    .clickable { onTeam(r.team) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
                     TeamBadge(b.team(r.team).name, b.team(r.team).color, 24)
                     Spacer(Modifier.width(8.dp))
@@ -670,6 +692,7 @@ fun AppRoot(act: MainActivity) {
     var openFx by remember { mutableStateOf<Fx?>(null) }
     var openRs by remember { mutableStateOf<Rs?>(null) }
     var prayerNext by remember { mutableStateOf(Prayer.next(ctx)) }
+    var openTeam by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(reload, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
@@ -678,15 +701,22 @@ fun AppRoot(act: MainActivity) {
             val started = System.currentTimeMillis()
             val r = withContext(Dispatchers.IO) { runCatching { Remote.fetch() }.getOrNull() }
             val b = withContext(Dispatchers.IO) { runCatching { BallRepo.load(ctx) }.getOrNull() }
+            val ch = withContext(Dispatchers.IO) { runCatching { Channels.fetch(ctx) }.getOrNull() }
             if (r != null) remote = r
+            if (ch != null) CH = ch
             if (b != null) { ball = b; err = false } else if (ball == null) err = true
             withContext(Dispatchers.IO) { runCatching { Prayer.refresh(ctx) } }
             prayerNext = Prayer.next(ctx)
             if (n % 5 == 0 && act.update == null && act.dlProgress == null) act.checkUpdate(false)
             n++
-            delay((120_000L - (System.currentTimeMillis() - started)).coerceAtLeast(15_000L))
+            // A kick-off within three hours either way is worth a fast poll; otherwise ten minutes is plenty.
+            val soon = System.currentTimeMillis()
+            val nearKickOff = ball?.fixtures?.any { it.ts > soon - 3 * 3600_000L && it.ts < soon + 3 * 3600_000L } == true
+            val wait = if (nearKickOff) 120_000L else 600_000L
+            delay((wait - (System.currentTimeMillis() - started)).coerceAtLeast(20_000L))
         }
     }
+    LaunchedEffect(Unit) { CH = Channels.best(ctx) }
     LaunchedEffect(Unit) {
         while (true) { now = System.currentTimeMillis(); delay(20_000) }
     }
@@ -698,6 +728,7 @@ fun AppRoot(act: MainActivity) {
         when {
             openFx != null -> openFx = null
             openRs != null -> openRs = null
+            openTeam != null -> openTeam = null
             tab != "home" -> tab = "home"
             else -> confirmExit = true
         }
@@ -712,7 +743,7 @@ fun AppRoot(act: MainActivity) {
                 when (tab) {
                     "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it })
                     "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
-                    "table" -> TableScreen(ball)
+                    "table" -> TableScreen(ball) { openTeam = it }
                     "prayer" -> PrayerScreen(act, now)
                     else -> MoreScreen(act, remote, now)
                 }
@@ -744,6 +775,7 @@ fun AppRoot(act: MainActivity) {
                     Text(dayLabel(fx.ts) + " - " + timeLabel(fx.ts), color = MUTED, fontSize = 12.sp)
                     Text("التوقيت بتوقيت القاهرة", color = MUTED, fontSize = 11.sp)
                     if (fx.venue.isNotEmpty()) Text(fx.venue, color = MUTED, fontSize = 12.sp)
+                    ChannelLine(fx.id, fx.home, fx.away, 12)
                 }
             },
             confirmButton = { TextButton(onClick = { openFx = null }) { Text("تمام", color = ACC) } }
@@ -758,6 +790,10 @@ fun AppRoot(act: MainActivity) {
             confirmButton = { TextButton(onClick = { openRs = null }) { Text("تمام", color = ACC) } }
         )
     }
+    openTeam?.let { name ->
+        val b = ball
+        if (b != null) TeamSheet(b, name) { openTeam = null } else openTeam = null
+    }
     if (confirmExit) {
         AlertDialog(
             onDismissRequest = { confirmExit = false },
@@ -767,4 +803,81 @@ fun AppRoot(act: MainActivity) {
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("خليك", color = MUTED) } }
         )
     }
+}
+
+/** Everything the feed knows about one club: table row, home/away split, form, and its matches. */
+@Composable
+fun TeamSheet(b: Ball, name: String, onClose: () -> Unit) {
+    val t = b.team(name)
+    val row = b.rows.firstOrNull { it.team == name }
+    val mine = b.results.filter { it.home == name || it.away == name }
+    val upcoming = b.fixtures.filter { it.home == name || it.away == name }
+
+    fun record(list: List<Rs>): Triple<Int, Int, Int> {
+        var w = 0; var d = 0; var l = 0
+        list.forEach { r ->
+            val h = r.home == name
+            val gf = if (h) r.hs else r.aws
+            val ga = if (h) r.aws else r.hs
+            if (gf > ga) w++ else if (gf == ga) d++ else l++
+        }
+        return Triple(w, d, l)
+    }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TeamBadge(name, t.color, 36)
+                Spacer(Modifier.width(10.dp))
+                Text(name, fontSize = 16.sp)
+            }
+        },
+        text = {
+            Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
+                if (row != null) {
+                    Text("المركز ${row.rank} · ${row.points} نقطة من ${row.played} ماتش", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    Text("فوز ${row.win} · تعادل ${row.draw} · خسارة ${row.loss}", color = MUTED, fontSize = 12.sp)
+                    Text("سجل ${row.gf} · دخل عليه ${row.ga} · الفارق ${row.gd}", color = MUTED, fontSize = 12.sp)
+                    val home = mine.filter { it.home == name }
+                    val away = mine.filter { it.away == name }
+                    val (hw, hd, hl) = record(home)
+                    val (aw, ad, al) = record(away)
+                    Spacer(Modifier.height(6.dp))
+                    Text("على أرضه: ${home.size} ماتش · $hw فوز · $hd تعادل · $hl خسارة", color = MUTED, fontSize = 12.sp)
+                    Text("بره أرضه: ${away.size} ماتش · $aw فوز · $ad تعادل · $al خسارة", color = MUTED, fontSize = 12.sp)
+                    val form = mine.sortedByDescending { it.ts }.take(5).map { r ->
+                        val h = r.home == name
+                        val gf = if (h) r.hs else r.aws
+                        val ga = if (h) r.aws else r.hs
+                        if (gf > ga) "ف" else if (gf == ga) "ت" else "خ"
+                    }
+                    if (form.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text("آخر ٥ ماتشات: " + form.joinToString(" "), color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    Text("مفيش جدول للفريق ده لسه", color = MUTED, fontSize = 12.sp)
+                }
+                if (upcoming.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text("الماتشات الجاية", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    upcoming.take(4).forEach { fx ->
+                        val other = if (fx.home == name) fx.away else fx.home
+                        val where = if (fx.home == name) "ضد" else "بره"
+                        Text("$where ${b.team(other).name} · ${shortDay(fx.ts)} · ${timeLabel(fx.ts)}", color = MUTED, fontSize = 12.sp)
+                    }
+                }
+                if (mine.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text("آخر النتائج", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    mine.sortedByDescending { it.ts }.take(5).forEach { r ->
+                        Text("${b.team(r.home).name} ${r.hs} - ${r.aws} ${b.team(r.away).name} · ${shortDay(r.ts)}", color = MUTED, fontSize = 12.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("تمام", color = ACC) } }
+    )
 }

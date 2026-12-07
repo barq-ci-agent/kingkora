@@ -9,7 +9,7 @@ on:
         description: 'last round to fetch'
         required: false
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/10 * * * *'
 permissions:
   contents: write
 concurrency:
