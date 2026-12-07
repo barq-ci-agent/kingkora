@@ -7,8 +7,18 @@ val ADS_LIVE: Boolean get() = BuildConfig.DEMO
 val APP_JSON_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2FwcC5qc29u")
 val REMOTE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3JlbW90ZS5qc29u")
 val NEWS_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L25ld3MuanNvbg==")
+val MEDIA_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L21lZGlhLmpzb24=")
 
 data class NewsItem(val title: String, val body: String)
+
+/** One row in the movies, series or channels sections. The link always goes to the source, never a copy. */
+data class MediaItem(val title: String, val sub: String, val url: String)
+
+data class Media(
+    val movies: List<MediaItem> = emptyList(),
+    val series: List<MediaItem> = emptyList(),
+    val channels: List<MediaItem> = emptyList()
+)
 
 /** Remote-controlled settings. Edit app.json / remote.json on the site and the app applies it on next open. */
 data class Remote(
@@ -24,7 +34,8 @@ data class Remote(
     val adsRewardedId: String = "",
     val adsGapSec: Int = 180,
     val notices: List<RemoteNotice> = emptyList(),
-    val news: List<NewsItem> = emptyList()
+    val news: List<NewsItem> = emptyList(),
+    val media: Media = Media()
 ) {
     fun t(k: String, d: String) = texts[k]?.takeIf { it.isNotEmpty() } ?: d
 
@@ -126,3 +137,20 @@ fun loadNews(): List<NewsItem> = try {
     }
     out
 } catch (e: Throwable) { emptyList() }
+
+/** Films, series and channels from the site's media.json, so the lists change without a new build. */
+fun loadMedia(): Media = try {
+    val j = JSONObject(http(MEDIA_URL, "KingKora/3.0"))
+    fun rows(key: String): List<MediaItem> {
+        val a = j.optJSONArray(key) ?: return emptyList()
+        val out = ArrayList<MediaItem>()
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            val t = o.optString("title", "").trim()
+            val u = o.optString("url", "").trim()
+            if (t.isNotEmpty() && u.isNotEmpty()) out.add(MediaItem(t, o.optString("sub", "").trim(), u))
+        }
+        return out
+    }
+    Media(rows("movies"), rows("series"), rows("channels"))
+} catch (e: Throwable) { Media() }

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -234,7 +235,7 @@ class MainActivity : ComponentActivity() {
                         dlProgress?.let { pr ->
                             AlertDialog(
                                 onDismissRequest = {},
-                                title = { Text("تحديث كينج كورة") },
+                                title = { Text("تحديث كينج") },
                                 text = { Column {
                                     Text(dlMsg)
                                     Spacer(Modifier.height(12.dp))
@@ -248,7 +249,7 @@ class MainActivity : ComponentActivity() {
                             AlertDialog(
                                 onDismissRequest = { update = null },
                                 title = { Text("تحديث جديد") },
-                                text = { Text(if (dlMsg.startsWith("تعذر")) dlMsg else "يتوفر إصدار جديد من كينج كورة. سيتم تحميله وتثبيته داخل التطبيق.") },
+                                text = { Text(if (dlMsg.startsWith("تعذر")) dlMsg else "يتوفر إصدار جديد من كينج. سيتم تحميله وتثبيته داخل التطبيق.") },
                                 confirmButton = { TextButton(onClick = { download(u.second); update = null }) { Text("تحميل وتثبيت") } },
                                 dismissButton = { TextButton(onClick = { update = null }) { Text("لاحقًا") } }
                             )
@@ -363,7 +364,7 @@ class MainActivity : ComponentActivity() {
 
     fun share(text: String) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, "كينج كورة").putExtra(Intent.EXTRA_TEXT, text)
+            .putExtra(Intent.EXTRA_SUBJECT, "كينج").putExtra(Intent.EXTRA_TEXT, text)
         startActivity(Intent.createChooser(i, "مشاركة عبر"))
     }
 }
@@ -580,7 +581,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text("كينج كورة", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("كينج", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 11.sp)
             }
             if (b != null && b.at > 0) Text(timeLabel(b.at), color = MUTED, fontSize = 10.sp, modifier = Modifier.padding(bottom = 2.dp))
@@ -913,7 +914,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
             item {
                 CardBox {
                     Text("مشاركة التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
-                        .clickable { act.share("كينج كورة - متابعة الدوري المصري الممتاز: https://kingkora-app.pages.dev") }.padding(vertical = 6.dp))
+                        .clickable { act.share("كينج - كورة وأفلام ومسلسلات وقنوات: https://kingkora-app.pages.dev") }.padding(vertical = 6.dp))
                     Text("الموقع", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
                         .clickable { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kingkora-app.pages.dev"))) }.padding(vertical = 6.dp))
                     Text("إشعار تجريبي", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
@@ -924,7 +925,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
                 CardBox {
                     Text("عن التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
-                    Text("كينج كورة لمتابعة الدوري المصري الممتاز: المباريات والنتائج والترتيب ومواقيت الصلاة. التطبيق غير رسمي وغير تابع للاتحاد المصري لكرة القدم أو لأي نادي.",
+                    Text("كينج: كورة وأفلام ومسلسلات وقنوات. قسم الكورة غير رسمي وغير تابع للاتحاد المصري لكرة القدم أو لأي نادي، والأفلام والمسلسلات والقنوات بتتفتح من مصادرها الرسمية.",
                         color = MUTED, fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
                     Text("بيانات المباريات: TheSportsDB · مواقيت الصلاة: Aladhan", color = MUTED, fontSize = 11.sp)
@@ -960,8 +961,9 @@ fun AppRoot(act: MainActivity) {
             val ch = withContext(Dispatchers.IO) { runCatching { Channels.fetch(ctx) }.getOrNull() }
             val sc = withContext(Dispatchers.IO) { runCatching { Scorers.fetch(ctx) }.getOrNull() }
             val nw = withContext(Dispatchers.IO) { runCatching { loadNews() }.getOrNull() }
+            val md = withContext(Dispatchers.IO) { runCatching { loadMedia() }.getOrNull() }
             withContext(Dispatchers.IO) { runCatching { Api.refresh(ctx) } }
-            if (r != null) remote = if (nw != null) r.copy(news = nw) else r
+            if (r != null) remote = r.copy(news = nw ?: r.news, media = md ?: r.media)
             if (ch != null) CH = ch
             if (sc != null && sc.isNotEmpty()) SC = sc
             if (b != null) { ball = b; err = false } else if (ball == null) err = true
@@ -1028,7 +1030,7 @@ fun AppRoot(act: MainActivity) {
                 AnimatedContent(
                     targetState = tab,
                     transitionSpec = {
-                        val order = listOf("home", "matches", "table", "prayer", "more")
+                        val order = listOf("home", "movies", "series", "channels", "more")
                         val dir = if (order.indexOf(targetState) > order.indexOf(initialState)) 1 else -1
                         val sp = spring<IntOffset>(dampingRatio = 0.9f, stiffness = 780f)
                         (fadeIn(tween(210)) + slideInHorizontally(sp) { w -> dir * (w / 12) })
@@ -1041,6 +1043,12 @@ fun AppRoot(act: MainActivity) {
                         "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
                         "table" -> TableScreen(ball) { openTeam = it }
                         "prayer" -> PrayerScreen(act, now)
+                        "movies" -> MediaScreen("الأفلام", "أفلام ملكية عامة ومرخّصة، بتتفتح من مصدرها",
+                            remote.media.movies, "بنحضّر أول دفعة أفلام ملكية عامة من أرشيف الإنترنت. هتنزل هنا أول ما تجهز.") { openUrl(act, it) }
+                        "series" -> MediaScreen("المسلسلات", "مسلسلات ملكية عامة، بتتفتح من مصدرها",
+                            remote.media.series, "بنحضّر أول دفعة مسلسلات ملكية عامة. هتنزل هنا أول ما تجهز.") { openUrl(act, it) }
+                        "channels" -> MediaScreen("القنوات", "قنوات مفتوحة رسمية، بتتفتح من مصدرها",
+                            remote.media.channels, "بنحضّر قائمة القنوات المفتوحة الرسمية. هتنزل هنا أول ما تجهز.") { openUrl(act, it) }
                         else -> MoreScreen(act, remote, now) { newsOpen = true }
                     }
                 }
@@ -1068,17 +1076,18 @@ fun AppRoot(act: MainActivity) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
-                Triple("matches", "المباريات", Icons.Filled.DateRange),
-                Triple("table", "الترتيب", Icons.Filled.List),
-                Triple("prayer", "الصلاة", Icons.Filled.Home),
+                Triple("movies", "الأفلام", Icons.Filled.PlayArrow),
+                Triple("series", "المسلسلات", Icons.Filled.List),
+                Triple("channels", "القنوات", Icons.Filled.MoreVert),
                 Triple("more", "المزيد", Icons.Filled.MoreVert)
             )
             tabs.forEach { t ->
                 val id = t.first
-                val on = tab == id
+                val on = tab == id || (id == "home" && (tab == "matches" || tab == "table" || tab == "prayer"))
                 Column(Modifier.weight(1f).clickable { if (tab != id) { hap.performHapticFeedback(HapticFeedbackType.TextHandleMove); tab = id } }.padding(vertical = 3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     if (id == "prayer") CrescentIcon(if (on) ACC else IOS_GRAY, 22)
+                    else if (id == "channels") TvIcon(if (on) ACC else IOS_GRAY, 22)
                     else Icon(t.third, contentDescription = t.second, tint = if (on) ACC else IOS_GRAY, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.height(4.dp))
                     Text(t.second, color = if (on) ACC else IOS_GRAY, fontSize = 10.sp,
@@ -1129,7 +1138,7 @@ fun AppRoot(act: MainActivity) {
     if (confirmExit) {
         AlertDialog(
             onDismissRequest = { confirmExit = false },
-            title = { Text("تقفل كينج كورة؟") },
+            title = { Text("تقفل كينج؟") },
             text = { Text("اضغط خروج عشان تقفل التطبيق.") },
             confirmButton = { TextButton(onClick = { confirmExit = false; act.finish() }) { Text("خروج", color = ACC) } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("خليك", color = MUTED) } }
@@ -1261,7 +1270,60 @@ fun SplashScreen() {
                         start = Offset(sweep.value * 320f, 0f), end = Offset(sweep.value * 320f + 140f, 140f))))
             }
         }
-        Text("كينج كورة", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+        Text("كينج", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = a.value; translationY = 96f * sc.value })
+    }
+}
+
+/** Opens a film, series or channel at its own source in the browser. Nothing is re-hosted here. */
+fun openUrl(act: android.app.Activity, url: String) {
+    try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) {}
+}
+
+@Composable
+fun TvIcon(tint: Color, size: Int = 22) {
+    Canvas(Modifier.size(size.dp)) {
+        val w = this.size.width
+        val h = this.size.height
+        val sw = w * 0.09f
+        drawRoundRect(color = tint, topLeft = Offset(w * 0.06f, h * 0.24f),
+            size = androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.56f),
+            cornerRadius = CornerRadius(w * 0.15f, w * 0.15f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = sw))
+        drawLine(color = tint, start = Offset(w * 0.32f, h * 0.10f), end = Offset(w * 0.68f, h * 0.10f), strokeWidth = sw)
+        drawLine(color = tint, start = Offset(w * 0.36f, h * 0.86f), end = Offset(w * 0.64f, h * 0.86f), strokeWidth = sw)
+    }
+}
+
+/** One list screen for films, series and channels: same shape, different source. */
+@Composable
+fun MediaScreen(title: String, sub: String, items: List<MediaItem>, empty: String, onOpen: (String) -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Text(title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
+        Text(sub, color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 0.dp))
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 10.dp, bottom = 150.dp)) {
+            if (items.isEmpty()) {
+                item {
+                    CardBox {
+                        Text("لسه فاضي", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(6.dp))
+                        Text(empty, color = MUTED, fontSize = 12.sp)
+                    }
+                }
+            } else {
+                items(items) { mi ->
+                    CardBox(Modifier.clickable { onOpen(mi.url) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(mi.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                if (mi.sub.isNotEmpty()) { Spacer(Modifier.height(3.dp)); Text(mi.sub, color = MUTED, fontSize = 11.sp) }
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text("افتح", color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
