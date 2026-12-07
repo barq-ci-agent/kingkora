@@ -206,9 +206,10 @@ function newsList(cat,n){
   const c=(NEWS&&NEWS.categories&&NEWS.categories[cat])||[];
   return c.slice(0,n||99);
 }
+const prettySrc=s=>{s=String(s||'');s=s.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'').replace(/\/.*$/,'');return s};
 function newsCard(n){
   return `<a class="nw" href="${esc(n.url)}" target="_blank" rel="noopener"><div class="nt">${esc(n.title)}</div>
-    <div class="nm">${esc(n.source||'')}${n.ts?' · '+fmtRel(n.ts):''}</div></a>`;
+    <div class="nm">${esc(prettySrc(n.source))}${n.ts?' · '+fmtRel(n.ts):''}</div></a>`;
 }
 function renderNews(){
   const box=document.getElementById('newsBody'); if(!box) return;
