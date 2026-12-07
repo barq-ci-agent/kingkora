@@ -1,8 +1,8 @@
 {
   "app": {
-    "version": "3.2.0",
-    "versionCode": 27,
-    "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.2.0/kingkora-27.apk",
+    "version": "3.2.1",
+    "versionCode": 28,
+    "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.2.1/kingkora-28.apk",
     "size": "4.7 ميجا",
     "updated": "2026-12-07"
   },
