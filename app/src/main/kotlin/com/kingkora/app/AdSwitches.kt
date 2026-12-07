@@ -12,7 +12,7 @@ package com.kingkora.app
 object AdSwitches {
     var levelPlay = true          // Unity LevelPlay mediation (already in the build)
     var startIo = true            // Start.io direct SDK
-    var admob = true             // AdMob direct SDK (Google's test unit until a real one is dropped in)
+    var admob = false            // AdMob: code kept behind a flag. Google's policy requires a listed store, so it stays off.
     var inmobi = false            // InMobi direct SDK, test mode forced by InMobi until a store listing exists
 
     // Google's public test banner unit: renders immediately, earns nothing. Replace with the real unit id.
