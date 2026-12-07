@@ -23,13 +23,15 @@ if hits:
     print(max(hits,key=lambda p:p[1])[0], max(hits,key=lambda p:p[1])[1])
 PYX
 }
-tapt(){ dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; sleep 2; else echo "tapt: '$1' not found" >> shots-ui/tap-misses.txt; fi }
+ensure(){ adb shell dumpsys activity activities 2>/dev/null | grep -q "com.kingkora.app" || { adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 1; }; }
+tapt(){ ensure; dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; sleep 2; else echo "tapt: '$1' not found" >> shots-ui/tap-misses.txt; fi }
 
 adb shell pm clear com.kingkora.app >/dev/null 2>&1 || true
 adb install -r kingkora.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 adb shell am start -n $P/.MainActivity
 sleep 25
+shot 00b-ad-wait
 shot 01-home
 tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
@@ -47,3 +49,4 @@ adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
 tapt "الرئيسية"; sleep 3; shot 12-home-again
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
+adb logcat -d -v time 2>/dev/null | grep -iE "KKAds|startapp|StartAppAd|Banner" > shots-ui/logcat-ads.txt 2>/dev/null || true
