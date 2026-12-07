@@ -17,9 +17,10 @@ object Ads {
 
     /** Banner for the quiet spot above the tab bar: Start.io first, LevelPlay as the fallback. */
     fun bannerView(act: Activity): View? {
-        val a = if (AdSwitches.startIo) StartIoAds.bannerView(act) else null
+        // LevelPlay's mediated banner has live ad units, so it goes first; Start.io is the fallback.
+        val a = if (AdSwitches.levelPlay) try { AdsManager.bannerView(act) } catch (_: Throwable) { null } else null
         if (a != null) return a
-        return if (AdSwitches.levelPlay) try { AdsManager.bannerView(act) } catch (_: Throwable) { null } else null
+        return if (AdSwitches.startIo) StartIoAds.bannerView(act) else null
     }
 
     /** Interstitial at a natural transition. Always calls [proceed]. */
