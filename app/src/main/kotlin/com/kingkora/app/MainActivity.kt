@@ -922,8 +922,8 @@ fun AppRoot(act: MainActivity) {
         }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
             .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(30.dp)).background(Color(0xE30B0E13))
-            .background(Brush.verticalGradient(listOf(Color(0x1AFFFFFF), Color(0x08FFFFFF), Color(0x00FFFFFF))))
+            .clip(RoundedCornerShape(30.dp)).background(Color(0xF50B0E13))
+            .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF))))
             .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
             .padding(horizontal = 4.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
