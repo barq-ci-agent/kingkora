@@ -1,10 +1,10 @@
 {
   "app": {
-    "version": "2.6.2",
-    "versionCode": 16,
-    "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.2/kingkora-262.apk",
-    "size": "2.3 ميجا",
-    "updated": "2026-12-06"
+    "version": "3.0.0",
+    "versionCode": 18,
+    "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-18.apk",
+    "size": "3.4 ميجا",
+    "updated": "2026-12-07"
   },
   "platforms": [
     {
@@ -12,24 +12,24 @@
       "name": "أندرويد",
       "sub": "موبايل وتابلت",
       "icon": "🤖",
-      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.2/kingkora-262.apk",
-      "version": "2.6.2",
-      "size": "2.3 ميجا",
-      "code": 16,
+      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-18.apk",
+      "version": "3.0.0",
+      "size": "3.4 ميجا",
+      "code": 18,
       "enabled": true,
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "id": "tv",
       "name": "شاشات",
       "sub": "Android TV",
       "icon": "📺",
-      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.6.2/kingkora-tv-262.apk",
-      "version": "2.6.2",
-      "size": "2.3 ميجا",
-      "code": 16,
+      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-tv-18.apk",
+      "version": "3.0.0",
+      "size": "3.4 ميجا",
+      "code": 18,
       "enabled": true,
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "id": "pc",
