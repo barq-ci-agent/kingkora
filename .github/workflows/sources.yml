@@ -18,11 +18,13 @@ jobs:
         run: |
           KK_SITE=https://barq-ci-agent.github.io/kingkora node web/fetch-sources.mjs > pages/feed.json.new
           mv pages/feed.json.new pages/feed.json
+      - name: Fetch football news
+        run: node web/fetch-news.mjs > pages/news.json.new && mv pages/news.json.new pages/news.json
       - name: Publish
         run: |
           cd pages
           git config user.name ci
           git config user.email ci@users.noreply.github.com
-          git add feed.json
+          git add feed.json news.json
           git commit -qm "feed" || exit 0
           git push origin gh-pages
