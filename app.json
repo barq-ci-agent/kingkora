@@ -7,9 +7,7 @@
   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-18.apk",
   "tvUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-tv-18.apk",
   "tvVersionCode": 18,
-  "pcUrl": "https://kingkora-app.pages.dev/kingkora-setup.exe",
-  "pcVersion": "3.0.0",
-  "size": "2.3 ميجا",
+  "size": "3.4 ميجا",
   "forceUpdate": false,
   "changelog": ""
  },
