@@ -26,6 +26,12 @@ PYX
 ensure(){ adb shell dumpsys activity activities 2>/dev/null | grep -q "com.kingkora.app" || { adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 1; }; }
 tapt(){ ensure; dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; sleep 2; else echo "tapt: '$1' not found" >> shots-ui/tap-misses.txt; fi }
 
+tabtap(){ # 1 home, 2 movies, 3 series, 4 channels, 5 more - fixed spots on the floating bar
+  ensure
+  case "$1" in home) X=972;; movies) X=756;; series) X=540;; channels) X=324;; more) X=108;; esac
+  adb shell input tap $X 2217
+  sleep 3
+}
 adb shell pm clear com.kingkora.app >/dev/null 2>&1 || true
 adb install -r kingkora.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
@@ -43,26 +49,26 @@ tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb she
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
 (adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
-tapt "الأفلام"; sleep 4; shot 14-movies
+tabtap movies; sleep 4; shot 14-movies
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 14c-movies-end
-tapt "المسلسلات"; sleep 4; shot 15-series
+tabtap series; sleep 4; shot 15-series
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 15b-series-end
-tapt "القنوات"; sleep 4; shot 16-channels
+tabtap channels; sleep 4; shot 16-channels
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 16b-channels-end
-tapt "الرئيسية"; sleep 3; shot 12-home-again
+tabtap home; sleep 3; shot 12-home-again
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 12b-home-end
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1500 120; done; sleep 2
 tapt "الجدول كامل"; sleep 4; shot 06-table
 tapt "بيراميدز"; sleep 3; shot 07-team-sheet; adb shell input keyevent 4; sleep 2
-tapt "الرئيسية"; sleep 3
+tabtap home; sleep 3
 tapt "كل النتائج"; sleep 4; shot 05-matches-results
-tapt "الرئيسية"; sleep 3
+tabtap home; sleep 3
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 08-table-scrolled
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1400 540 600 180; done; sleep 2; shot 08b-table-end
 # nudge the list back up so a row actually sits behind the floating bar: proves the glass is see-through
 adb shell input swipe 540 1180 540 1560 300; sleep 2; shot 08c-bar-over-content
-tapt "المزيد"; sleep 3; shot 10-more
+tabtap more; sleep 3; shot 10-more
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
 tapt "الأخبار"; sleep 4; shot 11b-news; tapt "رجوع"; sleep 2
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
