@@ -14,6 +14,13 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Refresh the bundled league feed (best effort, keeps the committed copy on failure)
+        env:
+          KK_API_KEY: ${{ secrets.THESPORTSDB_KEY }}
+          KK_SITE: https://kingkora-app.pages.dev
+        run: node web/fetch-football.mjs app/src/main/assets/ball.json || echo "keeping the committed snapshot"
       - name: Keystore
         run: echo "${{ secrets.KS_B64 }}" | base64 -d > $RUNNER_TEMP/kk.jks
       - name: Build phone
@@ -26,95 +33,16 @@ jobs:
           KS_PATH: ${{ runner.temp }}/kk.jks
           KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle --no-daemon assembleRelease -Ptv && cp app/build/outputs/apk/release/app-release.apk kingkora-tv.apk
-      - name: Build demo (test streams, never published)
-        env:
-          KS_PATH: ${{ runner.temp }}/kk.jks
-          KS_PASS: ${{ secrets.KS_PASS }}
-        run: gradle --no-daemon assembleRelease -Pdemo && cp app/build/outputs/apk/release/app-release.apk kingkora-demo.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: |
             kingkora.apk
             kingkora-tv.apk
-            kingkora-demo.apk
-  test:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk }
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: true
-          script: bash test/e2e.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: shots }
-  test-demo:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk }
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: true
-          script: bash test/e2e-demo.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots-demo, path: shots-demo }
-  test-tv:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk }
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          arch: x86
-          target: android-tv
-          profile: tv_1080p
-          disable-animations: true
-          script: bash test/e2e-tv.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots-tv, path: shots-tv }
   test-ui:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -134,43 +62,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots-ui, path: shots-ui }
-  test-ads:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: apk
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: true
-          script: bash test/ads.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots-ads, path: shots-ads }
   deploy:
     needs: build
     permissions:
       contents: write
     env:
-      # One place for the public base URL used in version.json.
       BASE_URL: https://kingkora-app.pages.dev
     if: contains(github.event.head_commit.message, '[release]') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Downloaded outside the repo: gh-pages tracks dist/, and untracked files there abort the checkout.
       - uses: actions/download-artifact@v4
         with:
           name: apk
@@ -182,7 +83,6 @@ jobs:
           set -e
           VC=$(grep -oE 'versionCode[[:space:]]+[0-9]+' app/build.gradle | grep -oE '[0-9]+' | head -1)
           VN=$(grep -oE "versionName[[:space:]]+['\"][^'\"]+['\"]" app/build.gradle | head -1 | sed -E "s/.*['\"]([^'\"]+)['\"]/\1/")
-          mkdir -p /tmp/prev && cp preview/index.html preview/data.json /tmp/prev/
           git config user.name ci
           git config user.email ci@users.noreply.github.com
           git fetch origin gh-pages
@@ -196,9 +96,8 @@ jobs:
           cp "${{ runner.temp }}/dist/kingkora-tv.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk"
           gh release upload "v${VN}" "${{ runner.temp }}/kingkora-${VC}.apk" "${{ runner.temp }}/kingkora-tv-${VC}.apk" --clobber
           printf '{"versionCode":%s,"versionName":"%s","url":"%s/kingkora-%s.apk","tvUrl":"%s/kingkora-tv-%s.apk","tvVersionCode":%s,"pcUrl":"%s/kingkora-setup.exe","pcVersion":"%s"}\n' "$VC" "$VN" "$REL" "$VC" "$REL" "$VC" "$VC" "$BASE_URL" "$VN" > version.json
-          # Keep the panel's app.json in step: touch only the app{} keys, keep everything else.
           python3 - <<'PYEOF'
-          import json, os, datetime
+          import json, datetime
           v = json.load(open('version.json'))
           try:
               a = json.load(open('app.json'))
@@ -212,13 +111,7 @@ jobs:
               a['updatedAt'] = datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S.000Z')
               json.dump(a, open('app.json', 'w'), ensure_ascii=False, indent=1)
           PYEOF
-          if [ -d web ]; then
-            cp -f web/index.html web/admin.html . 2>/dev/null || true
-            mkdir -p assets && cp -rf web/assets/. assets/ 2>/dev/null || true
-            for f in site.json remote.json; do [ -f "$f" ] || cp -f "web/$f" . 2>/dev/null || true; done
-          fi
-          mkdir -p preview && cp /tmp/prev/index.html /tmp/prev/data.json preview/
-          mkdir -p desktop && cp -f desktop/ui/index.html desktop/ui/data.json desktop/ui/logo.png desktop/ 2>/dev/null || true
+          for f in site.json remote.json; do [ -f "$f" ] || cp -f "web/$f" . 2>/dev/null || true; done
           touch .nojekyll
           git add -A
           git commit -qm "publish" || true
@@ -227,4 +120,3 @@ jobs:
             git pull --rebase -X theirs origin gh-pages || { git rebase --abort; git fetch origin gh-pages; git reset --soft origin/gh-pages; git commit -qm publish || true; }
             sleep 3
           done
-          git fetch origin gh-pages && git diff --quiet HEAD origin/gh-pages

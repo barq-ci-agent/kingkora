@@ -1,9 +1,7 @@
 package com.kingkora.app
 
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -11,79 +9,48 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
-import android.view.ViewGroup
-import android.webkit.CookieManager
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.setContent
-import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
+import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
-import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
-import kotlinx.coroutines.async
 
 val BG = Color(0xFF0B0F17)
 val CARD = Color(0xFF141B29)
-var ACC by mutableStateOf(Color(0xFF22C55E))
 val MUTED = Color(0xFF94A3B8)
-val BADGE = listOf(0xFF16A34A, 0xFF2563EB, 0xFFD97706, 0xFF9333EA, 0xFFDC2626, 0xFF0891B2, 0xFFDB2777, 0xFF4D7C0F)
-
-sealed class Screen {
-    data class Watch(val channel: Channel) : Screen()
-    data class Browser(val title: String, val url: String) : Screen()
-    data class Detail(val id: String) : Screen()
-    object NotifScreen : Screen()
-    object Search : Screen()
-    data class Section(val id: String) : Screen()
-    data class Item(val sectionId: String, val title: String) : Screen()
-}
+var ACC by mutableStateOf(Color(0xFF22C55E))
 
 object Net {
     var online by mutableStateOf(true)
@@ -117,32 +84,6 @@ fun installCrashGuard(c: Context) {
     }
 }
 
-val ScreenSaver: androidx.compose.runtime.saveable.Saver<Screen?, Any> = androidx.compose.runtime.saveable.Saver(
-    save = { s -> when (s) {
-        is Screen.Watch -> arrayListOf("w", s.channel.name, s.channel.cat, s.channel.logo, s.channel.url, s.channel.desc)
-        is Screen.Browser -> arrayListOf("b", s.title, s.url)
-        is Screen.Detail -> arrayListOf("d", s.id)
-        is Screen.NotifScreen -> arrayListOf("n")
-        is Screen.Search -> arrayListOf("q")
-        is Screen.Section -> arrayListOf("s", s.id)
-        is Screen.Item -> arrayListOf("i", s.sectionId, s.title)
-        null -> arrayListOf("n") } },
-    restore = { v -> @Suppress("UNCHECKED_CAST") val l = v as List<String>
-        when (l[0]) {
-            "w" -> Screen.Watch(Channel(l[1], l[2], l[3], l[4], l[5]))
-            "b" -> Screen.Browser(l[1], l[2])
-            "d" -> Screen.Detail(l[1])
-            "n" -> Screen.NotifScreen
-            "q" -> Screen.Search
-            "s" -> Screen.Section(l[1])
-            "i" -> Screen.Item(l[1], l[2])
-            else -> null } })
-
-object Nav { var openMatch: (Match) -> Unit = {}
-    var notif: () -> Unit = {}
-    var openItem: (MediaItem) -> Unit = {}
-    var openSearch: () -> Unit = {} }
-
 object TvMode {
     var on by mutableStateOf(false)
     fun detect(c: Context): Boolean = try {
@@ -151,42 +92,14 @@ object TvMode {
     } catch (e: Exception) { BuildConfig.TV }
 }
 
-/** Clickable that also shows a visible focus ring, so the app is usable with a TV remote / D-pad. */
-fun Modifier.kclick(onClick: () -> Unit): Modifier = this.composed {
-    var f by remember { mutableStateOf(false) }
-    Modifier
-        .onFocusChanged { f = it.isFocused }
-        .then(
-            if (f) Modifier.border(2.dp, ACC, RoundedCornerShape(14.dp)).background(ACC.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
-            else Modifier
-        )
-        .clickable(onClick = onClick)
-}
-
-object Ads {
-    var enabled by mutableStateOf(false)
-    var act: MainActivity? = null
-    fun onPlayerOpened() { }
-}
-
-@Composable
-fun AdSlot(placement: String) {
-    val a = Ads.act
-    if (Ads.enabled && AdsManager.ready && a != null) {
-        AndroidView(modifier = Modifier.fillMaxWidth(), factory = { c ->
-            val v = AdsManager.bannerView(a) ?: View(c)
-            (v.parent as? ViewGroup)?.removeView(v)
-            v
-        })
-    }
-}
-
 class MainActivity : ComponentActivity() {
-    var fsView by mutableStateOf<View?>(null)
-    var fsCb: WebChromeClient.CustomViewCallback? = null
     var update by mutableStateOf<Pair<Int, String>?>(null)
     var updateMsg by mutableStateOf("")
     var resumeTick by mutableStateOf(0)
+    var dlProgress by mutableStateOf<Float?>(null)
+    var dlMsg by mutableStateOf("")
+    var pendingApk: File? = null
+    @Volatile var dlCancel = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -200,31 +113,26 @@ class MainActivity : ComponentActivity() {
             return
         }
         Notify.start(applicationContext)
-        try { Notify.scheduleNotices(applicationContext, Remote.cached().notices) } catch (_: Exception) {}
         val sess = getSharedPreferences("kk", 0).let { p -> p.getInt("sessions", 0) + 1.also { p.edit().putInt("sessions", it).apply() } }
-        if (sess >= 2 && Build.VERSION.SDK_INT >= 33 && !Notify.granted(this)) requestPerm()
-        Ads.act = this
+        if (sess >= 2 && Build.VERSION.SDK_INT >= 33 && !Notify.granted(this) && Prayer.enabled(this)) requestPerm()
         TvMode.on = TvMode.detect(this)
         if (TvMode.on) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             hideSystemBars()
         }
         window.statusBarColor = 0xFF0B0F17.toInt()
-        window.navigationBarColor = 0xFF141B29.toInt()
+        window.navigationBarColor = 0xFF0B0F17.toInt()
         checkUpdate(false)
+        Repo.pool.execute { try { Prayer.tick(applicationContext) } catch (_: Exception) {} }
         setContent {
             val ld = LocalDensity.current
             CompositionLocalProvider(
                 LocalLayoutDirection provides LayoutDirection.Rtl,
-                LocalDensity provides if (TvMode.on) Density(ld.density * 1.25f, ld.fontScale) else ld
+                LocalDensity provides if (TvMode.on) Density(ld.density * 1.2f, ld.fontScale) else ld
             ) {
                 MaterialTheme(colorScheme = darkColorScheme(primary = ACC, background = BG, surface = CARD)) {
                     Box(Modifier.fillMaxSize().background(BG)) {
                         AppRoot(this@MainActivity)
-                        fsView?.let { v ->
-                            BackHandler { hideFs() }
-                            AndroidView(factory = { (v.parent as? ViewGroup)?.removeView(v); v }, modifier = Modifier.fillMaxSize().background(Color.Black))
-                        }
                         dlProgress?.let { pr ->
                             AlertDialog(
                                 onDismissRequest = {},
@@ -253,65 +161,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun showFs(v: View, cb: WebChromeClient.CustomViewCallback) {
-        fsView = v; fsCb = cb
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-    }
-
-    var landscape = false
     fun hideSystemBars() {
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-    }
-    fun toggleRotate() {
-        if (TvMode.on) { hideSystemBars(); return }
-        landscape = !landscape
-        requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-    }
-    fun setFull(on: Boolean) {
-        requestedOrientation = if (on || TvMode.on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        landscape = on
-        if (on || TvMode.on) hideSystemBars()
-        else {
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
-        }
-    }
-
-    fun hideFs() {
-        fsView = null; fsCb?.onCustomViewHidden(); fsCb = null
-        requestedOrientation = if (TvMode.on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        if (TvMode.on) hideSystemBars() else {
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
-        }
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
     }
 
     fun checkUpdate(manual: Boolean) {
         Repo.pool.execute {
             try {
-                // app.json (app{} block) first; version.json for fallback and old panels.
                 val j = try {
-                    JSONObject(http("$APP_JSON_URL?t=${System.currentTimeMillis()}", "KingKora/2.1")).getJSONObject("app").also { it.getInt("versionCode") }
-                } catch (e: Exception) { JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/2.1")) }
+                    JSONObject(http("$APP_JSON_URL?t=${System.currentTimeMillis()}", "KingKora/3.0")).getJSONObject("app").also { it.getInt("versionCode") }
+                } catch (e: Exception) { JSONObject(http("$VERSION_URL?t=${System.currentTimeMillis()}", "KingKora/3.0")) }
                 val code = j.getInt("versionCode")
                 runOnUiThread {
-                    if (code > BuildConfig.VERSION_CODE) { if (dlProgress == null) { update = Pair(code, if (BuildConfig.TV) j.optString("tvUrl", TV_APK_URL) else j.optString("url", APK_URL)); updateMsg = "" } }
-                    else if (manual) updateMsg = "أنت على آخر إصدار (${BuildConfig.VERSION_NAME})"
+                    if (code > BuildConfig.VERSION_CODE) {
+                        if (dlProgress == null) { update = Pair(code, if (BuildConfig.TV) j.optString("tvUrl", TV_APK_URL) else j.optString("url", APK_URL)); updateMsg = "" }
+                    } else if (manual) updateMsg = "أنت على آخر إصدار (${BuildConfig.VERSION_NAME})"
                 }
             } catch (e: Exception) { if (manual) runOnUiThread { updateMsg = "تعذر التحقق من التحديث. تأكد من الإنترنت" } }
         }
     }
 
-    var dlProgress by mutableStateOf<Float?>(null)
-    var dlMsg by mutableStateOf("")
-    var pendingApk: File? = null
-    @Volatile var dlCancel = false
-
-    /** In-app update: resumable download (Range) with progress, retries on network drops, then the package installer. */
+    /** In-app update: resumable download (Range) with progress, retries on network drops, then the installer. */
     fun download(url: String) {
         if (dlProgress != null) return
         dlCancel = false; dlProgress = 0f; dlMsg = "جاري تحميل التحديث…"
@@ -325,7 +197,7 @@ class MainActivity : ComponentActivity() {
                     var have = if (part.exists()) part.length() else 0L
                     val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                     c.connectTimeout = 15000; c.readTimeout = 20000
-                    c.setRequestProperty("User-Agent", "KingKora/2.1")
+                    c.setRequestProperty("User-Agent", "KingKora/3.0")
                     if (have > 0) c.setRequestProperty("Range", "bytes=$have-")
                     val code = c.responseCode
                     if (code == 416 && have > 500_000) { c.disconnect(); ok = true; break }
@@ -353,7 +225,7 @@ class MainActivity : ComponentActivity() {
             }
             if (dlCancel) { runOnUiThread { dlProgress = null; dlMsg = ""; update = Pair(0, url) }; return@execute }
             if (!ok || part.length() < 500_000) {
-                runOnUiThread { dlProgress = null; dlMsg = "تعذر تحميل التحديث. تأكد من الإنترنت وحاول مرة أخرى، سيُستكمل التحميل من حيث توقف"; update = Pair(0, url) }
+                runOnUiThread { dlProgress = null; dlMsg = "تعذر تحميل التحديث. تأكد من الإنترنت وحاول مرة أخرى"; update = Pair(0, url) }
                 return@execute
             }
             f.delete(); part.renameTo(f)
@@ -399,746 +271,493 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppRoot(act: MainActivity) {
-    var base by remember { mutableStateOf(Repo.cached() ?: Repo.bundled()) }
-    var remote by remember { mutableStateOf(Remote.cached()) }
-    var matches by remember { mutableStateOf(Repo.cachedMatches()) }
-    var loading by remember { mutableStateOf(true) }
-    var refreshErr by remember { mutableStateOf(false) }
-    var tab by rememberSaveable { mutableStateOf("home") }
-    // A real back stack: every screen pushes, back pops one step, so back never lands on an empty screen.
-    var stack by remember { mutableStateOf<List<Screen>>(emptyList()) }
-    val screen: Screen? = stack.lastOrNull()
-    fun push(s: Screen) { stack = stack + s }
-    fun pop() { if (stack.isNotEmpty()) stack = stack.dropLast(1) }
-    var confirmExit by remember { mutableStateOf(false) }
-    var reload by remember { mutableStateOf(0) }
-    var firstNet by remember { mutableStateOf(true) }
-    LaunchedEffect(reload, Net.online) {
-        if (!Net.online) { refreshErr = true; loading = false; return@LaunchedEffect }
-        if (!firstNet) AdsManager.onNetBack(act)
-        firstNet = false
-        var n = 0
-        while (true) {
-            val started = System.currentTimeMillis()
-            // The three calls run together, so the first screen fills in one round trip instead of three.
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                kotlinx.coroutines.coroutineScope {
-                    val c1 = async { runCatching { Repo.loadConfig() }.getOrNull() }
-                    val c2 = async { runCatching { Remote.fetch() }.getOrNull() }
-                    val c3 = async { runCatching { Repo.loadMatches() }.getOrNull() }
-                    val d2 = c1.await(); val r2 = c2.await(); val m2 = c3.await()
-                    if (d2 != null && d2 != base) base = d2
-                    if (r2 != null && r2 != remote) remote = r2
-                    if (m2 != null) { Repo.saveMatches(m2); if (m2 != matches) matches = m2; refreshErr = false } else if (matches == null) refreshErr = true
+fun TeamBadge(name: String, color: String, size: Int = 42) {
+    val c = try { Color(android.graphics.Color.parseColor(color)) } catch (e: Exception) { Color(0xFF475569) }
+    val letters = name.trim().split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1) }
+    Box(Modifier.size(size.dp).clip(CircleShape).background(c.copy(alpha = 0.22f)).border(1.5.dp, c.copy(alpha = 0.7f), CircleShape), contentAlignment = Alignment.Center) {
+        Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 3.2f).sp)
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, more: String? = null, onMore: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (more != null && onMore != null) Text(more, color = ACC, fontSize = 13.sp, modifier = Modifier.clickable { onMore() })
+    }
+}
+
+@Composable
+fun CardBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)
+        .clip(RoundedCornerShape(20.dp)).background(CARD).border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(20.dp)).padding(14.dp), content = content)
+}
+
+@Composable
+fun NextMatchCard(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp))
+        .background(Brush.linearGradient(listOf(ACC.copy(alpha = 0.55f), Color(0xFF122A22), Color(0xFF0B0F17))))
+        .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(24.dp)).clickable { onOpen(fx) }.padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("المباراة القادمة · الجولة ${fx.round}", color = Color(0xCCFFFFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                TeamBadge(b.team(fx.home).name, b.team(fx.home).color, 54)
+                Text(b.team(fx.home).name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+            }
+            Column(Modifier.weight(0.9f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(timeLabel(fx.ts), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text(dayLabel(fx.ts), color = Color(0xCCFFFFFF), fontSize = 12.sp)
+                Text(countdown(fx.ts - now), color = ACC, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                TeamBadge(b.team(fx.away).name, b.team(fx.away).color, 54)
+                Text(b.team(fx.away).name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun FixtureRow(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+        .clickable { onOpen(fx) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(timeLabel(fx.ts), color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(shortDay(fx.ts), color = MUTED, fontSize = 10.sp, maxLines = 1)
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TeamBadge(b.team(fx.home).name, b.team(fx.home).color, 26)
+                Spacer(Modifier.width(8.dp))
+                Text(b.team(fx.home).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TeamBadge(b.team(fx.away).name, b.team(fx.away).color, 26)
+                Spacer(Modifier.width(8.dp))
+                Text(b.team(fx.away).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Text("ج${fx.round}", color = MUTED, fontSize = 11.sp)
+    }
+}
+
+@Composable
+fun ResultRow(b: Ball, r: Rs, onOpen: (Rs) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+        .clickable { onOpen(r) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.width(58.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${r.hs} - ${r.aws}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text("انتهت", color = MUTED, fontSize = 10.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(b.team(r.home).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(4.dp))
+            Text(b.team(r.away).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(shortDay(r.ts), color = MUTED, fontSize = 11.sp)
+            Text("ج${r.round}", color = MUTED, fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+fun PrayerStrip(now: Long, next: Pair<String, Long>?, goPrayer: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(20.dp))
+        .background(Color(0xFF13233A)).border(1.dp, Color(0x2233AAFF), RoundedCornerShape(20.dp))
+        .clickable { goPrayer() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("الصلاة القادمة", color = MUTED, fontSize = 11.sp)
+            Text(if (next == null) "فعّل مواقيت الصلاة" else "صلاة ${next.first}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        if (next != null) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(timeLabel(next.second), color = ACC, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(countdown(next.second - now), color = MUTED, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, goTab: (String) -> Unit, onFixture: (Fx) -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text("كينج كورة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 12.sp)
+        }
+        LazyColumn(Modifier.weight(1f)) {
+            if (remote.notice.isNotEmpty()) item {
+                Text(remote.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 4.dp)
+                    .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp))
+            }
+            if (b == null) item {
+                CardBox { Text("جاري تحميل بيانات الدوري…", color = MUTED, fontSize = 13.sp) }
+            } else {
+                val nextFx = b.nextFixture(now)
+                if (nextFx != null) item { NextMatchCard(b, nextFx, now, onFixture) }
+                val today = b.todayFixtures(now)
+                if (today.isNotEmpty()) {
+                    item { SectionTitle("مباريات اليوم") }
+                    items(today) { fx -> FixtureRow(b, fx, now, onFixture) }
                 }
-            }
-            loading = false
-            // New builds are picked up within minutes, not every ten.
-            if (n % 3 == 0 && act.update == null && act.dlProgress == null) act.checkUpdate(false)
-            n++
-            kotlinx.coroutines.delay((60_000L - (System.currentTimeMillis() - started)).coerceAtLeast(5_000L))
-        }
-    }
-    // Coming back to the app refreshes at once instead of waiting for the next tick.
-    LaunchedEffect(act.resumeTick) { if (act.resumeTick > 1) reload++ }
-    val failed = matches == null && !loading
-    ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
-    Ads.enabled = remote.adsEnabled
-    AdsManager.applyConfig(remote)
-    if (remote.adsEnabled) AdsManager.start(act)
-    val d = base.withRemote(remote).noYt()
-    // One handler, in priority order: close the open screen, then go back to the home tab, then ask before leaving.
-    BackHandler(enabled = true) {
-        when {
-            stack.isNotEmpty() -> pop()
-            tab != "home" -> tab = "home"
-            else -> confirmExit = true
-        }
-    }
-    Nav.openMatch = { mm -> push(Screen.Detail(mm.id)) }
-    Nav.notif = { push(Screen.NotifScreen) }
-    Nav.openItem = { it -> push(Screen.Item("", it.title)) }
-    Nav.openSearch = { push(Screen.Search) }
-    val sections = if (BuildConfig.DEMO) Shell.demo() else Shell.fromRemote(remote)
-    fun sectionRank(sec: MediaSection): Int {
-        val s = (sec.id + " " + sec.title).lowercase()
-        return when {
-            s.contains("film") || s.contains("movie") || s.contains("أفلام") || s.contains("افلام") -> 0
-            s.contains("channel") || s.contains("قناة") || s.contains("قنوات") -> 1
-            else -> 2
-        }
-    }
-    val orderedSections = sections.sortedBy { sectionRank(it) }
-    val openItemDirect: (MediaItem) -> Unit = { it -> Nav.openItem(it) }
-    val openChannelDirect: (Channel) -> Unit = { c -> if (Repo.serversFor(d, c).isNotEmpty()) push(Screen.Watch(c)) else push(Screen.Browser(c.name, c.url)) }
-    val s = screen
-    if (s != null) {
-        when (s) {
-            is Screen.Watch -> WatchScreen(act, d, s.channel) { pop() }
-            is Screen.Browser -> BrowserScreen(s.title, s.url) { pop() }
-            is Screen.Detail -> DetailScreen(matches?.firstOrNull { it.id == s.id }, sections, openItemDirect) { pop() }
-            is Screen.NotifScreen -> NotificationsScreen(act) { pop() }
-            is Screen.Search -> ShellSearch(sections, matches, openItemDirect)
-            is Screen.Section -> SectionScreen(sections.firstOrNull { it.id == s.id } ?: MediaSection(s.id, s.id, emptyList()), openItemDirect) { pop() }
-            is Screen.Item -> {
-                val mi = sections.flatMap { it.items }.firstOrNull { it.title == s.title }
-                if (mi == null) TopBar(s.title) { pop() } else PlayerScreen(act, mi.title, mi.servers, mi.desc) { pop() }
-            }
-        }
-        return
-    }
-    val all = HashMap<String, Pair<String, androidx.compose.ui.graphics.vector.ImageVector>>()
-    all["home"] = remote.t("home", "الرئيسية") to Icons.Filled.Home
-    all["matches"] = remote.t("matches", "المباريات") to Icons.Filled.DateRange
-    all["more"] = remote.t("more", "الإعدادات") to Icons.Filled.Settings
-    sections.forEach { all[it.id] = it.title to if (sectionRank(it) == 1) Icons.Filled.List else Icons.Filled.PlayArrow }
-    // Bar order he asked for: home, matches, then movies, channels, then settings.
-    val secIds = orderedSections.map { it.id }.filter { all.containsKey(it) }.take(2)
-    val ids = (listOf("home", "matches") + secIds + listOf("more")).distinct()
-    val cur = if (ids.contains(tab)) tab else ids.first()
-    // Floating and see-through: it sits over the content instead of taking a strip of the screen.
-    val navBar: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)) {
-            AdSlot("bottom_banner")
-            Row(Modifier.fillMaxWidth()
-                .shadow(22.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(RoundedCornerShape(30.dp)).background(Color(0xC70E1420))
-                .border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(30.dp)).padding(horizontal = 4.dp, vertical = 7.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                ids.forEach { id ->
-                    val (l, ic) = all[id]!!
-                    val on = cur == id
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
-                        .background(if (on) ACC.copy(alpha = 0.20f) else Color.Transparent)
-                        .kclick { if (tab != id) { tab = id; AdsManager.onTabSwitch(act, remote.interstitialEvery) } }
-                        .padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(ic, contentDescription = l, tint = if (on) ACC else MUTED, modifier = Modifier.size(if (on) 26.dp else 23.dp))
-                        Text(l, color = if (on) ACC else MUTED, fontSize = 10.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                item { PrayerStrip(now, next, { goTab("prayer") }) }
+                if (b.rows.isNotEmpty()) {
+                    item { SectionTitle("الترتيب", "الجدول كامل", { goTab("table") }) }
+                    item { MiniTable(b) }
                 }
-            }
-        }
-    }
-    Scaffold(containerColor = BG, bottomBar = {}) { pad ->
-        Box(Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
-            Column(Modifier.fillMaxSize()) {
-                NoticeBar(remote.notices)
-                if (!Net.online || refreshErr) Text(if (!Net.online) "أنت غير متصل بالإنترنت. يتم عرض آخر بيانات محفوظة" else "تعذر تحديث البيانات. نعيد المحاولة تلقائيًا",
-                    color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 6.dp))
-                // The bar floats over the content, so the last row of every tab list has to be able to
-                // scroll clear of it instead of ending up hidden behind it.
-                Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = 76.dp)) {
-                    val openChannel: (Channel) -> Unit = { c ->
-                        AdsManager.beforePlay(act, remote) { if (Repo.serversFor(d, c).isNotEmpty()) push(Screen.Watch(c)) else push(Screen.Browser(c.name, c.url)) }
-                    }
-                    when (cur) {
-                        "home" -> ShellHome(act, orderedSections, remote, matches, { sec -> push(Screen.Section(sec.id)) }, openItemDirect, { tab = "matches" }) { push(Screen.Browser("كينج كورة", it)) }
-                        "matches" -> MatchesScreen(matches, failed) { reload++ }
-                        "more" -> MoreScreen(act, remote)
-                        else -> {
-                            val sec = orderedSections.firstOrNull { it.id == cur }
-                            if (sec == null) EmptyBox("مفيش محتوى لسه", "ضيف المحتوى من لوحة التحكم")
-                            else SectionScreen(sec, openItemDirect) {}
+                val last = b.results.take(4)
+                if (last.isNotEmpty()) {
+                    item { SectionTitle("آخر النتائج", "كل النتائج", { goTab("matches") }) }
+                    items(last) { r -> ResultRow(b, r) {} }
+                }
+                if (remote.news.isNotEmpty()) {
+                    item { SectionTitle("أخبار") }
+                    items(remote.news) { n ->
+                        CardBox {
+                            Text(n.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            if (n.body.isNotEmpty()) { Spacer(Modifier.height(4.dp)); Text(n.body, color = MUTED, fontSize = 12.sp) }
                         }
                     }
                 }
             }
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) { navBar() }
+            item { Spacer(Modifier.height(96.dp)) }
         }
+    }
+}
+
+@Composable
+fun MiniTable(b: Ball) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(20.dp)).background(CARD).padding(vertical = 6.dp)) {
+        b.rows.take(5).forEach { r ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
+                Text(b.team(r.team).name, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${r.played}", color = MUTED, fontSize = 12.sp, modifier = Modifier.width(26.dp), textAlign = TextAlign.Center)
+                Text("${r.points}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.End)
+            }
+        }
+    }
+}
+
+@Composable
+fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -> Unit, retry: () -> Unit) {
+    var tab by rememberSaveable { mutableStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        Text("المباريات", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("القادمة", "النتائج").forEachIndexed { i, label ->
+                Text(label, color = if (tab == i) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (tab == i) ACC else CARD).clickable { tab = i }.padding(horizontal = 18.dp, vertical = 8.dp))
+            }
+        }
+        if (b == null) {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("تعذر تحميل بيانات الدوري", color = Color.White)
+                Button(onClick = retry, modifier = Modifier.padding(12.dp)) { Text("إعادة المحاولة") }
+            }
+            return
+        }
+        LazyColumn(Modifier.weight(1f).padding(top = 6.dp)) {
+            if (tab == 0) {
+                val groups = b.fixtures.groupBy { it.round }.toList().sortedBy { it.first }
+                if (groups.isEmpty()) item { Text("لا توجد مباريات قادمة مسجلة", color = MUTED, modifier = Modifier.padding(16.dp)) }
+                groups.forEach { (round, list) ->
+                    item { SectionTitle("الجولة $round") }
+                    items(list) { fx -> FixtureRow(b, fx, now, onFixture) }
+                }
+            } else {
+                val groups = b.results.groupBy { it.round }.toList().sortedByDescending { it.first }
+                if (groups.isEmpty()) item { Text("لا توجد نتائج بعد", color = MUTED, modifier = Modifier.padding(16.dp)) }
+                groups.forEach { (round, list) ->
+                    item { SectionTitle("الجولة $round") }
+                    items(list) { r -> ResultRow(b, r) { onResult(r) } }
+                }
+            }
+            item { Spacer(Modifier.height(96.dp)) }
+        }
+    }
+}
+
+@Composable
+fun TableScreen(b: Ball?) {
+    Column(Modifier.fillMaxSize()) {
+        Text("الترتيب", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
+        if (b == null || b.rows.isEmpty()) {
+            Text("لا يوجد جدول متاح", color = MUTED, modifier = Modifier.padding(16.dp))
+            return
+        }
+        Text("الدوري المصري الممتاز · ${b.season}", color = ACC, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("#", color = MUTED, fontSize = 11.sp, modifier = Modifier.width(24.dp))
+            Text("الفريق", color = MUTED, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            listOf("ل", "ف", "ت", "خ", "له", "عليه", "نقاط").forEach {
+                Text(it, color = MUTED, fontSize = 10.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+            }
+        }
+        LazyColumn(Modifier.weight(1f)) {
+            items(b.rows) { r ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
+                    TeamBadge(b.team(r.team).name, b.team(r.team).color, 24)
+                    Spacer(Modifier.width(8.dp))
+                    Text(b.team(r.team).name, color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    listOf("${r.played}", "${r.win}", "${r.draw}", "${r.loss}", "${r.gf}", "${r.ga}").forEach {
+                        Text(it, color = MUTED, fontSize = 11.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+                    }
+                    Text("${r.points}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
+                }
+            }
+            item { Spacer(Modifier.height(96.dp)) }
+        }
+    }
+}
+
+@Composable
+fun PrayerScreen(act: MainActivity, now: Long) {
+    val ctx = LocalContext.current
+    var enabled by remember { mutableStateOf(Prayer.enabled(ctx)) }
+    var cityIdx by remember { mutableStateOf(Prayer.cityIndex(ctx)) }
+    var times by remember { mutableStateOf(Prayer.todayTimes(ctx)) }
+    var pick by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf("") }
+    LaunchedEffect(enabled, cityIdx) {
+        withContext(Dispatchers.IO) { runCatching { Prayer.refresh(ctx, true) } }
+        times = Prayer.todayTimes(ctx)
+        Prayer.schedule(ctx)
+    }
+    Column(Modifier.fillMaxSize()) {
+        Text("مواقيت الصلاة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(18.dp)).background(CARD)
+            .clickable { pick = true }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("المدينة", color = MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            Text(Prayer.CITIES[cityIdx].first, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
+        if (times.isEmpty()) {
+            Text("جاري تحميل المواقيت…", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
+        } else {
+            times.forEach { pair ->
+                val passed = pair.second <= now
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (!passed) Color(0xFF16283C) else CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(pair.first, color = if (!passed) Color.White else MUTED, fontSize = 14.sp,
+                        fontWeight = if (!passed) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
+                    Text(timeLabel(pair.second), color = if (!passed) ACC else MUTED, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("تنبيه الأذان", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("إشعار بوقت كل صلاة، حتى والتطبيق مقفول", color = MUTED, fontSize = 11.sp)
+            }
+            Switch(checked = enabled, onCheckedChange = { on ->
+                if (on && Build.VERSION.SDK_INT >= 33 && !Notify.granted(ctx)) { act.requestPerm(); note = "وافق على إشعارات التطبيق عشان الأذان يوصلك" }
+                enabled = on; Prayer.setEnabled(ctx, on); Prayer.schedule(ctx)
+            }, colors = SwitchDefaults.colors(checkedThumbColor = BG, checkedTrackColor = ACC))
+        }
+        if (note.isNotEmpty()) Text(note, color = ACC, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        Text("المواقيت محسوبة بطريقة الهيئة المصرية العامة للمساحة. المصدر: Aladhan.",
+            color = MUTED, fontSize = 11.sp, modifier = Modifier.padding(16.dp))
+        Spacer(Modifier.weight(1f))
+        if (pick) {
+            AlertDialog(
+                onDismissRequest = { pick = false },
+                title = { Text("اختار المدينة") },
+                text = {
+                    LazyColumn(Modifier.heightIn(max = 380.dp)) {
+                        items(Prayer.CITIES.size) { i ->
+                            Text(Prayer.CITIES[i].first, color = if (i == cityIdx) ACC else Color.White, fontSize = 14.sp,
+                                modifier = Modifier.fillMaxWidth().clickable { cityIdx = i; Prayer.setCity(ctx, i); pick = false }.padding(vertical = 10.dp))
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { pick = false }) { Text("إغلاق") } }
+            )
+        }
+    }
+}
+
+@Composable
+fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
+    val ctx = LocalContext.current
+    var matchOn by remember { mutableStateOf(Notify.matchesOn(ctx)) }
+    var lead by remember { mutableStateOf(Notify.lead(ctx)) }
+    Column(Modifier.fillMaxSize()) {
+        Text("المزيد", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
+        LazyColumn(Modifier.weight(1f)) {
+            item {
+                CardBox {
+                    Text("تحديث التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("الإصدار الحالي ${BuildConfig.VERSION_NAME}", color = MUTED, fontSize = 12.sp)
+                    if (act.updateMsg.isNotEmpty()) Text(act.updateMsg, color = ACC, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { act.checkUpdate(true) }, colors = ButtonDefaults.buttonColors(containerColor = ACC, contentColor = BG)) { Text("تحقق من التحديث") }
+                }
+            }
+            item {
+                CardBox {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("تنبيه المباريات", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("إشعار قبل بداية المباراة", color = MUTED, fontSize = 11.sp)
+                        }
+                        Switch(checked = matchOn, onCheckedChange = { matchOn = it; Notify.setMatches(ctx, it) },
+                            colors = SwitchDefaults.colors(checkedThumbColor = BG, checkedTrackColor = ACC))
+                    }
+                    if (matchOn) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(15, 30, 60, 120).forEach { m ->
+                                Text("قبلها $m د", color = if (lead == m) BG else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(if (lead == m) ACC else Color(0x1FFFFFFF))
+                                        .clickable { lead = m; Notify.setLead(ctx, m) }.padding(horizontal = 10.dp, vertical = 6.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                CardBox {
+                    Text("مشاركة التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
+                        .clickable { act.share("كينج كورة - متابعة الدوري المصري الممتاز: https://kingkora-app.pages.dev") }.padding(vertical = 6.dp))
+                    Text("الموقع", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
+                        .clickable { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kingkora-app.pages.dev"))) }.padding(vertical = 6.dp))
+                    Text("إشعار تجريبي", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
+                        .clickable { Notify.test(ctx) }.padding(vertical = 6.dp))
+                }
+            }
+            item {
+                CardBox {
+                    Text("عن التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text("كينج كورة لمتابعة الدوري المصري الممتاز: المباريات والنتائج والترتيب ومواقيت الصلاة. التطبيق غير رسمي وغير تابع للاتحاد المصري لكرة القدم أو لأي نادي.",
+                        color = MUTED, fontSize = 12.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text("بيانات المباريات: TheSportsDB · مواقيت الصلاة: Aladhan", color = MUTED, fontSize = 11.sp)
+                }
+            }
+            item { Spacer(Modifier.height(96.dp)) }
+        }
+    }
+}
+
+@Composable
+fun AppRoot(act: MainActivity) {
+    val ctx = LocalContext.current
+    var ball by remember { mutableStateOf(BallRepo.best(ctx)) }
+    var remote by remember { mutableStateOf(Remote.cached()) }
+    var err by remember { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf("home") }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    var reload by remember { mutableStateOf(0) }
+    var confirmExit by remember { mutableStateOf(false) }
+    var openFx by remember { mutableStateOf<Fx?>(null) }
+    var openRs by remember { mutableStateOf<Rs?>(null) }
+    var prayerNext by remember { mutableStateOf(Prayer.next(ctx)) }
+
+    LaunchedEffect(reload, Net.online) {
+        if (!Net.online) { err = ball == null; return@LaunchedEffect }
+        var n = 0
+        while (true) {
+            val started = System.currentTimeMillis()
+            val r = withContext(Dispatchers.IO) { runCatching { Remote.fetch() }.getOrNull() }
+            val b = withContext(Dispatchers.IO) { runCatching { BallRepo.load(ctx) }.getOrNull() }
+            if (r != null) remote = r
+            if (b != null) { ball = b; err = false } else if (ball == null) err = true
+            withContext(Dispatchers.IO) { runCatching { Prayer.refresh(ctx) } }
+            prayerNext = Prayer.next(ctx)
+            if (n % 5 == 0 && act.update == null && act.dlProgress == null) act.checkUpdate(false)
+            n++
+            delay((120_000L - (System.currentTimeMillis() - started)).coerceAtLeast(15_000L))
+        }
+    }
+    LaunchedEffect(Unit) {
+        while (true) { now = System.currentTimeMillis(); delay(20_000) }
+    }
+    LaunchedEffect(tab) { prayerNext = Prayer.next(ctx) }
+    LaunchedEffect(act.resumeTick) { if (act.resumeTick > 1) reload++ }
+    ACC = try { Color(android.graphics.Color.parseColor(remote.accent)) } catch (e: Exception) { Color(0xFF22C55E) }
+
+    BackHandler(enabled = true) {
+        when {
+            openFx != null -> openFx = null
+            openRs != null -> openRs = null
+            tab != "home" -> tab = "home"
+            else -> confirmExit = true
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            if (!Net.online || err) Text(if (!Net.online) "لا يوجد اتصال. بنعرض آخر بيانات محفوظة" else "تعذر تحديث البيانات، بنعيد المحاولة",
+                color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 5.dp))
+            Box(Modifier.weight(1f)) {
+                when (tab) {
+                    "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it })
+                    "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
+                    "table" -> TableScreen(ball)
+                    "prayer" -> PrayerScreen(act, now)
+                    else -> MoreScreen(act, remote, now)
+                }
+            }
+        }
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)
+            .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
+            .clip(RoundedCornerShape(28.dp)).background(Color(0xC70E1420)).border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(28.dp))
+            .padding(horizontal = 4.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            val tabs = listOf("home" to "الرئيسية", "matches" to "المباريات", "table" to "الترتيب", "prayer" to "الصلاة", "more" to "المزيد")
+            tabs.forEach { pair ->
+                val on = tab == pair.first
+                Text(pair.second, color = if (on) BG else MUTED, fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1, textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (on) ACC else Color.Transparent)
+                        .clickable { if (tab != pair.first) tab = pair.first }.padding(vertical = 9.dp))
+            }
+        }
+    }
+
+    openFx?.let { fx ->
+        val b = ball
+        AlertDialog(
+            onDismissRequest = { openFx = null },
+            title = { Text(if (b == null) "مباراة" else b.team(fx.home).name + " × " + b.team(fx.away).name, fontSize = 16.sp) },
+            text = {
+                Column {
+                    Text("الجولة ${fx.round}", color = MUTED, fontSize = 12.sp)
+                    Text(dayLabel(fx.ts) + " - " + timeLabel(fx.ts), color = MUTED, fontSize = 12.sp)
+                    Text("التوقيت بتوقيت القاهرة", color = MUTED, fontSize = 11.sp)
+                    if (fx.venue.isNotEmpty()) Text(fx.venue, color = MUTED, fontSize = 12.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = { openFx = null }) { Text("تمام", color = ACC) } }
+        )
+    }
+    openRs?.let { r ->
+        val b = ball
+        AlertDialog(
+            onDismissRequest = { openRs = null },
+            title = { Text(if (b == null) "نتيجة" else b.team(r.home).name + " " + r.hs + " - " + r.aws + " " + b.team(r.away).name, fontSize = 15.sp) },
+            text = { Text("الجولة ${r.round} - " + dayLabel(r.ts), color = MUTED, fontSize = 12.sp) },
+            confirmButton = { TextButton(onClick = { openRs = null }) { Text("تمام", color = ACC) } }
+        )
     }
     if (confirmExit) {
         AlertDialog(
             onDismissRequest = { confirmExit = false },
             title = { Text("تقفل كينج كورة؟") },
-            text = { Text("اضغط خروج عشان تقفل التطبيق، أو خليك تكمل.") },
+            text = { Text("اضغط خروج عشان تقفل التطبيق.") },
             confirmButton = { TextButton(onClick = { confirmExit = false; act.finish() }) { Text("خروج", color = ACC) } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("خليك", color = MUTED) } }
         )
-    }
-}
-
-@Composable
-fun NoticeBar(notices: List<RemoteNotice>) {
-    if (notices.isEmpty()) return
-    var tick by remember { mutableStateOf(0L) }
-    var dismissed by rememberSaveable { mutableStateOf("") }
-    LaunchedEffect(notices) {
-        while (true) { tick = System.currentTimeMillis(); kotlinx.coroutines.delay(30_000) }
-    }
-    val now = if (tick == 0L) System.currentTimeMillis() else tick
-    val active = notices.firstOrNull { now >= it.at && now < it.at + it.ttlMinutes * 60_000L && it.id != dismissed } ?: return
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp))
-        .background(Color(0xFF1E3A5F)).border(1.dp, ACC.copy(alpha = 0.6f), RoundedCornerShape(12.dp)).padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Text(active.body, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Text("\u2715", color = MUTED, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.kclick { dismissed = active.id }.padding(start = 10.dp))
-    }
-}
-
-@Composable
-fun Header(title: String, search: Boolean = true) {
-    Row(Modifier.fillMaxWidth().background(CARD).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("\u265B", color = Color(0xFFFACC15), fontSize = 22.sp)
-        Spacer(Modifier.width(8.dp))
-        Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-        if (search) Icon(Icons.Filled.Search, contentDescription = "البحث", tint = MUTED, modifier = Modifier.size(24.dp).kclick { Nav.openSearch() })
-    }
-}
-
-@Composable
-fun SectionTitle(t: String, more: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(t, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (more != null) Text("الكل \u2190", color = ACC, fontSize = 13.sp, modifier = Modifier.kclick { more() })
-    }
-}
-
-@Composable
-fun Logo(url: String, name: String, size: Int = 44) {
-    val h = name.fold(0) { a, c -> (a * 31 + c.code) % 997 }
-    val letters = name.filter { it.isLetterOrDigit() }.take(2).uppercase().ifEmpty { "TV" }
-    var failed by remember(url) { mutableStateOf(false) }
-    val plain = url.isEmpty() || failed
-    Box(Modifier.size(size.dp).clip(CircleShape).background(if (plain) Color(BADGE[h % BADGE.size]) else Color.White), contentAlignment = Alignment.Center) {
-        if (plain) Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 3).sp)
-        else AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Fit, onError = { failed = true }, modifier = Modifier.fillMaxSize().padding(4.dp))
-    }
-}
-
-@Composable
-fun MatchCard(m: Match) {
-    val live = m.state == "in"; val fin = m.state == "post"
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(if (live) listOf(Color(0xFF14301F), Color(0xFF0F1A2A)) else listOf(Color(0xFF1A2438), Color(0xFF111827))))
-        .border(1.dp, if (live) Color(0x6622C55E) else Color(0x22FFFFFF), RoundedCornerShape(20.dp)).kclick { Nav.openMatch(m) }.padding(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Logo(m.hl, m.home, 52); Spacer(Modifier.height(4.dp))
-                Text(m.home, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            Column(Modifier.weight(0.9f), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (live || fin) {
-                    Text("${m.hs} - ${m.aws}", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(if (live) "مباشر ${m.clock}" else "انتهت", color = if (live) Color(0xFFEF4444) else MUTED, fontSize = 12.sp)
-                } else {
-                    Text(Repo.timeLabel(m.time), color = ACC, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("بتوقيت القاهرة", color = MUTED, fontSize = 11.sp)
-                }
-            }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Logo(m.al, m.away, 52); Spacer(Modifier.height(4.dp))
-                Text(m.away, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = if (m.tv.isNotEmpty()) ACC else MUTED, fontSize = 12.sp,
-            modifier = Modifier.align(Alignment.CenterHorizontally))
-    }
-}
-
-@Composable
-fun LiveBadge() {
-    Text("مباشر", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFDC2626)).padding(horizontal = 6.dp, vertical = 2.dp))
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun Chips(items: List<String>, sel: Int, onSel: (Int) -> Unit) {
-    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEachIndexed { i, label ->
-            Text(label, color = if (i == sel) BG else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                    .background(if (i == sel) Brush.horizontalGradient(listOf(ACC, ACC.copy(alpha = 0.78f))) else Brush.horizontalGradient(listOf(CARD, CARD)))
-                    .border(1.dp, if (i == sel) Color.Transparent else Color(0x1AFFFFFF), RoundedCornerShape(20.dp))
-                    .kclick { onSel(i) }.padding(horizontal = 14.dp, vertical = 8.dp))
-        }
-    }
-}
-
-@Composable
-fun Hero(m: Match?, title: String) {
-    Box(Modifier.fillMaxWidth().padding(12.dp, 8.dp).height(210.dp).clip(RoundedCornerShape(24.dp))
-        .background(Brush.linearGradient(listOf(ACC.copy(alpha = 0.60f), Color(0xFF0E2236), Color(0xFF0B0F17))))
-        .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(24.dp)).kclick { }.padding(16.dp)) {
-        if (m == null) {
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("\u265B", color = Color(0xFFFACC15), fontSize = 44.sp)
-                Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                Text("جدول المباريات والقنوات الرسمية", color = Color(0xCCFFFFFF), fontSize = 13.sp)
-            }
-        } else {
-            val live = m.state == "in"; val fin = m.state == "post"
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (live) { LiveBadge(); Spacer(Modifier.width(8.dp)) }
-                    Text(if (live) "مباراة مباشرة الآن" else "المباراة القادمة", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                }
-                Text(m.league, color = Color(0xCCFFFFFF), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.weight(1f))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Logo(m.hl, m.home, 64)
-                        Text(m.home, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                    }
-                    Column(Modifier.weight(0.8f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (live || fin) Text("${m.hs} - ${m.aws}", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                        else Text(Repo.timeLabel(m.time), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(if (live) m.clock else if (fin) "انتهت" else "بتوقيت القاهرة", color = Color(0xCCFFFFFF), fontSize = 11.sp)
-                    }
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Logo(m.al, m.away, 64)
-                        Text(m.away, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = Color.White, fontSize = 12.sp)
-            }
-        }
-    }
-}
-
-@Composable
-fun StatusBadge(m: Match) {
-    val live = m.state == "in"; val fin = m.state == "post"
-    val bg = if (live) Color(0xFFDC2626) else if (fin) Color(0xFF475569) else ACC
-    Text(if (live) "مباشر ${m.clock}" else if (fin) "انتهت" else Repo.timeLabel(m.time),
-        color = if (live || fin) Color.White else BG, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(bg).padding(horizontal = 8.dp, vertical = 3.dp))
-}
-
-@Composable
-fun TeamLine(logo: String, name: String, score: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Logo(logo, name, 30)
-        Spacer(Modifier.width(8.dp))
-        Text(name, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (score.isNotEmpty()) Text(score, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-    }
-}
-
-@Composable
-fun PosterMatch(m: Match, modifier: Modifier = Modifier) {
-    val live = m.state == "in"; val fin = m.state == "post"
-    Column(modifier.height(176.dp).clip(RoundedCornerShape(18.dp))
-        .background(Brush.verticalGradient(listOf(if (live) Color(0xFF173B2A) else Color(0xFF1C2638), Color(0xFF0F1522))))
-        .kclick { Nav.openMatch(m) }.padding(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            StatusBadge(m)
-            Spacer(Modifier.weight(1f))
-            Text(m.league, color = MUTED, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 72.dp))
-        }
-        Spacer(Modifier.height(12.dp))
-        TeamLine(m.hl, m.home, if (live || fin) m.hs else "")
-        Spacer(Modifier.height(8.dp))
-        TeamLine(m.al, m.away, if (live || fin) m.aws else "")
-        Spacer(Modifier.weight(1f))
-        Text(Repo.dayLabel(Repo.cairoKey(m.time)), color = MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(if (m.tv.isNotEmpty()) m.tv else "القناة غير معلنة", color = if (m.tv.isNotEmpty()) ACC else MUTED, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-fun MatchGrid(title: String, list: List<Match>, goAll: (() -> Unit)? = null) {
-    if (list.isEmpty()) return
-    Column(Modifier.fillMaxWidth()) {
-        SectionTitle(title, goAll)
-        list.take(6).chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
-                row.forEach { m -> PosterMatch(m, Modifier.weight(1f)) ; if (m != row.last()) Spacer(Modifier.width(10.dp)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-fun MatchRow(title: String, list: List<Match>, goAll: (() -> Unit)? = null) {
-    if (list.isEmpty()) return
-    Column {
-        SectionTitle(title, goAll)
-        LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-            items(list.take(14)) { m -> PosterMatch(m, Modifier.width(if (TvMode.on) 210.dp else 176.dp).padding(end = 10.dp)) }
-        }
-    }
-}
-
-@Composable
-fun HomeScreen(d: AppData, rm: Remote, matches: List<Match>?, openCh: (Channel) -> Unit, goM: () -> Unit, goC: () -> Unit, openUrl: (String) -> Unit) {
-    val today = Repo.cairoKey(System.currentTimeMillis())
-    val tomorrow = Repo.cairoKey(System.currentTimeMillis() + 86_400_000L)
-    var lg by remember { mutableStateOf(0) }
-    val all = matches ?: emptyList()
-    val leagues = listOf("الكل") + all.filter { it.state != "post" }.map { it.league }.distinct().take(12)
-    if (lg >= leagues.size) lg = 0
-    val f = if (lg == 0) all else all.filter { it.league == leagues[lg] }
-    val live = f.filter { it.state == "in" }
-    val todayNext = f.filter { Repo.cairoKey(it.time) == today && it.state == "pre" }
-    val tomo = f.filter { Repo.cairoKey(it.time) == tomorrow }
-    val done = f.filter { Repo.cairoKey(it.time) == today && it.state == "post" }
-    val hero = live.firstOrNull() ?: todayNext.firstOrNull() ?: f.firstOrNull { it.state == "pre" }
-    Column(Modifier.fillMaxSize()) {
-        Header(d.siteName)
-        LazyColumn(Modifier.weight(1f)) {
-            if (rm.notice.isNotEmpty()) item { Text(rm.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp)) }
-            if (rm.bannerText.isNotEmpty()) item { Text(rm.bannerText, color = BG, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(12.dp, 8.dp, 12.dp, 0.dp).clip(RoundedCornerShape(12.dp)).background(ACC).kclick { if (rm.bannerUrl.isNotEmpty()) openUrl(rm.bannerUrl) }.padding(14.dp)) }
-            item { Hero(hero, d.siteName) }
-            if (matches == null) item { Text("جاري التحميل…", color = MUTED, modifier = Modifier.padding(16.dp)) }
-            else {
-                item { Chips(leagues, lg) { lg = it } }
-                item { MatchGrid("مباشر الآن", live, goM) }
-                item { MatchGrid("مباريات اليوم", todayNext, goM) }
-                item { MatchGrid("مباريات الغد", tomo, goM) }
-                item { MatchGrid("انتهت اليوم", done, goM) }
-                if (live.isEmpty() && todayNext.isEmpty() && tomo.isEmpty() && done.isEmpty()) item { Text("لا توجد مباريات مطابقة", color = MUTED, modifier = Modifier.padding(16.dp)) }
-            }
-            item { SectionTitle(rm.t("home_channels", "القنوات"), goC) }
-            item {
-                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
-                    items(d.channels.take(14)) { c -> ChannelTile(d, c, openCh, Modifier.width(if (TvMode.on) 150.dp else 124.dp).padding(end = 10.dp)) }
-                }
-            }
-            item { Spacer(Modifier.height(12.dp)) }
-        }
-    }
-}
-
-@Composable
-fun MatchesScreen(matches: List<Match>?, failed: Boolean, retry: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Header("المباريات")
-        if (matches == null && !failed) { MatchesLoading(); return }
-        if (matches == null) {
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("لا يوجد اتصال أو تعذر تحميل المباريات", color = Color.White)
-                Button(onClick = retry, modifier = Modifier.padding(12.dp)) { Text("إعادة المحاولة") }
-            }
-            return
-        }
-        val liveAll = matches.filter { it.state == "in" }
-        val days = matches.map { Repo.cairoKey(it.time) }.distinct()
-        var sel by remember { mutableStateOf(0) }
-        var lg by remember { mutableStateOf(0) }
-        if (sel >= days.size) sel = 0
-        val ofDay = matches.filter { Repo.cairoKey(it.time) == days[sel] }
-        val leagues = listOf("كل البطولات") + ofDay.map { it.league }.distinct()
-        if (lg >= leagues.size) lg = 0
-        val shown = if (lg == 0) ofDay else ofDay.filter { it.league == leagues[lg] }
-        ChipRow(days.map { d -> Repo.dayLabel(d) + " · " + matches.count { Repo.cairoKey(it.time) == d } }, sel) { sel = it; lg = 0 }
-        if (leagues.size > 2) ChipRow(leagues, lg) { lg = it }
-        LazyColumn(Modifier.weight(1f)) {
-            if (liveAll.isNotEmpty() && lg == 0) {
-                item { LeagueHeader("مباشر الآن", liveAll.size, true) }
-                items(liveAll) { MatchCard(it) }
-                item { Spacer(Modifier.height(4.dp)) }
-            }
-            val rest = if (lg == 0) shown.filter { it.state != "in" } else shown
-            rest.groupBy { it.league }.forEach { (l, ms) ->
-                item { LeagueHeader(l, ms.size) }
-                items(ms) { MatchCard(it) }
-            }
-            if (shown.isEmpty()) item { Text("لا توجد مباريات في هذا اليوم", color = MUTED, modifier = Modifier.padding(20.dp)) }
-            item { Spacer(Modifier.height(104.dp)) }
-        }
-    }
-}
-
-@Composable
-fun LeagueHeader(name: String, count: Int, live: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(4.dp, 16.dp).clip(RoundedCornerShape(2.dp)).background(if (live) Color(0xFFEF4444) else ACC))
-        Spacer(Modifier.width(8.dp))
-        Text(name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("$count", color = MUTED, fontSize = 11.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0x1FFFFFFF)).padding(horizontal = 8.dp, vertical = 2.dp))
-    }
-}
-
-@Composable
-fun ChipRow(labels: List<String>, sel: Int, onSel: (Int) -> Unit) {
-    androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(labels.size) { i ->
-            Text(labels[i], color = if (i == sel) BG else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(20.dp))
-                    .background(if (i == sel) Brush.horizontalGradient(listOf(ACC, ACC.copy(alpha = 0.78f))) else Brush.horizontalGradient(listOf(CARD, CARD)))
-                    .border(1.dp, if (i == sel) Color.Transparent else Color(0x1AFFFFFF), RoundedCornerShape(20.dp))
-                    .kclick { onSel(i) }.padding(horizontal = 13.dp, vertical = 7.dp))
-        }
-    }
-}
-
-@Composable
-fun MatchesLoading() {
-    Column(Modifier.fillMaxWidth().padding(12.dp)) {
-        repeat(4) {
-            Box(Modifier.fillMaxWidth().height(92.dp).padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF141B29)))
-        }
-        Text("جاري تحميل المباريات…", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally))
-    }
-}
-
-@Composable
-fun ChannelTile(d: AppData, c: Channel, open: (Channel) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(18.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1C2638), Color(0xFF0F1522))))
-        .kclick { open(c) }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Logo(Repo.logoFor(d, c), c.name, if (TvMode.on) 80 else 68)
-        Spacer(Modifier.height(10.dp))
-        Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2, minLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-        Text(if (c.cat.isEmpty()) "قناة" else c.cat, color = MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-fun ChannelsScreen(d: AppData, open: (Channel) -> Unit) {
-    val cats = listOf("الكل") + d.channels.map { it.cat }.distinct()
-    var sel by remember { mutableStateOf(0) }
-    if (sel >= cats.size) sel = 0
-    val list = if (sel == 0) d.channels else d.channels.filter { it.cat == cats[sel] }
-    Column(Modifier.fillMaxSize()) {
-        Header("القنوات")
-        Chips(cats, sel) { sel = it }
-        LazyVerticalGrid(GridCells.Adaptive(if (TvMode.on) 170.dp else 116.dp), Modifier.weight(1f),
-            contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            gridItems(list) { c -> ChannelTile(d, c, open) }
-        }
-    }
-}
-
-@Composable
-fun InfoRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = MUTED, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun DetailScreen(m: Match?, sections: List<MediaSection>, openItem: (MediaItem) -> Unit, back: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(BG)) {
-        TopBar(m?.league ?: "تفاصيل المباراة", back)
-        if (m == null) { Text("المباراة غير متاحة الآن", color = MUTED, modifier = Modifier.padding(16.dp)); return }
-        LazyColumn(Modifier.weight(1f)) {
-            item { Hero(m, "") }
-            item { InfoRow("الحالة", if (m.state == "in") "مباشر ${m.clock}" else if (m.state == "post") "انتهت" else "لم تبدأ") }
-            item { InfoRow("الموعد (بتوقيت القاهرة)", Repo.dayLabel(Repo.cairoKey(m.time)) + " - " + Repo.timeLabel(m.time)) }
-            item { InfoRow("البطولة", m.league) }
-            item { InfoRow("القناة الناقلة", if (m.tv.isNotEmpty()) m.tv else "غير معلنة") }
-            val chSec = sections.firstOrNull { it.id.contains("channel", true) || it.title.contains("قناة") || it.title.contains("قنوات") }
-            if (chSec != null && chSec.items.isNotEmpty()) {
-                item { SectionTitle("القنوات الرسمية") }
-                item { PosterGrid(chSec.items.take(6)) { openItem(it) } }
-            }
-            item { Spacer(Modifier.height(16.dp)) }
-        }
-    }
-}
-
-@Composable
-fun SearchScreen(d: AppData, matches: List<Match>?, openCh: (Channel) -> Unit) {
-    var q by rememberSaveable { mutableStateOf("") }
-    val qq = q.trim()
-    val ms = if (qq.length < 2) emptyList() else (matches ?: emptyList()).filter { it.home.contains(qq, true) || it.away.contains(qq, true) || it.league.contains(qq, true) }.take(30)
-    val chs = if (qq.isEmpty()) emptyList() else d.channels.filter { it.name.contains(qq, true) || it.cat.contains(qq, true) }
-    Column(Modifier.fillMaxSize()) {
-        Header("البحث")
-        OutlinedTextField(value = q, onValueChange = { q = it }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(12.dp),
-            placeholder = { Text("ابحث عن فريق أو بطولة أو قناة") },
-            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = ACC, unfocusedBorderColor = Color(0x33FFFFFF), cursorColor = ACC))
-        LazyColumn(Modifier.weight(1f)) {
-            if (qq.isEmpty()) item { Text("اكتب اسم فريق أو قناة", color = MUTED, modifier = Modifier.padding(16.dp)) }
-            else if (ms.isEmpty() && chs.isEmpty()) item { Text("لا توجد نتائج", color = MUTED, modifier = Modifier.padding(16.dp)) }
-            if (ms.isNotEmpty()) { item { SectionTitle("مباريات") }; items(ms) { MatchCard(it) } }
-            if (chs.isNotEmpty()) {
-                item { SectionTitle("قنوات") }
-                items(chs) { c ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD).kclick { openCh(c) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Logo(Repo.logoFor(d, c), c.name, 40)
-                        Spacer(Modifier.width(12.dp))
-                        Text(c.name, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text(c.cat, color = MUTED, fontSize = 11.sp)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ToggleRow(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            if (sub.isNotEmpty()) Text(sub, color = MUTED, fontSize = 12.sp)
-        }
-        Switch(checked = on, onCheckedChange = set)
-    }
-}
-
-@Composable
-fun NotificationsScreen(act: MainActivity, back: () -> Unit) {
-    val ctx = LocalContext.current
-    var mOn by remember { mutableStateOf(Notify.matchesOn(ctx)) }
-    var cOn by remember { mutableStateOf(Notify.contentOn(ctx)) }
-    var lead by remember { mutableStateOf(Notify.lead(ctx)) }
-    Column(Modifier.fillMaxSize()) {
-        TopBar("الإشعارات", back)
-        LazyColumn(Modifier.weight(1f)) {
-            item { ToggleRow("تنبيه المباريات", "إشعار قبل بداية المباراة بوقت تحدده", mOn) { mOn = it; Notify.setMatches(ctx, it) } }
-            item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp)) {
-                    Text("وقت التنبيه قبل المباراة", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Row {
-                        Notify.leadChoices().forEach { m ->
-                            val sel = m == lead
-                            Text(m.toString() + " دقيقة", color = if (sel) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(10.dp)).background(if (sel) ACC else Color(0xFF243044))
-                                    .kclick { lead = m; Notify.setLead(ctx, m) }.padding(horizontal = 12.dp, vertical = 7.dp))
-                        }
-                    }
-                }
-            }
-            item { ToggleRow("المحتوى الجديد", "إشعار عند إضافة فيلم أو مسلسل أو قناة من اللوحة", cOn) { cOn = it; Notify.setContent(ctx, it) } }
-            item {
-                val ok = Notify.granted(ctx)
-                ToggleRow(if (ok) "الإشعارات مسموح بها" else "الإشعارات موقوفة من النظام", if (ok) "اضغط لتجربة إشعار" else "اضغط للسماح بالإشعارات", ok) {
-                    if (!ok && Build.VERSION.SDK_INT >= 33) act.requestPerm()
-                }
-            }
-            item {
-                Text("إشعار تجريبي", color = ACC, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1A2A22)).kclick { Notify.test(ctx) }.padding(14.dp))
-            }
-            item { Text("التنبيهات محلية بالكامل: لا يوجد سيرفر، والتطبيق يفحص الجدول والمحتوى الجديد بنفسه.", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(16.dp)) }
-            item { Spacer(Modifier.height(12.dp)) }
-        }
-    }
-}
-
-@Composable
-fun MoreScreen(act: MainActivity, rm: Remote) {
-    Column(Modifier.fillMaxSize()) {
-        Header("الإعدادات")
-        @Composable fun Row1(t: String, sub: String, f: () -> Unit) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(14.dp)).background(CARD).kclick { f() }.padding(16.dp)) {
-                Text(t, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                if (sub.isNotEmpty()) Text(sub, color = MUTED, fontSize = 12.sp)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Row1("مشاركة التطبيق", "شارك كينج كورة مع أصدقائك على واتساب وتليجرام وغيرها") {
-            act.share("كينج كورة: جدول المباريات والقنوات الرسمية والملخصات في مكان واحد\n$SITE_URL\nحمّل التطبيق: $APK_URL")
-        }
-        Row1("التحقق من التحديث", if (act.updateMsg.isNotEmpty()) act.updateMsg else "الإصدار الحالي ${BuildConfig.VERSION_NAME}") { act.checkUpdate(true) }
-        Row1("الإشعارات", if (Notify.granted(act)) "تنبيه المباريات والمحتوى الجديد" else "مسموح؟ لا - اضغط للتفعيل") { Nav.notif() }
-        Row1("عن التطبيق", "كينج كورة. جدول المباريات والقنوات الرسمية في مكان واحد.") {}
-        Spacer(Modifier.height(110.dp))
-    }
-}
-
-@Composable
-fun TopBar(title: String, back: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(CARD)) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            // 48dp touch target, soft circle, same spot on every screen, centered with the title.
-            Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0x1FFFFFFF))
-                .kclick { back() }, contentAlignment = Alignment.Center) {
-                Text("\u2192", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.width(14.dp))
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f))
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x14FFFFFF)))
-    }
-}
-
-@Composable
-fun WatchScreen(act: MainActivity, d: AppData, c: Channel, back: () -> Unit) {
-    LaunchedEffect(Unit) { Ads.onPlayerOpened() }
-    val servers = Repo.serversFor(d, c)
-    var sel by remember { mutableStateOf(0) }
-    var vid by remember { mutableStateOf<String?>(null) }
-    var full by remember { mutableStateOf(false) }
-    var retry by remember { mutableStateOf(0) }
-    var trying by remember { mutableStateOf("") }
-    val s = servers[sel.coerceIn(0, servers.lastIndex)]
-    val native = s.type == "hls" || s.type == "mp4"
-    BackHandler(enabled = full) { full = false; act.setFull(false) }
-    DisposableEffect(Unit) { onDispose { act.setFull(false) } }
-    if (full && native) {
-        NativePlayer(act, s.value, true, { full = it; act.setFull(it) }, Modifier.fillMaxSize(), null)
-        return
-    }
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    Column(Modifier.fillMaxSize().background(BG)) {
-        TopBar(c.name, back)
-        if (s.type == "link") {
-            Text("هذا المصدر يفتح في المتصفح الداخلي", color = MUTED, modifier = Modifier.padding(16.dp))
-        } else if (native) {
-            key(retry, s.value) { NativePlayer(act, s.value, false, { full = it; act.setFull(it) }, Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-                { if (sel < servers.lastIndex) { trying = "تعذر ${s.name}، بنجرب ${servers[sel + 1].name}…"; sel++ } else trying = "كل السيرفرات لا تعمل الآن" },
-                { trying = "" }) }
-            if (trying.isNotEmpty()) Text(trying, color = Color(0xFFFBBF24), fontSize = 12.sp, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp))
-        } else {
-            Text("هذا المصدر غير مدعوم", color = MUTED, modifier = Modifier.padding(16.dp))
-        }
-        Text("السيرفرات", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
-        LazyColumn(Modifier.weight(1f)) {
-            items(servers.size) { i ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (i == sel) ACC.copy(alpha = 0.18f) else CARD)
-                    .border(if (i == sel) 2.dp else 1.dp, if (i == sel) ACC else Color(0x40FFFFFF), RoundedCornerShape(14.dp))
-                    .kclick { sel = i; vid = null; trying = "" }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(if (i == sel) ACC else Color(0xFF243044)), contentAlignment = Alignment.Center) {
-                        Text("\u25B6", color = if (i == sel) BG else Color.White, fontSize = 14.sp)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(servers[i].name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text(if (i == sel) "السيرفر الحالي" else servers[i].type.uppercase(), color = if (i == sel) ACC else MUTED, fontSize = 11.sp)
-                    }
-                }
-            }
-        }
-        Text(c.desc, color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(16.dp))
-        AdSlot("player_banner")
-    }
-}
-
-@Composable
-fun BrowserScreen(title: String, url: String, back: () -> Unit) {
-    var err by remember { mutableStateOf(false) }
-    var nonce by remember { mutableStateOf(0) }
-    LaunchedEffect(Net.online) { if (Net.online && err) { err = false; nonce++ } }
-    Column(Modifier.fillMaxSize().background(BG)) {
-        TopBar(title, back)
-        Box(Modifier.fillMaxSize()) {
-            key(nonce) {
-                AndroidView(modifier = Modifier.fillMaxSize(), factory = { c ->
-                    WebView(c).apply {
-                        settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-                        CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                        webViewClient = object : WebViewClient() {
-                            override fun onReceivedError(v: WebView, r: android.webkit.WebResourceRequest, e: android.webkit.WebResourceError) {
-                                if (r.isForMainFrame) err = true
-                            }
-                        }
-                        loadUrl(url)
-                    }
-                }, onRelease = { it.destroy() })
-            }
-            if (err) Column(Modifier.fillMaxSize().background(BG).padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("تعذر فتح الصفحة. تأكد من الاتصال بالإنترنت", color = Color.White, textAlign = TextAlign.Center)
-                Text("إعادة المحاولة", color = BG, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(12.dp).clip(RoundedCornerShape(20.dp)).background(ACC).kclick { err = false; nonce++ }.padding(horizontal = 20.dp, vertical = 8.dp))
-            }
-        }
     }
 }

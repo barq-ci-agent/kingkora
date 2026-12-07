@@ -1,0 +1,44 @@
+name: football
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: football
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch the Egyptian Premier League feed
+        env:
+          KK_API_KEY: ${{ secrets.THESPORTSDB_KEY }}
+          KK_SITE: https://kingkora-app.pages.dev
+        run: node web/fetch-football.mjs pages/football.json
+      - name: Keep the bundled copy in step
+        run: |
+          cp pages/football.json app/src/main/assets/ball.json
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git add app/src/main/assets/ball.json
+          git commit -qm "football: bundled snapshot" || true
+          git push origin HEAD:main || true
+      - name: Publish
+        run: |
+          cd pages
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git add football.json
+          git commit -qm "football" || exit 0
+          git push origin gh-pages || (git pull --rebase --autostash origin gh-pages && git push origin gh-pages)
