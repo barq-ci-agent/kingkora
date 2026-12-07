@@ -52,7 +52,7 @@
   "ads": {
     "enabled": true,
     "top": "<style>#adTop{display:none!important}</style><script>(function(s){s.dataset.zone='12441134',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>",
-    "bottom": ""
+    "bottom": "<style>#adBottom{display:none!important}</style><script>if(window.innerWidth<820){var s=document.createElement('script');s.dataset.zone='12441144';s.src='https://n6wxm.com/vignette.min.js';document.body.appendChild(s)}</script>"
   },
   "footer": "كينج كورة © 2026",
   "brand": {
