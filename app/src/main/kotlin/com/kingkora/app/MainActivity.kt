@@ -998,7 +998,7 @@ fun AppRoot(act: MainActivity) {
                 .height(62.dp)
                 .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
                 .clip(RoundedCornerShape(30.dp))
-                .background(if (blurOk) Color(0x990B0E13) else Color(0xEB0B0E13))
+                .background(if (blurOk) Color(0x240B0E13) else Color(0xB80B0E13))
                 .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF))))
                 .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
                 .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
