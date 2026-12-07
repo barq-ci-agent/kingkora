@@ -1,6 +1,13 @@
 name: football
 on:
   workflow_dispatch:
+    inputs:
+      from:
+        description: 'first round to fetch (blank = around the current round)'
+        required: false
+      to:
+        description: 'last round to fetch'
+        required: false
   schedule:
     - cron: '*/30 * * * *'
 permissions:
@@ -25,6 +32,8 @@ jobs:
         env:
           KK_API_KEY: ${{ secrets.THESPORTSDB_KEY }}
           KK_SITE: https://kingkora-app.pages.dev
+          KK_FROM: ${{ inputs.from }}
+          KK_TO: ${{ inputs.to }}
         run: node web/fetch-football.mjs pages/football.json
       - name: Keep the bundled copy in step
         run: |

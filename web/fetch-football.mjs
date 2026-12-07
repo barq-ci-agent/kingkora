@@ -118,8 +118,10 @@ async function main() {
     const played = [...known.values()].filter((m) => m.hs !== null && m.as !== null).map((m) => m.round);
     nextRound = played.length ? Math.max(...played) + 1 : 1;
   }
-  const from = Number(process.env.KK_FROM || Math.max(1, nextRound - 2));
-  const to = Number(process.env.KK_TO || Math.min(ROUNDS_TOTAL, nextRound + 4));
+  // A fresh feed has no history yet: pull the whole season once so the table is complete.
+  const fresh = !(old.matches || []).length;
+  const from = Number(process.env.KK_FROM || (fresh ? 1 : Math.max(1, nextRound - 2)));
+  const to = Number(process.env.KK_TO || (fresh ? ROUNDS_TOTAL : Math.min(ROUNDS_TOTAL, nextRound + 4)));
 
   const report = [];
   for (let r = from; r <= to; r++) {
