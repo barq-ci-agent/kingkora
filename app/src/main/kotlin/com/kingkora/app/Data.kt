@@ -27,6 +27,10 @@ fun http(url: String, ua: String = "KingKora/3.0 (Android)", tries: Int = 3): St
     throw last ?: java.io.IOException("network")
 }
 
+val APK_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2tpbmdrb3JhLmFwaw==")
+val TV_APK_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2tpbmdrb3JhLXR2LmFwaw==")
+val VERSION_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3ZlcnNpb24uanNvbg==")
+
 object Repo {
     val pool = Executors.newFixedThreadPool(4)
     lateinit var ctx: Context

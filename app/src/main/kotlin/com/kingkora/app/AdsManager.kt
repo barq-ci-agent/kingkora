@@ -160,7 +160,7 @@ object AdsManager {
      */
     fun beforePlay(act: Activity, rm: Remote, proceed: () -> Unit) {
         val ad = inter
-        if (!rm.adsEnabled || !rm.adBeforePlay || !ready || !interReady || ad == null) {
+        if (!rm.adsEnabled || !ready || !interReady || ad == null) {
             loadInterstitial(act)
             proceed()
             return
