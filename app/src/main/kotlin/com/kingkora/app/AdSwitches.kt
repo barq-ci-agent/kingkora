@@ -12,7 +12,11 @@ package com.kingkora.app
 object AdSwitches {
     var levelPlay = true          // Unity LevelPlay mediation (already in the build)
     var startIo = true            // Start.io direct SDK
+    var admob = true             // AdMob direct SDK (Google's test unit until a real one is dropped in)
     var inmobi = false            // InMobi direct SDK, test mode forced by InMobi until a store listing exists
+
+    // Google's public test banner unit: renders immediately, earns nothing. Replace with the real unit id.
+    const val ADMOB_BANNER = "ca-app-pub-3940256099942544/6300978111"
 
     const val STARTAPP_APP_ID = "211127165"
 

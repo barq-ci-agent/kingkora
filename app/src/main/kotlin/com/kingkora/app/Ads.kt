@@ -11,13 +11,16 @@ import android.view.View
  */
 object Ads {
     fun start(act: Activity) {
+        if (AdSwitches.admob) AdMobAds.start(act)
         if (AdSwitches.startIo) StartIoAds.start(act)
         if (AdSwitches.levelPlay) try { AdsManager.start(act) } catch (_: Throwable) {}
     }
 
     /** Banner for the quiet spot above the tab bar: Start.io first, LevelPlay as the fallback. */
     fun bannerView(act: Activity): View? {
-        // LevelPlay's mediated banner has live ad units, so it goes first; Start.io is the fallback.
+        // AdMob fills first (its test unit always renders), then LevelPlay, then Start.io.
+        val m = if (AdSwitches.admob) AdMobAds.bannerView(act) else null
+        if (m != null) return m
         val a = if (AdSwitches.levelPlay) try { AdsManager.bannerView(act) } catch (_: Throwable) { null } else null
         if (a != null) return a
         return if (AdSwitches.startIo) StartIoAds.bannerView(act) else null

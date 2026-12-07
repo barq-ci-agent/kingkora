@@ -58,4 +58,5 @@ dependencies {
     implementation 'com.unity3d.ads:unity-ads:4.15.1'
     implementation 'com.google.android.gms:play-services-basement:18.1.0'
     implementation 'com.startapp:inapp-sdk:5.0.2'
+    implementation 'com.google.android.gms:play-services-ads:23.3.0'
 }
