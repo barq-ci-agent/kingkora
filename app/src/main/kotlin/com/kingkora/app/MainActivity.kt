@@ -273,7 +273,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun TeamBadge(name: String, color: String, size: Int = 42) {
     val c = try { Color(android.graphics.Color.parseColor(color)) } catch (e: Exception) { Color(0xFF475569) }
-    val letters = name.trim().split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1) }
+    val core = name.trim().removePrefix("ال").trim().ifEmpty { name.trim() }
+    val letters = core.take(2)
     Box(Modifier.size(size.dp).clip(CircleShape).background(c.copy(alpha = 0.22f)).border(1.5.dp, c.copy(alpha = 0.7f), CircleShape), contentAlignment = Alignment.Center) {
         Text(letters, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 3.2f).sp)
     }
@@ -343,7 +344,6 @@ fun FixtureRow(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
                 Text(b.team(fx.away).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Text("ج${fx.round}", color = MUTED, fontSize = 11.sp)
     }
 }
 
@@ -428,7 +428,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                     }
                 }
             }
-            item { Spacer(Modifier.height(96.dp)) }
+            item { Spacer(Modifier.height(112.dp)) }
         }
     }
 }
@@ -481,7 +481,7 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
                     items(list) { r -> ResultRow(b, r) { onResult(r) } }
                 }
             }
-            item { Spacer(Modifier.height(96.dp)) }
+            item { Spacer(Modifier.height(112.dp)) }
         }
     }
 }
@@ -516,7 +516,7 @@ fun TableScreen(b: Ball?) {
                     Text("${r.points}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
                 }
             }
-            item { Spacer(Modifier.height(96.dp)) }
+            item { Spacer(Modifier.height(112.dp)) }
         }
     }
 }
@@ -544,13 +544,15 @@ fun PrayerScreen(act: MainActivity, now: Long) {
         if (times.isEmpty()) {
             Text("جاري تحميل المواقيت…", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
         } else {
+            val nextAt = times.firstOrNull { it.second > now }?.second ?: -1L
             times.forEach { pair ->
                 val passed = pair.second <= now
+                val isNext = pair.second == nextAt
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (!passed) Color(0xFF16283C) else CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(pair.first, color = if (!passed) Color.White else MUTED, fontSize = 14.sp,
-                        fontWeight = if (!passed) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                    Text(timeLabel(pair.second), color = if (!passed) ACC else MUTED, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    .background(if (isNext) Color(0xFF16283C) else CARD).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(pair.first, color = if (isNext) Color.White else MUTED, fontSize = 14.sp,
+                        fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
+                    Text(timeLabel(pair.second), color = if (isNext) ACC else if (passed) MUTED else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -645,7 +647,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
                     Text("بيانات المباريات: TheSportsDB · مواقيت الصلاة: Aladhan", color = MUTED, fontSize = 11.sp)
                 }
             }
-            item { Spacer(Modifier.height(96.dp)) }
+            item { Spacer(Modifier.height(112.dp)) }
         }
     }
 }
@@ -713,7 +715,7 @@ fun AppRoot(act: MainActivity) {
         }
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)
             .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(28.dp)).background(Color(0xC70E1420)).border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp)).background(Color(0xFA0E1420)).border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(28.dp))
             .padding(horizontal = 4.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf("home" to "الرئيسية", "matches" to "المباريات", "table" to "الترتيب", "prayer" to "الصلاة", "more" to "المزيد")
             tabs.forEach { pair ->
