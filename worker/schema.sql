@@ -5,8 +5,20 @@ CREATE TABLE IF NOT EXISTS users (
   device_id     TEXT NOT NULL UNIQUE,      -- one account per device until real sign-in exists
   referral_code TEXT NOT NULL UNIQUE,      -- what the user shares
   referred_by   TEXT,                      -- users.id of the inviter, set once at signup
+  ad_free_until INTEGER NOT NULL DEFAULT 0, -- ms since epoch; ads are skipped while now < this
   created_at    INTEGER NOT NULL
 );
+
+-- Points are spent on ad-free time only. There is no cash, payout or withdrawal row anywhere.
+CREATE TABLE IF NOT EXISTS redemptions (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    TEXT NOT NULL,
+  plan       TEXT NOT NULL,               -- "7" or "30" days
+  days       INTEGER NOT NULL,
+  points     INTEGER NOT NULL CHECK (points > 0),
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS redemptions_user ON redemptions (user_id, created_at);
 
 CREATE TABLE IF NOT EXISTS ledger (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,

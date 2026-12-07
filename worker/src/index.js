@@ -4,15 +4,17 @@
  * What this does: creates one account per device, and credits points for a daily open, a match
  * reminder, a completed rewarded ad, and a referral on the invited user's first signup.
  *
- * What this deliberately does NOT do: there is no redemption, no payout, no withdrawal and no
- * balance-to-money conversion anywhere in this Worker. Points are not cash and cannot become cash.
- * What they buy is a product decision that has not been made yet.
+ * What points buy: ad-free time, and nothing else. 1000 points = 7 days, 3000 points = 30 days,
+ * stored as an expiry on the account. There is no payout, no withdrawal, no brand or product
+ * discount and no balance-to-money conversion anywhere in this Worker.
  *
  * Every credit is idempotent through a unique (user_id, kind, ref) key and capped per Cairo day,
  * so a replayed request cannot mint points.
  */
 
 const DAILY = { daily_open: 10, match_reminder: 5, rewarded_ad: 15, referral: 300 };
+// The only things points buy: ad-free time. No cash, no payout, no products, no brands.
+const PLANS = { "7": { days: 7, points: 1000 }, "30": { days: 30, points: 3000 } };
 const CAPS = { daily_open: 1, match_reminder: 10, rewarded_ad: 10, referral: 1 };
 
 const json = (body, status = 200) =>
@@ -27,9 +29,44 @@ const randomId = (n = 16) => {
   return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
 };
 
-async function balance(env, userId) {
+async function earned(env, userId) {
   const row = await env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS pts FROM ledger WHERE user_id = ?").bind(userId).first();
   return row ? row.pts : 0;
+}
+
+async function spent(env, userId) {
+  const row = await env.DB.prepare("SELECT COALESCE(SUM(points),0) AS pts FROM redemptions WHERE user_id = ?").bind(userId).first();
+  return row ? row.pts : 0;
+}
+
+async function balance(env, userId) {
+  return (await earned(env, userId)) - (await spent(env, userId));
+}
+
+async function adFreeUntil(env, userId) {
+  const row = await env.DB.prepare("SELECT ad_free_until FROM users WHERE id = ?").bind(userId).first();
+  return row ? row.ad_free_until : 0;
+}
+
+/** POST /v1/redeem  { userId, plan }  plan is "7" (1000 pts) or "30" (3000 pts). Ad-free only. */
+async function redeem(env, body) {
+  const userId = String(body.userId || "").trim();
+  const plan = PLANS[String(body.plan || "").trim()];
+  if (!userId || !plan) return json({ error: "bad_request" }, 400);
+  const user = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(userId).first();
+  if (!user) return json({ error: "no_user" }, 404);
+  const bal = await balance(env, userId);
+  if (bal < plan.points) return json({ error: "not_enough", balance: bal, need: plan.points }, 400);
+
+  // Extend from now, or from the current expiry if the user already has ad-free time left.
+  const now = Date.now();
+  const current = await adFreeUntil(env, userId);
+  const from = current > now ? current : now;
+  const until = from + plan.days * 86400000;
+  await env.DB.prepare("INSERT INTO redemptions (user_id, plan, days, points, created_at) VALUES (?,?,?,?,?)")
+    .bind(userId, String(plan.days), plan.days, plan.points, now).run();
+  await env.DB.prepare("UPDATE users SET ad_free_until = ? WHERE id = ?").bind(until, userId).run();
+  return json({ redeemed: true, adFreeUntil: until, balance: await balance(env, userId) });
 }
 
 async function userByDevice(env, deviceId) {
@@ -95,7 +132,13 @@ async function me(env, url) {
   if (!userId) return json({ error: "bad_request" }, 400);
   const rows = await env.DB.prepare("SELECT kind, amount, day, created_at FROM ledger WHERE user_id = ? ORDER BY created_at DESC LIMIT 50")
     .bind(userId).all();
-  return json({ userId, balance: await balance(env, userId), history: rows.results || [] });
+  return json({
+    userId,
+    balance: await balance(env, userId),
+    adFreeUntil: await adFreeUntil(env, userId),
+    plans: Object.entries(PLANS).map(([id, p]) => ({ id, days: p.days, points: p.points })),
+    history: rows.results || [],
+  });
 }
 
 export default {
@@ -112,6 +155,7 @@ export default {
     switch (url.pathname) {
       case "/v1/user": return createUser(env, body);
       case "/v1/credit": return creditRequest(env, body);
+      case "/v1/redeem": return redeem(env, body);
       case "/v1/me": return me(env, url);
       default: return json({ error: "not_found" }, 404);
     }
