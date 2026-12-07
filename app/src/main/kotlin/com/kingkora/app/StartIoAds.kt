@@ -30,6 +30,7 @@ object StartIoAds {
     fun start(act: Activity) {
         if (!AdSwitches.startIo || started) return
         try {
+            if (AdSwitches.startioTest) { StartAppSDK.setTestAdsEnabled(true); say("test ads enabled") }
             StartAppSDK.init(act, AdSwitches.STARTAPP_APP_ID)
             started = true
             say("init ok")
