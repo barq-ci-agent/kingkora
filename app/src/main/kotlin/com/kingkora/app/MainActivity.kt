@@ -841,17 +841,27 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("تنبيه المباريات", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(3.dp))
                             Text("إشعار قبل بداية المباراة", color = MUTED, fontSize = 11.sp)
                         }
+                        Spacer(Modifier.width(12.dp))
                         IosSwitch(checked = matchOn, onChange = { matchOn = it; Notify.setMatches(ctx, it) })
                     }
                     if (matchOn) {
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(15, 30, 60, 120).forEach { m ->
-                                Text("قبلها $m د", color = if (lead == m) BG else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(if (lead == m) ACC else Color(0x1FFFFFFF))
-                                        .clickable { lead = m; Notify.setLead(ctx, m) }.padding(horizontal = 10.dp, vertical = 6.dp))
+                        Spacer(Modifier.height(14.dp))
+                        listOf(listOf(15, 30), listOf(60, 120)).forEachIndexed { rowIndex, pair ->
+                            if (rowIndex > 0) Spacer(Modifier.height(8.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pair.forEach { m ->
+                                    val on = lead == m
+                                    Box(Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(13.dp))
+                                        .background(if (on) ACC else Color(0x1FFFFFFF))
+                                        .clickable { lead = m; Notify.setLead(ctx, m) },
+                                        contentAlignment = Alignment.Center) {
+                                        Text("قبلها $m د", color = if (on) BG else Color.White, fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold, maxLines = 1)
+                                    }
+                                }
                             }
                         }
                     }
