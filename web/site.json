@@ -1,10 +1,10 @@
 {
   "app": {
-    "version": "2.3.0",
-    "versionCode": 7,
-    "apkUrl": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
-    "size": "3.8 ميجا",
-    "updated": "2026-12-06"
+    "version": "3.0.0",
+    "versionCode": 18,
+    "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-18.apk",
+    "size": "3.4 ميجا",
+    "updated": "2026-12-07"
   },
   "platforms": [
     {
@@ -12,32 +12,32 @@
       "name": "أندرويد",
       "sub": "موبايل وتابلت",
       "icon": "🤖",
-      "url": "https://barq-ci-agent.github.io/kingkora/kingkora.apk",
-      "version": "2.3.0",
-      "size": "3.8 ميجا",
-      "code": 6,
+      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-18.apk",
+      "version": "3.0.0",
+      "size": "3.4 ميجا",
+      "code": 18,
       "enabled": true,
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "id": "tv",
       "name": "شاشات",
       "sub": "Android TV",
       "icon": "📺",
-      "url": "https://barq-ci-agent.github.io/kingkora/kingkora-tv.apk",
-      "version": "2.3.0",
-      "size": "3.8 ميجا",
-      "code": 7,
+      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.0.0/kingkora-tv-18.apk",
+      "version": "3.0.0",
+      "size": "3.4 ميجا",
+      "code": 18,
       "enabled": true,
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "id": "pc",
       "name": "كمبيوتر",
       "sub": "ويندوز",
       "icon": "💻",
-      "url": "https://barq-ci-agent.github.io/kingkora/kingkora-setup.exe",
-      "version": "2.2.0",
+      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.5.2/kingkora-setup.exe",
+      "version": "2.5.0",
       "size": "1.2 ميجا",
       "code": 7,
       "enabled": true,
@@ -51,7 +51,7 @@
   },
   "ads": {
     "enabled": true,
-    "top": "",
+    "top": "<style>#adTop{display:none!important}</style><script>(function(s){s.dataset.zone='12441134',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>",
     "bottom": ""
   },
   "footer": "كينج كورة © 2026",
