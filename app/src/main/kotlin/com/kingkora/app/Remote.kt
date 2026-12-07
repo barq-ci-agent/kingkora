@@ -6,6 +6,7 @@ import org.json.JSONObject
 val ADS_LIVE: Boolean get() = BuildConfig.DEMO
 val APP_JSON_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L2FwcC5qc29u")
 val REMOTE_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L3JlbW90ZS5qc29u")
+val NEWS_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L25ld3MuanNvbg==")
 
 data class NewsItem(val title: String, val body: String)
 
@@ -109,3 +110,19 @@ private fun parseNotices(a: org.json.JSONArray?): List<RemoteNotice> {
     }
     return out.sortedBy { it.at }
 }
+
+/** Headlines from the site's news.json, flattened across Egypt, Arab and world. */
+fun loadNews(): List<NewsItem> = try {
+    val j = JSONObject(http(NEWS_URL, "KingKora/3.0"))
+    val cats = j.optJSONObject("categories") ?: JSONObject()
+    val out = ArrayList<NewsItem>()
+    listOf("egypt", "arab", "world").forEach { key ->
+        val a = cats.optJSONArray(key)
+        if (a != null) for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            val t = o.optString("title", "").trim()
+            if (t.isNotEmpty()) out.add(NewsItem(t, o.optString("source", "").trim()))
+        }
+    }
+    out
+} catch (e: Throwable) { emptyList() }

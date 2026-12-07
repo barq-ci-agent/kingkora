@@ -17,6 +17,7 @@ object Ads {
 
     /** Banner for the quiet spot above the tab bar: Start.io first, LevelPlay as the fallback. */
     fun bannerView(act: Activity): View? {
+        if (Api.adFree(act)) return null
         val a = if (AdSwitches.levelPlay) try { AdsManager.bannerView(act) } catch (_: Throwable) { null } else null
         if (a != null) return a
         return if (AdSwitches.startIo) StartIoAds.bannerView(act) else null
@@ -24,6 +25,7 @@ object Ads {
 
     /** Interstitial at a natural transition. Always calls [proceed]. */
     fun beforeContent(act: Activity, proceed: () -> Unit) {
+        if (Api.adFree(act)) { proceed(); return }
         if (AdSwitches.startIo) { StartIoAds.beforeContent(act, proceed); return }
         if (AdSwitches.levelPlay) { try { AdsManager.beforePlay(act, Remote.cached()) { proceed() }; return } catch (_: Throwable) {} }
         proceed()

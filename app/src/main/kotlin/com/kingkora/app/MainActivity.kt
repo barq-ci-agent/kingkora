@@ -858,6 +858,38 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
                 }
             }
             item {
+                val scope = rememberCoroutineScope()
+                var bal by remember { mutableStateOf(Api.balance(ctx)) }
+                var freeUntil by remember { mutableStateOf(Api.adFreeUntil(ctx)) }
+                LaunchedEffect(Unit) {
+                    withContext(Dispatchers.IO) { runCatching { Api.ensureUser(ctx); Api.credit(ctx, "daily_open", Api.cairoDay()); Api.refresh(ctx) } }
+                    bal = Api.balance(ctx); freeUntil = Api.adFreeUntil(ctx)
+                }
+                val nowMs = System.currentTimeMillis()
+                CardBox {
+                    Text("النقاط", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(if (bal < 0) "بنحسب رصيدك..." else "$bal نقطة", color = ACC, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(if (freeUntil > nowMs) "بدون إعلانات لحد " + dayLabel(freeUntil) else "الإعلانات شغالة. النقاط بتشيلها.",
+                        color = MUTED, fontSize = 11.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("7" to "١٠٠٠ نقطة = ٧ أيام", "30" to "٣٠٠٠ نقطة = ٣٠ يوم").forEach { pair ->
+                            val cost = if (pair.first == "7") 1000 else 3000
+                            val on = bal >= cost
+                            Text(pair.second, color = if (on) BG else MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                                    .background(if (on) ACC else Color(0x1FFFFFFF))
+                                    .clickable(enabled = on) {
+                                        scope.launch {
+                                            withContext(Dispatchers.IO) { runCatching { Api.redeem(ctx, pair.first) } }
+                                            bal = Api.balance(ctx); freeUntil = Api.adFreeUntil(ctx)
+                                        }
+                                    }.padding(horizontal = 10.dp, vertical = 7.dp))
+                        }
+                    }
+                }
+            }
+            item {
                 CardBox(Modifier.clickable { openNews() }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -917,7 +949,9 @@ fun AppRoot(act: MainActivity) {
             val b = withContext(Dispatchers.IO) { runCatching { BallRepo.load(ctx) }.getOrNull() }
             val ch = withContext(Dispatchers.IO) { runCatching { Channels.fetch(ctx) }.getOrNull() }
             val sc = withContext(Dispatchers.IO) { runCatching { Scorers.fetch(ctx) }.getOrNull() }
-            if (r != null) remote = r
+            val nw = withContext(Dispatchers.IO) { runCatching { loadNews() }.getOrNull() }
+            withContext(Dispatchers.IO) { runCatching { Api.refresh(ctx) } }
+            if (r != null) remote = if (nw != null) r.copy(news = nw) else r
             if (ch != null) CH = ch
             if (sc != null && sc.isNotEmpty()) SC = sc
             if (b != null) { ball = b; err = false } else if (ball == null) err = true
