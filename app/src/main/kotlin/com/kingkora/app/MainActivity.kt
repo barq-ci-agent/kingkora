@@ -567,8 +567,13 @@ fun PrayerScreen(act: MainActivity, now: Long) {
             }, colors = SwitchDefaults.colors(checkedThumbColor = BG, checkedTrackColor = ACC))
         }
         if (note.isNotEmpty()) Text(note, color = ACC, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
-        Text("المواقيت محسوبة بطريقة الهيئة المصرية العامة للمساحة. المصدر: Aladhan.",
-            color = MUTED, fontSize = 11.sp, modifier = Modifier.padding(16.dp))
+        Column(Modifier.padding(16.dp)) {
+            Text("المواقيت محسوبة بطريقة الهيئة المصرية العامة للمساحة. المصدر: Aladhan.",
+                color = MUTED, fontSize = 11.sp)
+            Spacer(Modifier.height(4.dp))
+            Text("المواقيت تقريبية، ولو لقيت فرق دقايق مع أذان مسجدك اعتمد على المسجد.",
+                color = MUTED, fontSize = 11.sp)
+        }
         Spacer(Modifier.weight(1f))
         if (pick) {
             AlertDialog(
