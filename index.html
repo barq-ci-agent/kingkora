@@ -94,6 +94,13 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
 .sk{height:74px;border-radius:18px;background:linear-gradient(100deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:sh 1.3s linear infinite;margin-bottom:8px}
 @keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* ---- ad slots: reserved space, invisible until a network is configured in ads.config.json ---- */
+.adslot{display:none;margin:12px 0}
+.adslot.on{display:flex;position:relative;align-items:center;justify-content:center;height:var(--h,90px);min-height:var(--h,90px);
+ width:100%;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.10)}
+.adslot.on:before{content:"إعلان";position:absolute;top:4px;inset-inline-start:8px;font-size:9.5px;letter-spacing:.4px;color:rgba(255,255,255,.35)}
+.adslot>div,.adslot>ins,.adslot>iframe{max-width:100%}
 </style>
 </head>
 <body>
@@ -110,6 +117,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
 </div></div>
 
 <main class="wrap">
+  <div class="adslot" data-ad-slot="ad-top" style="--h:90px"></div>
   <div id="tab-home">
     <div class="h1"><h1>الدوري المصري</h1><span id="season"></span></div>
     <div class="upd" id="updated">جارٍ التحميل…</div>
@@ -152,6 +160,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
     تطبيق غير رسمي · 2026<br>
     بيانات المباريات TheSportsDB · مواقيت الصلاة Aladhan (طريقة الحساب المصرية)
   </footer>
+  <div class="adslot" data-ad-slot="ad-bottom" style="--h:90px"></div>
 </main>
 
 <nav><div class="bar">
@@ -221,10 +230,35 @@ function newsCard(n){
   return `<a class="nw" href="${esc(n.url)}" target="_blank" rel="noopener"><div class="nt">${esc(n.title)}</div>
     <div class="nm">${esc(prettySrc(n.source))}${n.ts?' · '+fmtRel(n.ts):''}</div></a>`;
 }
+
+/* ads: every slot stays empty and hidden until ads.config.json gives it html or zoneId+script */
+let ADCFG=null;
+function applyAds(){
+  if(!ADCFG||!ADCFG.slots) return;
+  document.querySelectorAll('[data-ad-slot]').forEach(el=>{
+    const s=ADCFG.slots[el.dataset.adSlot]; if(!s) return;
+    const ready=!!(s.html||(s.zoneId&&s.script)); if(!ready) return;
+    if(s.height) el.style.setProperty('--h',s.height+'px');
+    el.innerHTML='';
+    if(s.html){ const w=document.createElement('div'); w.innerHTML=s.html; el.appendChild(w); }
+    if(s.script){ const w=document.createElement('div'); w.innerHTML=s.script; el.appendChild(w); }
+    el.classList.add('on');
+  });
+}
+async function loadAds(){
+  try{ ADCFG=await (await fetch('ads.config.json?t='+Date.now(),{cache:'no-store'})).json() }catch(e){ ADCFG=null }
+  applyAds();
+}
+loadAds();
+
 function renderNews(){
   const box=document.getElementById('newsBody'); if(!box) return;
   const list=newsList(NEWS_CAT);
-  box.innerHTML=list.length?list.map(newsCard).join(''):'<div class="card">مفيش أخبار جديدة دلوقتي.</div>';
+  let parts=list.map(newsCard);
+  if(parts.length>3) parts.splice(3,0,'<div class="adslot" data-ad-slot="ad-feed-1" style="--h:250px"></div>');
+  if(parts.length>8) parts.splice(8,0,'<div class="adslot" data-ad-slot="ad-feed-2" style="--h:250px"></div>');
+  box.innerHTML=parts.length?parts.join(''):'<div class="card">مفيش أخبار جديدة دلوقتي.</div>';
+  applyAds();
   document.querySelectorAll('#newsChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.cat===NEWS_CAT));
 }
 function renderHome(){
