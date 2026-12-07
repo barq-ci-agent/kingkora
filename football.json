@@ -1,0 +1,1761 @@
+{
+ "generatedAt": "2026-12-07T06:57:30.147Z",
+ "source": "TheSportsDB",
+ "league": {
+  "name": "الدوري المصري الممتاز",
+  "season": "2026/2027",
+  "seasonRaw": "2026-2027",
+  "round": 10,
+  "roundsTotal": 34
+ },
+ "teams": [
+  {
+   "en": "Abou Qir Fertilizers",
+   "ar": "أبو قير للأسمدة",
+   "code": "أبو قير",
+   "color": "#16A34A"
+  },
+  {
+   "en": "Al Ahly",
+   "ar": "الأهلي",
+   "code": "أهلي",
+   "color": "#D32F2F"
+  },
+  {
+   "en": "Al Ittihad Alexandria",
+   "ar": "الاتحاد السكندري",
+   "code": "اتحاد",
+   "color": "#F59E0B"
+  },
+  {
+   "en": "Al Masry",
+   "ar": "المصري",
+   "code": "مصري",
+   "color": "#059669"
+  },
+  {
+   "en": "Al-Mokawloon al-Arab",
+   "ar": "المقاولون العرب",
+   "code": "مقاولون",
+   "color": "#475569"
+  },
+  {
+   "en": "Asyut Petroleum",
+   "ar": "بترول أسيوط",
+   "code": "أسيوط",
+   "color": "#CA8A04"
+  },
+  {
+   "en": "Ceramica Cleopatra",
+   "ar": "سيراميكا كليوباترا",
+   "code": "سيرا",
+   "color": "#7C3AED"
+  },
+  {
+   "en": "ENPPI",
+   "ar": "إنبي",
+   "code": "إنبي",
+   "color": "#C026D3"
+  },
+  {
+   "en": "El Gouna",
+   "ar": "الجونة",
+   "code": "جونة",
+   "color": "#EA580C"
+  },
+  {
+   "en": "El Qanah",
+   "ar": "القناة",
+   "code": "القناة",
+   "color": "#0284C7"
+  },
+  {
+   "en": "Ghazl El Mahalla",
+   "ar": "غزل المحلة",
+   "code": "غزل",
+   "color": "#65A30D"
+  },
+  {
+   "en": "Modern Sport",
+   "ar": "مودرن سبورت",
+   "code": "مودرن",
+   "color": "#0891B2"
+  },
+  {
+   "en": "National Bank of Egypt",
+   "ar": "البنك الأهلي",
+   "code": "البنك",
+   "color": "#B91C1C"
+  },
+  {
+   "en": "Petrojet",
+   "ar": "بتروجت",
+   "code": "بترو",
+   "color": "#DC2626"
+  },
+  {
+   "en": "Pyramids",
+   "ar": "بيراميدز",
+   "code": "بيرا",
+   "color": "#2563EB"
+  },
+  {
+   "en": "Smouha",
+   "ar": "سموحة",
+   "code": "سموح",
+   "color": "#0EA5E9"
+  },
+  {
+   "en": "Tala'ea El Gaish",
+   "ar": "طلائع الجيش",
+   "code": "طلائع",
+   "color": "#4F46E5"
+  },
+  {
+   "en": "Wadi Degla",
+   "ar": "وادي دجلة",
+   "code": "دجلة",
+   "color": "#0D9488"
+  },
+  {
+   "en": "ZED",
+   "ar": "زد",
+   "code": "زد",
+   "color": "#9333EA"
+  },
+  {
+   "en": "Zamalek",
+   "ar": "الزمالك",
+   "code": "زمالك",
+   "color": "#E5E7EB"
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "2561160",
+   "round": 10,
+   "ts": "2026-12-08T15:00:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Wadi Degla",
+   "venue": "Gehaz El Reyada Stadium"
+  },
+  {
+   "id": "2561161",
+   "round": 10,
+   "ts": "2026-12-08T15:00:00",
+   "home": "National Bank of Egypt",
+   "away": "El Gouna",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561162",
+   "round": 10,
+   "ts": "2026-12-08T18:00:00",
+   "home": "Al Ittihad Alexandria",
+   "away": "ENPPI",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561163",
+   "round": 10,
+   "ts": "2026-12-08T18:00:00",
+   "home": "Ceramica Cleopatra",
+   "away": "Al-Mokawloon al-Arab",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561164",
+   "round": 10,
+   "ts": "2026-12-09T15:00:00",
+   "home": "Petrojet",
+   "away": "Pyramids",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561165",
+   "round": 10,
+   "ts": "2026-12-09T18:00:00",
+   "home": "Zamalek",
+   "away": "Al Masry",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561166",
+   "round": 10,
+   "ts": "2026-12-09T18:00:00",
+   "home": "Modern Sport",
+   "away": "El Qanah",
+   "venue": "Al Salam Stadium"
+  },
+  {
+   "id": "2561167",
+   "round": 10,
+   "ts": "2026-12-10T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "ZED",
+   "venue": "Asyut Petroleum Stadium"
+  },
+  {
+   "id": "2561168",
+   "round": 10,
+   "ts": "2026-12-10T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "Al Ahly",
+   "venue": "El Mahalla Stadium"
+  },
+  {
+   "id": "2561169",
+   "round": 10,
+   "ts": "2026-12-10T18:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "Smouha",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561170",
+   "round": 11,
+   "ts": "2026-12-14T15:00:00",
+   "home": "Smouha",
+   "away": "Zamalek",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561171",
+   "round": 11,
+   "ts": "2026-12-14T18:00:00",
+   "home": "Pyramids",
+   "away": "National Bank of Egypt",
+   "venue": "30 June Stadium"
+  },
+  {
+   "id": "2561172",
+   "round": 11,
+   "ts": "2026-12-14T18:00:00",
+   "home": "ZED",
+   "away": "Petrojet",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561173",
+   "round": 11,
+   "ts": "2026-12-15T15:00:00",
+   "home": "El Gouna",
+   "away": "Abou Qir Fertilizers",
+   "venue": "Khaled Bichara Stadium"
+  },
+  {
+   "id": "2561174",
+   "round": 11,
+   "ts": "2026-12-15T15:00:00",
+   "home": "Al Ahly",
+   "away": "Asyut Petroleum",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561175",
+   "round": 11,
+   "ts": "2026-12-15T18:00:00",
+   "home": "Wadi Degla",
+   "away": "Ceramica Cleopatra",
+   "venue": "Petrosport Stadium"
+  },
+  {
+   "id": "2561176",
+   "round": 11,
+   "ts": "2026-12-15T18:00:00",
+   "home": "El Qanah",
+   "away": "Al Ittihad Alexandria",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561177",
+   "round": 11,
+   "ts": "2026-12-16T15:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "Modern Sport",
+   "venue": "Al-Mokawloon al-Arab Stadium"
+  },
+  {
+   "id": "2561178",
+   "round": 11,
+   "ts": "2026-12-16T18:00:00",
+   "home": "Al Masry",
+   "away": "Ghazl El Mahalla",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561179",
+   "round": 11,
+   "ts": "2026-12-16T18:00:00",
+   "home": "ENPPI",
+   "away": "Tala'ea El Gaish",
+   "venue": "Petrosport Stadium"
+  },
+  {
+   "id": "2561180",
+   "round": 12,
+   "ts": "2026-12-22T15:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "Wadi Degla",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561181",
+   "round": 12,
+   "ts": "2026-12-22T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "ENPPI",
+   "venue": "Asyut Petroleum Stadium"
+  },
+  {
+   "id": "2561182",
+   "round": 12,
+   "ts": "2026-12-22T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "Al-Mokawloon al-Arab",
+   "venue": "El Mahalla Stadium"
+  },
+  {
+   "id": "2561183",
+   "round": 12,
+   "ts": "2026-12-22T18:00:00",
+   "home": "National Bank of Egypt",
+   "away": "El Qanah",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561184",
+   "round": 12,
+   "ts": "2026-12-23T15:00:00",
+   "home": "Al Masry",
+   "away": "El Gouna",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561185",
+   "round": 12,
+   "ts": "2026-12-23T18:00:00",
+   "home": "Zamalek",
+   "away": "Tala'ea El Gaish",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561186",
+   "round": 12,
+   "ts": "2026-12-23T18:00:00",
+   "home": "Smouha",
+   "away": "Pyramids",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561187",
+   "round": 12,
+   "ts": "2026-12-24T15:00:00",
+   "home": "Al Ittihad Alexandria",
+   "away": "ZED",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561188",
+   "round": 12,
+   "ts": "2026-12-24T18:00:00",
+   "home": "Petrojet",
+   "away": "Modern Sport",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561189",
+   "round": 12,
+   "ts": "2026-12-24T18:00:00",
+   "home": "Ceramica Cleopatra",
+   "away": "Al Ahly",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561190",
+   "round": 13,
+   "ts": "2026-12-27T15:00:00",
+   "home": "El Gouna",
+   "away": "Ghazl El Mahalla",
+   "venue": "Khaled Bichara Stadium"
+  },
+  {
+   "id": "2561191",
+   "round": 13,
+   "ts": "2026-12-27T18:00:00",
+   "home": "ENPPI",
+   "away": "National Bank of Egypt",
+   "venue": "Petrosport Stadium"
+  },
+  {
+   "id": "2561192",
+   "round": 13,
+   "ts": "2026-12-27T18:00:00",
+   "home": "Modern Sport",
+   "away": "Al Masry",
+   "venue": "Al Salam Stadium"
+  },
+  {
+   "id": "2561193",
+   "round": 13,
+   "ts": "2026-12-28T15:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "Abou Qir Fertilizers",
+   "venue": "Al-Mokawloon al-Arab Stadium"
+  },
+  {
+   "id": "2561194",
+   "round": 13,
+   "ts": "2026-12-28T15:00:00",
+   "home": "ZED",
+   "away": "Smouha",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561195",
+   "round": 13,
+   "ts": "2026-12-28T18:00:00",
+   "home": "Pyramids",
+   "away": "Zamalek",
+   "venue": "30 June Stadium"
+  },
+  {
+   "id": "2561196",
+   "round": 13,
+   "ts": "2026-12-29T15:00:00",
+   "home": "Wadi Degla",
+   "away": "Asyut Petroleum",
+   "venue": "Petrosport Stadium"
+  },
+  {
+   "id": "2561197",
+   "round": 13,
+   "ts": "2026-12-29T15:00:00",
+   "home": "El Qanah",
+   "away": "Petrojet",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561198",
+   "round": 13,
+   "ts": "2026-12-29T18:00:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Ceramica Cleopatra",
+   "venue": "Gehaz El Reyada Stadium"
+  },
+  {
+   "id": "2561199",
+   "round": 13,
+   "ts": "2026-12-29T18:00:00",
+   "home": "Al Ahly",
+   "away": "Al Ittihad Alexandria",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561200",
+   "round": 14,
+   "ts": "2027-01-04T15:00:00",
+   "home": "Pyramids",
+   "away": "Al-Mokawloon al-Arab",
+   "venue": "30 June Stadium"
+  },
+  {
+   "id": "2561201",
+   "round": 14,
+   "ts": "2027-01-04T18:00:00",
+   "home": "Zamalek",
+   "away": "Wadi Degla",
+   "venue": "Cairo International Stadium"
+  },
+  {
+   "id": "2561202",
+   "round": 14,
+   "ts": "2027-01-04T18:00:00",
+   "home": "Smouha",
+   "away": "Modern Sport",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561203",
+   "round": 14,
+   "ts": "2027-01-05T15:00:00",
+   "home": "El Gouna",
+   "away": "Al Ahly",
+   "venue": "Khaled Bichara Stadium"
+  },
+  {
+   "id": "2561204",
+   "round": 14,
+   "ts": "2027-01-05T18:00:00",
+   "home": "Petrojet",
+   "away": "ENPPI",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561205",
+   "round": 14,
+   "ts": "2027-01-05T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "ZED",
+   "venue": "El Mahalla Stadium"
+  },
+  {
+   "id": "2561206",
+   "round": 14,
+   "ts": "2027-01-06T15:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "El Qanah",
+   "venue": "Alexandria Stadium"
+  },
+  {
+   "id": "2561207",
+   "round": 14,
+   "ts": "2027-01-06T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "Tala'ea El Gaish",
+   "venue": "Asyut Petroleum Stadium"
+  },
+  {
+   "id": "2561208",
+   "round": 14,
+   "ts": "2027-01-06T18:00:00",
+   "home": "Al Masry",
+   "away": "Ceramica Cleopatra",
+   "venue": "Suez Stadium"
+  },
+  {
+   "id": "2561209",
+   "round": 14,
+   "ts": "2027-01-06T18:00:00",
+   "home": "National Bank of Egypt",
+   "away": "Al Ittihad Alexandria",
+   "venue": "Cairo International Stadium"
+  }
+ ],
+ "results": [
+  {
+   "id": "2561158",
+   "round": 9,
+   "ts": "2026-11-25T18:00:00",
+   "home": "ENPPI",
+   "away": "Ceramica Cleopatra",
+   "hs": 1,
+   "as": 0
+  },
+  {
+   "id": "2561159",
+   "round": 9,
+   "ts": "2026-11-25T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "Petrojet",
+   "hs": 2,
+   "as": 0
+  },
+  {
+   "id": "2561156",
+   "round": 9,
+   "ts": "2026-11-25T15:00:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Modern Sport",
+   "hs": 0,
+   "as": 0
+  },
+  {
+   "id": "2561154",
+   "round": 9,
+   "ts": "2026-11-24T18:00:00",
+   "home": "Al Masry",
+   "away": "Asyut Petroleum",
+   "hs": 2,
+   "as": 0
+  },
+  {
+   "id": "2561157",
+   "round": 9,
+   "ts": "2026-11-24T18:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "El Qanah",
+   "hs": 2,
+   "as": 1
+  },
+  {
+   "id": "2561152",
+   "round": 9,
+   "ts": "2026-11-24T15:00:00",
+   "home": "Smouha",
+   "away": "National Bank of Egypt",
+   "hs": 1,
+   "as": 1
+  },
+  {
+   "id": "2561153",
+   "round": 9,
+   "ts": "2026-11-24T15:00:00",
+   "home": "ZED",
+   "away": "Abou Qir Fertilizers",
+   "hs": 0,
+   "as": 0
+  },
+  {
+   "id": "2561151",
+   "round": 9,
+   "ts": "2026-11-23T18:00:00",
+   "home": "Al Ahly",
+   "away": "Pyramids",
+   "hs": 0,
+   "as": 2
+  },
+  {
+   "id": "2561150",
+   "round": 9,
+   "ts": "2026-11-23T15:00:00",
+   "home": "El Gouna",
+   "away": "Zamalek",
+   "hs": 1,
+   "as": 2
+  },
+  {
+   "id": "2561155",
+   "round": 9,
+   "ts": "2026-11-23T15:00:00",
+   "home": "Wadi Degla",
+   "away": "Al Ittihad Alexandria",
+   "hs": 1,
+   "as": 1
+  },
+  {
+   "id": "2561148",
+   "round": 8,
+   "ts": "2026-10-31T18:00:00",
+   "home": "Petrojet",
+   "away": "Smouha",
+   "hs": 1,
+   "as": 1
+  },
+  {
+   "id": "2561149",
+   "round": 8,
+   "ts": "2026-10-31T18:00:00",
+   "home": "Ceramica Cleopatra",
+   "away": "ZED",
+   "hs": 2,
+   "as": 1
+  },
+  {
+   "id": "2561147",
+   "round": 8,
+   "ts": "2026-10-31T15:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "Ghazl El Mahalla",
+   "hs": 0,
+   "as": 1
+  },
+  {
+   "id": "2561145",
+   "round": 8,
+   "ts": "2026-10-30T18:00:00",
+   "home": "Al Ittihad Alexandria",
+   "away": "Tala'ea El Gaish",
+   "hs": 0,
+   "as": 0
+  },
+  {
+   "id": "2561146",
+   "round": 8,
+   "ts": "2026-10-30T18:00:00",
+   "home": "El Qanah",
+   "away": "ENPPI",
+   "hs": 1,
+   "as": 3
+  },
+  {
+   "id": "2561144",
+   "round": 8,
+   "ts": "2026-10-30T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "El Gouna",
+   "hs": 1,
+   "as": 1
+  },
+  {
+   "id": "2561143",
+   "round": 8,
+   "ts": "2026-10-29T17:00:00",
+   "home": "Pyramids",
+   "away": "Wadi Degla",
+   "hs": 2,
+   "as": 1
+  },
+  {
+   "id": "2561142",
+   "round": 8,
+   "ts": "2026-10-29T14:00:00",
+   "home": "Modern Sport",
+   "away": "Al Ahly",
+   "hs": 0,
+   "as": 1
+  },
+  {
+   "id": "2561141",
+   "round": 8,
+   "ts": "2026-10-28T17:00:00",
+   "home": "Zamalek",
+   "away": "Al-Mokawloon al-Arab",
+   "hs": 2,
+   "as": 1
+  },
+  {
+   "id": "2561140",
+   "round": 8,
+   "ts": "2026-10-28T14:00:00",
+   "home": "National Bank of Egypt",
+   "away": "Al Masry",
+   "hs": 1,
+   "as": 1
+  }
+ ],
+ "standings": [
+  {
+   "rank": 1,
+   "team": "ENPPI",
+   "played": 2,
+   "win": 2,
+   "draw": 0,
+   "loss": 0,
+   "gf": 4,
+   "ga": 1,
+   "points": 6,
+   "gd": 3
+  },
+  {
+   "rank": 2,
+   "team": "Pyramids",
+   "played": 2,
+   "win": 2,
+   "draw": 0,
+   "loss": 0,
+   "gf": 4,
+   "ga": 1,
+   "points": 6,
+   "gd": 3
+  },
+  {
+   "rank": 3,
+   "team": "Ghazl El Mahalla",
+   "played": 2,
+   "win": 2,
+   "draw": 0,
+   "loss": 0,
+   "gf": 3,
+   "ga": 0,
+   "points": 6,
+   "gd": 3
+  },
+  {
+   "rank": 4,
+   "team": "Zamalek",
+   "played": 2,
+   "win": 2,
+   "draw": 0,
+   "loss": 0,
+   "gf": 4,
+   "ga": 2,
+   "points": 6,
+   "gd": 2
+  },
+  {
+   "rank": 5,
+   "team": "Al Masry",
+   "played": 2,
+   "win": 1,
+   "draw": 1,
+   "loss": 0,
+   "gf": 3,
+   "ga": 1,
+   "points": 4,
+   "gd": 2
+  },
+  {
+   "rank": 6,
+   "team": "Al-Mokawloon al-Arab",
+   "played": 2,
+   "win": 1,
+   "draw": 0,
+   "loss": 1,
+   "gf": 3,
+   "ga": 3,
+   "points": 3,
+   "gd": 0
+  },
+  {
+   "rank": 7,
+   "team": "Ceramica Cleopatra",
+   "played": 2,
+   "win": 1,
+   "draw": 0,
+   "loss": 1,
+   "gf": 2,
+   "ga": 2,
+   "points": 3,
+   "gd": 0
+  },
+  {
+   "rank": 8,
+   "team": "Al Ahly",
+   "played": 2,
+   "win": 1,
+   "draw": 0,
+   "loss": 1,
+   "gf": 1,
+   "ga": 2,
+   "points": 3,
+   "gd": -1
+  },
+  {
+   "rank": 9,
+   "team": "National Bank of Egypt",
+   "played": 2,
+   "win": 0,
+   "draw": 2,
+   "loss": 0,
+   "gf": 2,
+   "ga": 2,
+   "points": 2,
+   "gd": 0
+  },
+  {
+   "rank": 10,
+   "team": "Smouha",
+   "played": 2,
+   "win": 0,
+   "draw": 2,
+   "loss": 0,
+   "gf": 2,
+   "ga": 2,
+   "points": 2,
+   "gd": 0
+  },
+  {
+   "rank": 11,
+   "team": "Al Ittihad Alexandria",
+   "played": 2,
+   "win": 0,
+   "draw": 2,
+   "loss": 0,
+   "gf": 1,
+   "ga": 1,
+   "points": 2,
+   "gd": 0
+  },
+  {
+   "rank": 12,
+   "team": "Tala'ea El Gaish",
+   "played": 2,
+   "win": 0,
+   "draw": 2,
+   "loss": 0,
+   "gf": 0,
+   "ga": 0,
+   "points": 2,
+   "gd": 0
+  },
+  {
+   "rank": 13,
+   "team": "El Gouna",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 2,
+   "ga": 3,
+   "points": 1,
+   "gd": -1
+  },
+  {
+   "rank": 14,
+   "team": "Wadi Degla",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 2,
+   "ga": 3,
+   "points": 1,
+   "gd": -1
+  },
+  {
+   "rank": 15,
+   "team": "ZED",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 1,
+   "ga": 2,
+   "points": 1,
+   "gd": -1
+  },
+  {
+   "rank": 16,
+   "team": "Abou Qir Fertilizers",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 0,
+   "ga": 1,
+   "points": 1,
+   "gd": -1
+  },
+  {
+   "rank": 17,
+   "team": "Modern Sport",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 0,
+   "ga": 1,
+   "points": 1,
+   "gd": -1
+  },
+  {
+   "rank": 18,
+   "team": "Asyut Petroleum",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 1,
+   "ga": 3,
+   "points": 1,
+   "gd": -2
+  },
+  {
+   "rank": 19,
+   "team": "Petrojet",
+   "played": 2,
+   "win": 0,
+   "draw": 1,
+   "loss": 1,
+   "gf": 1,
+   "ga": 3,
+   "points": 1,
+   "gd": -2
+  },
+  {
+   "rank": 20,
+   "team": "El Qanah",
+   "played": 2,
+   "win": 0,
+   "draw": 0,
+   "loss": 2,
+   "gf": 2,
+   "ga": 5,
+   "points": 0,
+   "gd": -3
+  }
+ ],
+ "matches": [
+  {
+   "id": "2561140",
+   "round": 8,
+   "ts": "2026-10-28T14:00:00",
+   "home": "National Bank of Egypt",
+   "away": "Al Masry",
+   "hs": 1,
+   "as": 1,
+   "venue": "Cairo International Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561141",
+   "round": 8,
+   "ts": "2026-10-28T17:00:00",
+   "home": "Zamalek",
+   "away": "Al-Mokawloon al-Arab",
+   "hs": 2,
+   "as": 1,
+   "venue": "Cairo International Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561142",
+   "round": 8,
+   "ts": "2026-10-29T14:00:00",
+   "home": "Modern Sport",
+   "away": "Al Ahly",
+   "hs": 0,
+   "as": 1,
+   "venue": "Al Salam Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561143",
+   "round": 8,
+   "ts": "2026-10-29T17:00:00",
+   "home": "Pyramids",
+   "away": "Wadi Degla",
+   "hs": 2,
+   "as": 1,
+   "venue": "30 June Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561144",
+   "round": 8,
+   "ts": "2026-10-30T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "El Gouna",
+   "hs": 1,
+   "as": 1,
+   "venue": "Asyut Petroleum Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561145",
+   "round": 8,
+   "ts": "2026-10-30T18:00:00",
+   "home": "Al Ittihad Alexandria",
+   "away": "Tala'ea El Gaish",
+   "hs": 0,
+   "as": 0,
+   "venue": "Alexandria Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561146",
+   "round": 8,
+   "ts": "2026-10-30T18:00:00",
+   "home": "El Qanah",
+   "away": "ENPPI",
+   "hs": 1,
+   "as": 3,
+   "venue": "Suez Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561147",
+   "round": 8,
+   "ts": "2026-10-31T15:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "Ghazl El Mahalla",
+   "hs": 0,
+   "as": 1,
+   "venue": "Alexandria Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561148",
+   "round": 8,
+   "ts": "2026-10-31T18:00:00",
+   "home": "Petrojet",
+   "away": "Smouha",
+   "hs": 1,
+   "as": 1,
+   "venue": "Suez Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561149",
+   "round": 8,
+   "ts": "2026-10-31T18:00:00",
+   "home": "Ceramica Cleopatra",
+   "away": "ZED",
+   "hs": 2,
+   "as": 1,
+   "venue": "Suez Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561150",
+   "round": 9,
+   "ts": "2026-11-23T15:00:00",
+   "home": "El Gouna",
+   "away": "Zamalek",
+   "hs": 1,
+   "as": 2,
+   "venue": "Khaled Bichara Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561151",
+   "round": 9,
+   "ts": "2026-11-23T18:00:00",
+   "home": "Al Ahly",
+   "away": "Pyramids",
+   "hs": 0,
+   "as": 2,
+   "venue": "Cairo International Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561155",
+   "round": 9,
+   "ts": "2026-11-23T15:00:00",
+   "home": "Wadi Degla",
+   "away": "Al Ittihad Alexandria",
+   "hs": 1,
+   "as": 1,
+   "venue": "Petrosport Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561152",
+   "round": 9,
+   "ts": "2026-11-24T15:00:00",
+   "home": "Smouha",
+   "away": "National Bank of Egypt",
+   "hs": 1,
+   "as": 1,
+   "venue": "Alexandria Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561153",
+   "round": 9,
+   "ts": "2026-11-24T15:00:00",
+   "home": "ZED",
+   "away": "Abou Qir Fertilizers",
+   "hs": 0,
+   "as": 0,
+   "venue": "Cairo International Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561154",
+   "round": 9,
+   "ts": "2026-11-24T18:00:00",
+   "home": "Al Masry",
+   "away": "Asyut Petroleum",
+   "hs": 2,
+   "as": 0,
+   "venue": "Suez Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561157",
+   "round": 9,
+   "ts": "2026-11-24T18:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "El Qanah",
+   "hs": 2,
+   "as": 1,
+   "venue": "Al-Mokawloon al-Arab Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561156",
+   "round": 9,
+   "ts": "2026-11-25T15:00:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Modern Sport",
+   "hs": 0,
+   "as": 0,
+   "venue": "Gehaz El Reyada Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561158",
+   "round": 9,
+   "ts": "2026-11-25T18:00:00",
+   "home": "ENPPI",
+   "away": "Ceramica Cleopatra",
+   "hs": 1,
+   "as": 0,
+   "venue": "Petrosport Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561159",
+   "round": 9,
+   "ts": "2026-11-25T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "Petrojet",
+   "hs": 2,
+   "as": 0,
+   "venue": "El Mahalla Stadium",
+   "status": "FT"
+  },
+  {
+   "id": "2561160",
+   "round": 10,
+   "ts": "2026-12-08T15:00:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Wadi Degla",
+   "hs": null,
+   "as": null,
+   "venue": "Gehaz El Reyada Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561161",
+   "round": 10,
+   "ts": "2026-12-08T15:00:00",
+   "home": "National Bank of Egypt",
+   "away": "El Gouna",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561162",
+   "round": 10,
+   "ts": "2026-12-08T18:00:00",
+   "home": "Al Ittihad Alexandria",
+   "away": "ENPPI",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561163",
+   "round": 10,
+   "ts": "2026-12-08T18:00:00",
+   "home": "Ceramica Cleopatra",
+   "away": "Al-Mokawloon al-Arab",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561164",
+   "round": 10,
+   "ts": "2026-12-09T15:00:00",
+   "home": "Petrojet",
+   "away": "Pyramids",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561165",
+   "round": 10,
+   "ts": "2026-12-09T18:00:00",
+   "home": "Zamalek",
+   "away": "Al Masry",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561166",
+   "round": 10,
+   "ts": "2026-12-09T18:00:00",
+   "home": "Modern Sport",
+   "away": "El Qanah",
+   "hs": null,
+   "as": null,
+   "venue": "Al Salam Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561167",
+   "round": 10,
+   "ts": "2026-12-10T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "ZED",
+   "hs": null,
+   "as": null,
+   "venue": "Asyut Petroleum Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561168",
+   "round": 10,
+   "ts": "2026-12-10T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "Al Ahly",
+   "hs": null,
+   "as": null,
+   "venue": "El Mahalla Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561169",
+   "round": 10,
+   "ts": "2026-12-10T18:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "Smouha",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561170",
+   "round": 11,
+   "ts": "2026-12-14T15:00:00",
+   "home": "Smouha",
+   "away": "Zamalek",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561171",
+   "round": 11,
+   "ts": "2026-12-14T18:00:00",
+   "home": "Pyramids",
+   "away": "National Bank of Egypt",
+   "hs": null,
+   "as": null,
+   "venue": "30 June Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561172",
+   "round": 11,
+   "ts": "2026-12-14T18:00:00",
+   "home": "ZED",
+   "away": "Petrojet",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561173",
+   "round": 11,
+   "ts": "2026-12-15T15:00:00",
+   "home": "El Gouna",
+   "away": "Abou Qir Fertilizers",
+   "hs": null,
+   "as": null,
+   "venue": "Khaled Bichara Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561174",
+   "round": 11,
+   "ts": "2026-12-15T15:00:00",
+   "home": "Al Ahly",
+   "away": "Asyut Petroleum",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561175",
+   "round": 11,
+   "ts": "2026-12-15T18:00:00",
+   "home": "Wadi Degla",
+   "away": "Ceramica Cleopatra",
+   "hs": null,
+   "as": null,
+   "venue": "Petrosport Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561176",
+   "round": 11,
+   "ts": "2026-12-15T18:00:00",
+   "home": "El Qanah",
+   "away": "Al Ittihad Alexandria",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561177",
+   "round": 11,
+   "ts": "2026-12-16T15:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "Modern Sport",
+   "hs": null,
+   "as": null,
+   "venue": "Al-Mokawloon al-Arab Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561178",
+   "round": 11,
+   "ts": "2026-12-16T18:00:00",
+   "home": "Al Masry",
+   "away": "Ghazl El Mahalla",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561179",
+   "round": 11,
+   "ts": "2026-12-16T18:00:00",
+   "home": "ENPPI",
+   "away": "Tala'ea El Gaish",
+   "hs": null,
+   "as": null,
+   "venue": "Petrosport Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561180",
+   "round": 12,
+   "ts": "2026-12-22T15:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "Wadi Degla",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561181",
+   "round": 12,
+   "ts": "2026-12-22T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "ENPPI",
+   "hs": null,
+   "as": null,
+   "venue": "Asyut Petroleum Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561182",
+   "round": 12,
+   "ts": "2026-12-22T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "Al-Mokawloon al-Arab",
+   "hs": null,
+   "as": null,
+   "venue": "El Mahalla Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561183",
+   "round": 12,
+   "ts": "2026-12-22T18:00:00",
+   "home": "National Bank of Egypt",
+   "away": "El Qanah",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561184",
+   "round": 12,
+   "ts": "2026-12-23T15:00:00",
+   "home": "Al Masry",
+   "away": "El Gouna",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561185",
+   "round": 12,
+   "ts": "2026-12-23T18:00:00",
+   "home": "Zamalek",
+   "away": "Tala'ea El Gaish",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561186",
+   "round": 12,
+   "ts": "2026-12-23T18:00:00",
+   "home": "Smouha",
+   "away": "Pyramids",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561187",
+   "round": 12,
+   "ts": "2026-12-24T15:00:00",
+   "home": "Al Ittihad Alexandria",
+   "away": "ZED",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561188",
+   "round": 12,
+   "ts": "2026-12-24T18:00:00",
+   "home": "Petrojet",
+   "away": "Modern Sport",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561189",
+   "round": 12,
+   "ts": "2026-12-24T18:00:00",
+   "home": "Ceramica Cleopatra",
+   "away": "Al Ahly",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561190",
+   "round": 13,
+   "ts": "2026-12-27T15:00:00",
+   "home": "El Gouna",
+   "away": "Ghazl El Mahalla",
+   "hs": null,
+   "as": null,
+   "venue": "Khaled Bichara Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561191",
+   "round": 13,
+   "ts": "2026-12-27T18:00:00",
+   "home": "ENPPI",
+   "away": "National Bank of Egypt",
+   "hs": null,
+   "as": null,
+   "venue": "Petrosport Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561192",
+   "round": 13,
+   "ts": "2026-12-27T18:00:00",
+   "home": "Modern Sport",
+   "away": "Al Masry",
+   "hs": null,
+   "as": null,
+   "venue": "Al Salam Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561193",
+   "round": 13,
+   "ts": "2026-12-28T15:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "Abou Qir Fertilizers",
+   "hs": null,
+   "as": null,
+   "venue": "Al-Mokawloon al-Arab Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561194",
+   "round": 13,
+   "ts": "2026-12-28T15:00:00",
+   "home": "ZED",
+   "away": "Smouha",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561195",
+   "round": 13,
+   "ts": "2026-12-28T18:00:00",
+   "home": "Pyramids",
+   "away": "Zamalek",
+   "hs": null,
+   "as": null,
+   "venue": "30 June Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561196",
+   "round": 13,
+   "ts": "2026-12-29T15:00:00",
+   "home": "Wadi Degla",
+   "away": "Asyut Petroleum",
+   "hs": null,
+   "as": null,
+   "venue": "Petrosport Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561197",
+   "round": 13,
+   "ts": "2026-12-29T15:00:00",
+   "home": "El Qanah",
+   "away": "Petrojet",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561198",
+   "round": 13,
+   "ts": "2026-12-29T18:00:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Ceramica Cleopatra",
+   "hs": null,
+   "as": null,
+   "venue": "Gehaz El Reyada Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561199",
+   "round": 13,
+   "ts": "2026-12-29T18:00:00",
+   "home": "Al Ahly",
+   "away": "Al Ittihad Alexandria",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561200",
+   "round": 14,
+   "ts": "2027-01-04T15:00:00",
+   "home": "Pyramids",
+   "away": "Al-Mokawloon al-Arab",
+   "hs": null,
+   "as": null,
+   "venue": "30 June Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561201",
+   "round": 14,
+   "ts": "2027-01-04T18:00:00",
+   "home": "Zamalek",
+   "away": "Wadi Degla",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561202",
+   "round": 14,
+   "ts": "2027-01-04T18:00:00",
+   "home": "Smouha",
+   "away": "Modern Sport",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561203",
+   "round": 14,
+   "ts": "2027-01-05T15:00:00",
+   "home": "El Gouna",
+   "away": "Al Ahly",
+   "hs": null,
+   "as": null,
+   "venue": "Khaled Bichara Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561204",
+   "round": 14,
+   "ts": "2027-01-05T18:00:00",
+   "home": "Petrojet",
+   "away": "ENPPI",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561205",
+   "round": 14,
+   "ts": "2027-01-05T18:00:00",
+   "home": "Ghazl El Mahalla",
+   "away": "ZED",
+   "hs": null,
+   "as": null,
+   "venue": "El Mahalla Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561206",
+   "round": 14,
+   "ts": "2027-01-06T15:00:00",
+   "home": "Abou Qir Fertilizers",
+   "away": "El Qanah",
+   "hs": null,
+   "as": null,
+   "venue": "Alexandria Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561207",
+   "round": 14,
+   "ts": "2027-01-06T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "Tala'ea El Gaish",
+   "hs": null,
+   "as": null,
+   "venue": "Asyut Petroleum Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561208",
+   "round": 14,
+   "ts": "2027-01-06T18:00:00",
+   "home": "Al Masry",
+   "away": "Ceramica Cleopatra",
+   "hs": null,
+   "as": null,
+   "venue": "Suez Stadium",
+   "status": "NS"
+  },
+  {
+   "id": "2561209",
+   "round": 14,
+   "ts": "2027-01-06T18:00:00",
+   "home": "National Bank of Egypt",
+   "away": "Al Ittihad Alexandria",
+   "hs": null,
+   "as": null,
+   "venue": "Cairo International Stadium",
+   "status": "NS"
+  }
+ ],
+ "report": [
+  {
+   "round": 8,
+   "count": 10
+  },
+  {
+   "round": 9,
+   "count": 10
+  },
+  {
+   "round": 10,
+   "count": 10
+  },
+  {
+   "round": 11,
+   "count": 10
+  },
+  {
+   "round": 12,
+   "count": 10
+  },
+  {
+   "round": 13,
+   "count": 10
+  },
+  {
+   "round": 14,
+   "count": 10
+  }
+ ]
+}
