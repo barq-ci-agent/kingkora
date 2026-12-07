@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -99,10 +100,10 @@ val IOS_GRAY = Color(0xFF8E8E93)
 
 /** One clean sans for the whole app, with real Arabic coverage (IBM Plex Sans Arabic, OFL). */
 val KKFont = FontFamily(
-    Font(R.font.plex_regular, FontWeight.Normal),
-    Font(R.font.plex_medium, FontWeight.Medium),
-    Font(R.font.plex_semibold, FontWeight.SemiBold),
-    Font(R.font.plex_bold, FontWeight.Bold)
+    Font(R.font.noto_regular, FontWeight.Normal),
+    Font(R.font.noto_medium, FontWeight.Medium),
+    Font(R.font.noto_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_bold, FontWeight.Bold)
 )
 
 /** The same type ramp, every style switched to the app font. */
@@ -437,13 +438,17 @@ fun PullRefreshBox(onRefresh: () -> Unit, content: @Composable () -> Unit) {
 /** iOS-style switch: a small pill with a white knob that springs across. */
 @Composable
 fun IosSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    // iOS metrics: 51x31 track, 27dp knob, 2dp inset, spring with a small overshoot.
     val t by animateFloatAsState(if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = 900f), label = "ios-switch")
-    val w = 50.dp; val h = 30.dp; val k = 26.dp
-    val travel = (w - k - 4.dp).value
-    Box(Modifier.size(w, h).clip(RoundedCornerShape(50)).background(if (checked) ACC else Color(0x33FFFFFF))
-        .clickable { onChange(!checked) }.padding(2.dp), contentAlignment = Alignment.CenterStart) {
-        Box(Modifier.offset(x = (-travel * t).dp).size(k).clip(CircleShape).background(Color.White).shadow(2.dp, CircleShape))
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = 620f), label = "ios-switch")
+    val trackW = 51.dp; val trackH = 31.dp; val knob = 27.dp; val inset = 2.dp
+    val travel = (trackW - knob - inset * 2).value
+    val trackColor = lerp(Color(0xFF39393D), Color(0xFF34C759), t)
+    Box(Modifier.size(trackW, trackH).clip(RoundedCornerShape(50)).background(trackColor)
+        .border(0.5.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
+        .clickable { onChange(!checked) }.padding(inset), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.offset(x = (-travel * t).dp).size(knob).shadow(if (t > 0.01f) 3.dp else 1.5.dp, CircleShape, clip = false)
+            .clip(CircleShape).background(Color.White))
     }
 }
 
