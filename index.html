@@ -11,11 +11,19 @@
 <meta property="og:description" content="ترتيب الدوري، المباريات والنتائج، ومواقيت الصلاة.">
 <meta property="og:image" content="assets/icon-512.png">
 <style>
+@font-face{font-family:"KK Cairo";src:url("assets/fonts/cairo-var.woff2") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"KK Tajawal";src:url("assets/fonts/tajawal-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"KK Tajawal";src:url("assets/fonts/tajawal-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"KK Tajawal";src:url("assets/fonts/tajawal-800.woff2") format("woff2");font-weight:800;font-display:swap}
+html{--ui:"KK Cairo","Segoe UI",system-ui,-apple-system,sans-serif}
+html.f-tajawal{--ui:"KK Tajawal","Segoe UI",system-ui,-apple-system,sans-serif}
+html.f-noto{--ui:"Noto Sans Arabic","Segoe UI",system-ui,-apple-system,sans-serif}
+
 :root{--bg:#070A0D;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.10);--txt:#F5F7FA;--mut:#98A2B3;--acc:#22C55E;--acc2:#16A34A;--bar:62px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:radial-gradient(900px 500px at 85% -8%,rgba(34,197,94,.16),transparent 60%),linear-gradient(180deg,#0A1014,#070A0D 40%,#06090C);
- color:var(--txt);font-family:"Noto Sans Arabic","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.7;
+ color:var(--txt);font-family:var(--ui);line-height:1.7;
  padding-bottom:calc(var(--bar) + 34px);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:820px;margin:0 auto;padding:0 14px}
@@ -71,7 +79,7 @@ tr.top td:first-child{color:var(--acc);font-weight:800}
 .sel{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:8px 10px;font-family:inherit;font-size:13px}
 nav{position:fixed;inset-inline:0;bottom:12px;z-index:31;display:flex;justify-content:center;pointer-events:none}
 nav .bar{pointer-events:auto;display:flex;width:min(560px,calc(100% - 24px));height:var(--bar);align-items:center;
- background:rgba(11,14,19,.62);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+ background:rgba(10,13,18,.93);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);
  border:1px solid rgba(255,255,255,.14);border-radius:30px;box-shadow:0 20px 44px -20px #000}
 nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#8B94A3;padding:6px 0;font-weight:600}
 nav a.on{color:var(--acc)}
@@ -103,7 +111,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
 
 <main class="wrap">
   <div id="tab-home">
-    <div class="h1"><h1>كينج كورة</h1><span id="season"></span></div>
+    <div class="h1"><h1>الدوري المصري</h1><span id="season"></span></div>
     <div class="upd" id="updated">جارٍ التحميل…</div>
     <div id="homeBody"></div>
   </div>
@@ -132,7 +140,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
     <div style="display:flex;align-items:center;gap:12px">
       <img src="assets/icon-192.png" width="52" height="52" style="border-radius:14px" alt="">
       <div style="flex:1">
-        <div style="font-weight:800;font-size:16px">تطبيق كينج كورة</div>
+        <div style="font-weight:800;font-size:16px">نسخة الأندرويد</div>
         <div style="color:var(--mut);font-size:12.5px" id="dlMeta">أندرويد 7+ · مجاني</div>
       </div>
     </div>
@@ -141,7 +149,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
     <div style="color:var(--mut);font-size:11.5px;margin-top:10px">التطبيق بيحدّث نفسه لما تنزل نسخة جديدة. نسخة الآيفون لسه مش موجودة.</div>
   </section>
   <footer>
-    كينج كورة © 2026 · تطبيق غير رسمي<br>
+    تطبيق غير رسمي · 2026<br>
     بيانات المباريات TheSportsDB · مواقيت الصلاة Aladhan (طريقة الحساب المصرية)
   </footer>
 </main>
@@ -155,6 +163,8 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
 </div></nav>
 
 <script>
+const QP=new URLSearchParams(location.search);const FQ=(QP.get('font')||'').toLowerCase();
+if(FQ==='tajawal')document.documentElement.classList.add('f-tajawal');if(FQ==='noto')document.documentElement.classList.add('f-noto');
 const FEED='football.json';
 let DATA=null, CRESTS={}, TMAP={};
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
