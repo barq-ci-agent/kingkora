@@ -867,7 +867,7 @@ fun AppRoot(act: MainActivity) {
         }
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)
             .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(30.dp)).background(Color(0xE6111419)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(30.dp))
+            .clip(RoundedCornerShape(30.dp)).background(Color(0xF70B0E13)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(30.dp))
             .padding(horizontal = 4.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
@@ -955,9 +955,9 @@ fun TeamSheet(b: Ball, name: String, onClose: () -> Unit) {
         onDismissRequest = onClose,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TeamBadge(name, t.color, 36)
+                TeamBadge(t.name, t.color, 36)
                 Spacer(Modifier.width(10.dp))
-                Text(name, fontSize = 16.sp)
+                Text(t.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
         },
         text = {
