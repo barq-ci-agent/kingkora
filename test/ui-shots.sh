@@ -34,7 +34,7 @@ shot 01-home
 tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
-(adb shell input swipe 540 700 540 1500 900 >/dev/null 2>&1 &) ; sleep 1; shot 13-pull-refresh; sleep 4
+(adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
 tapt "المباريات"; sleep 4; shot 04-matches-fixtures
 tapt "النتائج"; sleep 3; shot 05-matches-results
 tapt "الترتيب"; sleep 3; shot 06-table
