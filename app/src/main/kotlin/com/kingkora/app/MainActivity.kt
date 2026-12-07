@@ -94,6 +94,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
@@ -208,6 +209,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         Notify.start(applicationContext)
+        Ads.start(this)
         val sess = getSharedPreferences("kk", 0).let { p -> p.getInt("sessions", 0) + 1.also { p.edit().putInt("sessions", it).apply() } }
         if (sess >= 2 && Build.VERSION.SDK_INT >= 33 && !Notify.granted(this) && Prayer.enabled(this)) requestPerm()
         TvMode.on = TvMode.detect(this)
@@ -933,6 +935,14 @@ fun AppRoot(act: MainActivity) {
     }
     var splash by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { delay(if (REDUCE) 260L else 900L); splash = false }
+    var introAdDone by remember { mutableStateOf(false) }
+    LaunchedEffect(ball) {
+        if (ball != null && !introAdDone) {
+            introAdDone = true
+            delay(1_200L)
+            Ads.beforeContent(act) { }
+        }
+    }
     val hap = LocalHapticFeedback.current
     val glassLayer = rememberGraphicsLayer()
     val blurOk = Build.VERSION.SDK_INT >= 31
@@ -965,6 +975,12 @@ fun AppRoot(act: MainActivity) {
                         "prayer" -> PrayerScreen(act, now)
                         else -> MoreScreen(act, remote, now)
                     }
+                }
+            }
+            val adBanner = remember { Ads.bannerView(act) }
+            if (adBanner != null) {
+                Box(Modifier.fillMaxWidth().padding(bottom = 86.dp).height(50.dp)) {
+                    AndroidView(factory = { adBanner }, modifier = Modifier.fillMaxSize())
                 }
             }
         }
