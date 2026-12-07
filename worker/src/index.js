@@ -103,9 +103,13 @@ async function createUser(env, body) {
 async function credit(env, userId, kind, ref, amount = DAILY[kind]) {
   if (!(kind in DAILY)) return { credited: false, reason: "unknown_kind" };
   const day = cairoDay();
-  const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM ledger WHERE user_id = ? AND kind = ? AND day = ?")
-    .bind(userId, kind, day).first();
-  if (used && used.n >= CAPS[kind]) return { credited: false, reason: "cap", balance: await balance(env, userId) };
+  // Referrals are limited by the unique (kind, ref) index, not by a daily cap: an inviter may bring
+  // several people in one day. Everything else is capped per Cairo day.
+  if (kind !== "referral") {
+    const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM ledger WHERE user_id = ? AND kind = ? AND day = ?")
+      .bind(userId, kind, day).first();
+    if (used && used.n >= CAPS[kind]) return { credited: false, reason: "cap", balance: await balance(env, userId) };
+  }
   try {
     await env.DB.prepare("INSERT INTO ledger (user_id, kind, amount, ref, day, created_at) VALUES (?,?,?,?,?,?)")
       .bind(userId, kind, amount, String(ref), day, Date.now()).run();
