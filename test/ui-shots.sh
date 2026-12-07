@@ -45,9 +45,14 @@ adb shell input swipe 540 800 540 1800 300; sleep 1
 (adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
 tapt "الأفلام"; sleep 4; shot 14-movies
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 14c-movies-end
 tapt "المسلسلات"; sleep 4; shot 15-series
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 15b-series-end
 tapt "القنوات"; sleep 4; shot 16-channels
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 16b-channels-end
 tapt "الرئيسية"; sleep 3; shot 12-home-again
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 12b-home-end
+for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1500 120; done; sleep 2
 tapt "الجدول كامل"; sleep 4; shot 06-table
 tapt "بيراميدز"; sleep 3; shot 07-team-sheet; adb shell input keyevent 4; sleep 2
 tapt "الرئيسية"; sleep 3

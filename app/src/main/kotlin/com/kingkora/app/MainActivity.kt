@@ -1301,7 +1301,7 @@ fun MediaScreen(title: String, sub: String, items: List<MediaItem>, empty: Strin
     Column(Modifier.fillMaxSize()) {
         Text(title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
         Text(sub, color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 0.dp))
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 10.dp, bottom = 150.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 10.dp, bottom = 172.dp)) {
             if (items.isEmpty()) {
                 item {
                     CardBox {
