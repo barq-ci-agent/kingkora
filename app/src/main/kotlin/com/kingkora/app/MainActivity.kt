@@ -12,7 +12,13 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -48,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -540,7 +547,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
             if (b != null && b.at > 0) Text("آخر تحديث: " + shortDay(b.at) + " · " + timeLabel(b.at), color = MUTED, fontSize = 10.sp)
         }
         PullRefreshBox({ RELOAD++ }, {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 132.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 104.dp)) {
             if (remote.notice.isNotEmpty()) item {
                 Text(remote.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 4.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp))
@@ -626,7 +633,7 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
             return
         }
         PullRefreshBox(retry, {
-        LazyColumn(Modifier.weight(1f).padding(top = 6.dp), contentPadding = PaddingValues(bottom = 132.dp)) {
+        LazyColumn(Modifier.weight(1f).padding(top = 6.dp), contentPadding = PaddingValues(bottom = 104.dp)) {
             if (tab == 0) {
                 val groups = b.fixtures.groupBy { it.round }.toList().sortedBy { it.first }
                 if (groups.isEmpty()) item { Text("لا توجد مباريات قادمة مسجلة", color = MUTED, modifier = Modifier.padding(16.dp)) }
@@ -663,7 +670,7 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
                 Text(it, color = MUTED, fontSize = 10.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
             }
         }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 132.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 104.dp)) {
             items(b.rows, key = { it.team }) { r ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).glass(18)
                     .clickable { onTeam(r.team) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -771,7 +778,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
     var lead by remember { mutableStateOf(Notify.lead(ctx)) }
     Column(Modifier.fillMaxSize()) {
         Text("المزيد", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 132.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 104.dp)) {
             item {
                 CardBox {
                     Text("تحديث التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -892,7 +899,17 @@ fun AppRoot(act: MainActivity) {
                 color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 5.dp))
             Box(Modifier.weight(1f)) {
-                Crossfade(targetState = tab, animationSpec = tween(190), label = "tab") { t ->
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = {
+                        val order = listOf("home", "matches", "table", "prayer", "more")
+                        val dir = if (order.indexOf(targetState) > order.indexOf(initialState)) 1 else -1
+                        val sp = spring<IntOffset>(dampingRatio = 0.9f, stiffness = 780f)
+                        (fadeIn(tween(210)) + slideInHorizontally(sp) { w -> dir * (w / 12) })
+                            .togetherWith(fadeOut(tween(150)) + slideOutHorizontally(sp) { w -> -dir * (w / 24) })
+                    },
+                    label = "tab"
+                ) { t ->
                     when (t) {
                         "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it })
                         "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
@@ -903,13 +920,13 @@ fun AppRoot(act: MainActivity) {
                 }
             }
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-            Box(Modifier.fillMaxWidth().height(30.dp)
-                .background(Brush.verticalGradient(listOf(Color(0x000B0E13), Color(0xFF0B0E13)))))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x1FFFFFFF)))
-            Row(Modifier.fillMaxWidth().background(Color(0xFF0B0E13))
-                .padding(horizontal = 4.dp).padding(top = 8.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
+            .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
+            .clip(RoundedCornerShape(30.dp)).background(Color(0xE30B0E13))
+            .background(Brush.verticalGradient(listOf(Color(0x1AFFFFFF), Color(0x08FFFFFF), Color(0x00FFFFFF))))
+            .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
+            .padding(horizontal = 4.dp, vertical = 8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
                 Triple("matches", "المباريات", Icons.Filled.DateRange),
