@@ -15,6 +15,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -48,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,9 +67,24 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 
-val BG = Color(0xFF0B0F17)
+val BG = Color(0xFF07090D)
 val CARD = Color(0xFF141B29)
 val MUTED = Color(0xFF94A3B8)
+val IOS_GRAY = Color(0xFF8E8E93)
+
+/** One clean sans for the whole app, with real Arabic coverage (IBM Plex Sans Arabic, OFL). */
+val KKFont = FontFamily(
+    Font(R.font.plex_regular, FontWeight.Normal),
+    Font(R.font.plex_medium, FontWeight.Medium),
+    Font(R.font.plex_semibold, FontWeight.SemiBold),
+    Font(R.font.plex_bold, FontWeight.Bold)
+)
+
+/** iOS-style glass surface: faint translucent fill, hairline edge, generous rounded corners. */
+fun Modifier.glass(radius: Int = 24, fill: Float = 0.07f): Modifier = this
+    .clip(RoundedCornerShape(radius.dp))
+    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = fill + 0.03f), Color.White.copy(alpha = fill - 0.03f))))
+    .border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(radius.dp))
 var ACC by mutableStateOf(Color(0xFF22C55E))
 var CH by mutableStateOf<ChannelMap?>(null)
 var SC by mutableStateOf<List<Scorer>>(emptyList())
@@ -148,8 +167,9 @@ class MainActivity : ComponentActivity() {
                 LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalDensity provides if (TvMode.on) Density(ld.density * 1.2f, ld.fontScale) else ld
             ) {
-                MaterialTheme(colorScheme = darkColorScheme(primary = ACC, background = BG, surface = CARD)) {
-                    Box(Modifier.fillMaxSize().background(BG)) {
+                MaterialTheme(colorScheme = darkColorScheme(primary = ACC, background = BG, surface = CARD, onBackground = Color.White),
+                    typography = Typography(defaultFontFamily = KKFont)) {
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0C1016), Color(0xFF121821), Color(0xFF05070A))))) {
                         AppRoot(this@MainActivity)
                         dlProgress?.let { pr ->
                             AlertDialog(
@@ -322,8 +342,7 @@ fun SectionTitle(text: String, more: String? = null, onMore: (() -> Unit)? = nul
 
 @Composable
 fun CardBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)
-        .clip(RoundedCornerShape(20.dp)).background(CARD).border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(20.dp)).padding(14.dp), content = content)
+    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).glass(26).padding(16.dp), content = content)
 }
 
 /** Quiet placeholder while the first feed is still on its way, so the screen never jumps. */
@@ -333,6 +352,19 @@ fun SkeletonCard(h: Int = 96) {
     val a by t.animateFloat(0.05f, 0.14f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).height(h.dp)
         .clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = a)))
+}
+
+/** iOS-style switch: a small pill with a white knob that springs across. */
+@Composable
+fun IosSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val t by animateFloatAsState(if (checked) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 900f), label = "ios-switch")
+    val w = 50.dp; val h = 30.dp; val k = 26.dp
+    val travel = (w - k - 4.dp).value
+    Box(Modifier.size(w, h).clip(RoundedCornerShape(50)).background(if (checked) ACC else Color(0x33FFFFFF))
+        .clickable { onChange(!checked) }.padding(2.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.offset(x = (-travel * t).dp).size(k).clip(CircleShape).background(Color.White).shadow(2.dp, CircleShape))
+    }
 }
 
 /** A crescent for the prayer tab, drawn so the bar needs no extra icon pack. */
@@ -348,9 +380,9 @@ fun CrescentIcon(tint: Color, size: Int = 21) {
 
 @Composable
 fun NextMatchCard(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp))
-        .background(Brush.linearGradient(listOf(ACC.copy(alpha = 0.55f), Color(0xFF122A22), Color(0xFF0B0F17))))
-        .border(1.dp, Color(0x22FFFFFF), RoundedCornerShape(24.dp)).clickable { onOpen(fx) }.padding(16.dp),
+    Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(28.dp))
+        .background(Brush.linearGradient(listOf(ACC.copy(alpha = 0.30f), Color(0x14FFFFFF), Color(0x08FFFFFF))))
+        .border(1.dp, ACC.copy(alpha = 0.28f), RoundedCornerShape(28.dp)).clickable { onOpen(fx) }.padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text("المباراة القادمة · الجولة ${fx.round}", color = Color(0xCCFFFFFF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
@@ -377,7 +409,7 @@ fun NextMatchCard(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
 
 @Composable
 fun FixtureRow(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glass(22)
         .clickable { onOpen(fx) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(timeLabel(fx.ts), color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -404,7 +436,7 @@ fun FixtureRow(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
 
 @Composable
 fun ResultRow(b: Ball, r: Rs, onOpen: (Rs) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glass(22)
         .clickable { onOpen(r) }.padding(vertical = 10.dp, horizontal = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(b.team(r.home).name, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
@@ -425,9 +457,8 @@ fun ResultRow(b: Ball, r: Rs, onOpen: (Rs) -> Unit) {
 
 @Composable
 fun PrayerStrip(now: Long, next: Pair<String, Long>?, goPrayer: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(20.dp))
-        .background(Color(0xFF13233A)).border(1.dp, Color(0x2233AAFF), RoundedCornerShape(20.dp))
-        .clickable { goPrayer() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).glass(26)
+        .clickable { goPrayer() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("الصلاة القادمة", color = MUTED, fontSize = 11.sp)
             Text(if (next == null) "فعّل مواقيت الصلاة" else "صلاة ${next.first}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -445,7 +476,7 @@ fun PrayerStrip(now: Long, next: Pair<String, Long>?, goPrayer: () -> Unit) {
 fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, goTab: (String) -> Unit, onFixture: (Fx) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text("كينج كورة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("كينج كورة", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 12.sp)
             if (b != null && b.at > 0) Text("آخر تحديث: " + shortDay(b.at) + " · " + timeLabel(b.at), color = MUTED, fontSize = 10.sp)
         }
@@ -494,7 +525,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
 
 @Composable
 fun MiniTable(b: Ball) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(20.dp)).background(CARD).padding(vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).glass(26).padding(vertical = 6.dp)) {
         b.rows.take(5).forEach { r ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
@@ -510,11 +541,15 @@ fun MiniTable(b: Ball) {
 fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -> Unit, retry: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        Text("المباريات", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("المباريات", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x1FFFFFFF)).padding(3.dp)) {
             listOf("القادمة", "النتائج").forEachIndexed { i, label ->
-                Text(label, color = if (tab == i) BG else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(if (tab == i) ACC else CARD).clickable { tab = i }.padding(horizontal = 18.dp, vertical = 8.dp))
+                val on = tab == i
+                Text(label, color = if (on) Color.White else IOS_GRAY, fontSize = 13.sp,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
+                        .background(if (on) Color(0x33FFFFFF) else Color.Transparent)
+                        .clickable { tab = i }.padding(vertical = 7.dp))
             }
         }
         if (b == null) {
@@ -554,7 +589,7 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
 @Composable
 fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        Text("الترتيب", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
+        Text("الترتيب", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
         if (b == null || b.rows.isEmpty()) {
             Text("لا يوجد جدول متاح", color = MUTED, modifier = Modifier.padding(16.dp))
             return
@@ -569,7 +604,7 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
         }
         LazyColumn(Modifier.weight(1f)) {
             items(b.rows, key = { it.team }) { r ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).glass(18)
                     .clickable { onTeam(r.team) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
                     TeamBadge(b.team(r.team).name, b.team(r.team).color, 24)
@@ -584,7 +619,7 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
             if (SC.isNotEmpty()) {
                 item { SectionTitle("الهدافون") }
                 items(SC.take(10), key = { it.name }) { sc ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(12.dp),
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).glass(18).padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text("${sc.goals}", color = ACC, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(28.dp))
                         Text(sc.name, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -611,8 +646,8 @@ fun PrayerScreen(act: MainActivity, now: Long) {
         Prayer.schedule(ctx)
     }
     Column(Modifier.fillMaxSize()) {
-        Text("مواقيت الصلاة", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(18.dp)).background(CARD)
+        Text("مواقيت الصلاة", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).glass(24)
             .clickable { pick = true }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("المدينة", color = MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
             Text(Prayer.CITIES[cityIdx].first, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -637,10 +672,10 @@ fun PrayerScreen(act: MainActivity, now: Long) {
                 Text("تنبيه الأذان", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text("إشعار بوقت كل صلاة، حتى لو التطبيق مقفول", color = MUTED, fontSize = 11.sp)
             }
-            Switch(checked = enabled, onCheckedChange = { on ->
+            IosSwitch(checked = enabled, onChange = { on ->
                 if (on && Build.VERSION.SDK_INT >= 33 && !Notify.granted(ctx)) { act.requestPerm(); note = "وافق على إشعارات التطبيق عشان الأذان يوصلك" }
                 enabled = on; Prayer.setEnabled(ctx, on); Prayer.schedule(ctx)
-            }, colors = SwitchDefaults.colors(checkedThumbColor = BG, checkedTrackColor = ACC))
+            })
         }
         if (note.isNotEmpty()) Text(note, color = ACC, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         Column(Modifier.padding(16.dp)) {
@@ -675,7 +710,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
     var matchOn by remember { mutableStateOf(Notify.matchesOn(ctx)) }
     var lead by remember { mutableStateOf(Notify.lead(ctx)) }
     Column(Modifier.fillMaxSize()) {
-        Text("المزيد", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(16.dp, 10.dp))
+        Text("المزيد", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
         LazyColumn(Modifier.weight(1f)) {
             item {
                 CardBox {
@@ -693,8 +728,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
                             Text("تنبيه المباريات", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text("إشعار قبل بداية المباراة", color = MUTED, fontSize = 11.sp)
                         }
-                        Switch(checked = matchOn, onCheckedChange = { matchOn = it; Notify.setMatches(ctx, it) },
-                            colors = SwitchDefaults.colors(checkedThumbColor = BG, checkedTrackColor = ACC))
+                        IosSwitch(checked = matchOn, onChange = { matchOn = it; Notify.setMatches(ctx, it) })
                     }
                     if (matchOn) {
                         Spacer(Modifier.height(10.dp))
@@ -812,8 +846,8 @@ fun AppRoot(act: MainActivity) {
         }
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)
             .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(28.dp)).background(Color(0xFA0E1420)).border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(28.dp))
-            .padding(horizontal = 4.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            .clip(RoundedCornerShape(30.dp)).background(Color(0xE6111419)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(30.dp))
+            .padding(horizontal = 4.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
                 Triple("matches", "المباريات", Icons.Filled.DateRange),
@@ -824,15 +858,13 @@ fun AppRoot(act: MainActivity) {
             tabs.forEach { t ->
                 val id = t.first
                 val on = tab == id
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (on) ACC.copy(alpha = 0.14f) else Color.Transparent)
-                    .clickable { if (tab != id) tab = id }.padding(vertical = 6.dp),
+                Column(Modifier.weight(1f).clickable { if (tab != id) tab = id }.padding(vertical = 3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (id == "prayer") CrescentIcon(if (on) ACC else MUTED, 20)
-                    else Icon(t.third, contentDescription = t.second, tint = if (on) ACC else MUTED,
-                        modifier = Modifier.size(if (on) 21.dp else 20.dp))
-                    Spacer(Modifier.height(3.dp))
-                    Text(t.second, color = if (on) ACC else MUTED, fontSize = 10.5.sp,
-                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, textAlign = TextAlign.Center)
+                    if (id == "prayer") CrescentIcon(if (on) ACC else IOS_GRAY, 22)
+                    else Icon(t.third, contentDescription = t.second, tint = if (on) ACC else IOS_GRAY, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.height(4.dp))
+                    Text(t.second, color = if (on) ACC else IOS_GRAY, fontSize = 10.sp,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, textAlign = TextAlign.Center)
                 }
             }
         }
