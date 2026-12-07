@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    branches: [main, compose-1.7]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
