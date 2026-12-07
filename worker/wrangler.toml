@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "kingkora-points"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "577d90c1-cd05-4014-baf7-feea7d581e57"
