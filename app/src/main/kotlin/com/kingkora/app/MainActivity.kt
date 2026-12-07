@@ -49,6 +49,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawLayer
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toIntSize
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -893,8 +907,16 @@ fun AppRoot(act: MainActivity) {
         }
     }
 
+    val glassLayer = rememberGraphicsLayer()
+    val blurOk = Build.VERSION.SDK_INT >= 31
+    var barAt by remember { mutableStateOf(Offset.Zero) }
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().then(
+            if (blurOk) Modifier.drawWithContent {
+                glassLayer.record(this, layoutDirection, size.toIntSize()) { this@drawWithContent.drawContent() }
+                drawLayer(glassLayer)
+            } else Modifier
+        )) {
             if (!Net.online || err) Text(if (!Net.online) "لا يوجد اتصال. بنعرض آخر بيانات محفوظة" else "تعذر تحديث البيانات، بنعيد المحاولة",
                 color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 5.dp))
@@ -922,7 +944,19 @@ fun AppRoot(act: MainActivity) {
         }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
             .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(30.dp)).background(Color(0xF50B0E13))
+            .clip(RoundedCornerShape(30.dp))
+            .onGloballyPositioned { barAt = it.positionInRoot() }
+            .drawBehind {
+                if (blurOk) {
+                    glassLayer.renderEffect = BlurEffect(28f, 28f, TileMode.Clamp)
+                    val r = 30.dp.toPx()
+                    clipPath(Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }) {
+                        translate(-barAt.x, -barAt.y) { drawLayer(glassLayer) }
+                    }
+                    glassLayer.renderEffect = null
+                }
+            }
+            .background(if (blurOk) Color(0x990B0E13) else Color(0xEB0B0E13))
             .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF))))
             .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
             .padding(horizontal = 4.dp, vertical = 8.dp)) {
