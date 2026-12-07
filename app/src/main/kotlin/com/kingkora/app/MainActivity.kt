@@ -354,8 +354,12 @@ fun ResultRow(b: Ball, r: Rs, onOpen: (Rs) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(b.team(r.home).name, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("${r.hs} - ${r.aws}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(horizontal = 12.dp))
+            // Each score sits next to its own team, so a 1-0 can never be read the wrong way round.
+            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${r.hs}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(" - ", color = MUTED, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("${r.aws}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            }
             Text(b.team(r.away).name, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
