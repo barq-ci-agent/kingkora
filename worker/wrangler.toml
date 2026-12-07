@@ -1,0 +1,8 @@
+name = "kingkora-points"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kingkora-points"
+database_id = "REPLACE_WITH_D1_ID"
