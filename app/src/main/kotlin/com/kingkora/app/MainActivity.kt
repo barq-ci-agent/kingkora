@@ -202,6 +202,7 @@ class MainActivity : ComponentActivity() {
         Repo.init(this)
         Net.init(applicationContext)
         installCrashGuard(applicationContext)
+        AdsCrashGuard.install()
         if (!Integrity.ok(this)) {
             setContent { Box(Modifier.fillMaxSize().background(BG), contentAlignment = Alignment.Center) {
                 Text("هذه النسخة غير أصلية. حمّل التطبيق الرسمي من الموقع.", color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
