@@ -349,22 +349,18 @@ fun FixtureRow(b: Ball, fx: Fx, now: Long, onOpen: (Fx) -> Unit) {
 
 @Composable
 fun ResultRow(b: Ball, r: Rs, onOpen: (Rs) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
-        .clickable { onOpen(r) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.width(58.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${r.hs} - ${r.aws}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-            Text("انتهت", color = MUTED, fontSize = 10.sp)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+        .clickable { onOpen(r) }.padding(vertical = 10.dp, horizontal = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(b.team(r.home).name, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("${r.hs} - ${r.aws}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(horizontal = 12.dp))
+            Text(b.team(r.away).name, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            Text(b.team(r.home).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
-            Text(b.team(r.away).name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(shortDay(r.ts), color = MUTED, fontSize = 11.sp)
-            Text("ج${r.round}", color = MUTED, fontSize = 10.sp)
-        }
+        Text("انتهت · " + shortDay(r.ts) + " · الجولة ${r.round}", color = MUTED, fontSize = 10.sp,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = TextAlign.Center)
     }
 }
 
