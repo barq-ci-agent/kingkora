@@ -45,6 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -109,6 +113,7 @@ fun Modifier.glass(radius: Int = 24, fill: Float = 0.07f): Modifier = this
 var ACC by mutableStateOf(Color(0xFF22C55E))
 var CH by mutableStateOf<ChannelMap?>(null)
 var SC by mutableStateOf<List<Scorer>>(emptyList())
+var RELOAD by mutableStateOf(0)
 
 object Net {
     var online by mutableStateOf(true)
@@ -375,6 +380,39 @@ fun SkeletonCard(h: Int = 96) {
         .clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = a)))
 }
 
+/** iOS-style pull to refresh: drag past the top, release, and the feed reloads. */
+@Composable
+fun PullRefreshBox(onRefresh: () -> Unit, content: @Composable () -> Unit) {
+    var pull by remember { mutableFloatStateOf(0f) }
+    val threshold = 90f
+    val conn = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.Drag && available.y > 0f) {
+                    pull = (pull + available.y * 0.5f).coerceAtMost(150f)
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (pull >= threshold) onRefresh()
+                pull = 0f
+                return Velocity.Zero
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().nestedScroll(conn)) {
+        content()
+        if (pull > 0f) {
+            Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(30.dp).clip(CircleShape)
+                .background(Color(0x33000000)), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(progress = { (pull / threshold).coerceIn(0f, 1f) },
+                    modifier = Modifier.size(20.dp), color = ACC, strokeWidth = 2.dp)
+            }
+        }
+    }
+}
+
 /** iOS-style switch: a small pill with a white knob that springs across. */
 @Composable
 fun IosSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
@@ -501,7 +539,8 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
             Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 12.sp)
             if (b != null && b.at > 0) Text("آخر تحديث: " + shortDay(b.at) + " · " + timeLabel(b.at), color = MUTED, fontSize = 10.sp)
         }
-        LazyColumn(Modifier.weight(1f)) {
+        PullRefreshBox({ RELOAD++ }, {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 132.dp)) {
             if (remote.notice.isNotEmpty()) item {
                 Text(remote.notice, color = Color.White, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(12.dp, 4.dp)
                     .clip(RoundedCornerShape(12.dp)).background(Color(0xFF1A2A22)).padding(12.dp))
@@ -539,8 +578,8 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                     }
                 }
             }
-            item { Spacer(Modifier.height(112.dp)) }
         }
+        })
     }
 }
 
@@ -586,7 +625,8 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
             }
             return
         }
-        LazyColumn(Modifier.weight(1f).padding(top = 6.dp)) {
+        PullRefreshBox(retry, {
+        LazyColumn(Modifier.weight(1f).padding(top = 6.dp), contentPadding = PaddingValues(bottom = 132.dp)) {
             if (tab == 0) {
                 val groups = b.fixtures.groupBy { it.round }.toList().sortedBy { it.first }
                 if (groups.isEmpty()) item { Text("لا توجد مباريات قادمة مسجلة", color = MUTED, modifier = Modifier.padding(16.dp)) }
@@ -602,8 +642,8 @@ fun MatchesScreen(b: Ball?, now: Long, onFixture: (Fx) -> Unit, onResult: (Rs) -
                     items(list, key = { it.id }) { r -> ResultRow(b, r) { onResult(r) } }
                 }
             }
-            item { Spacer(Modifier.height(112.dp)) }
         }
+        })
     }
 }
 
@@ -623,7 +663,7 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
                 Text(it, color = MUTED, fontSize = 10.sp, modifier = Modifier.width(30.dp), textAlign = TextAlign.Center)
             }
         }
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 132.dp)) {
             items(b.rows, key = { it.team }) { r ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).glass(18)
                     .clickable { onTeam(r.team) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -648,7 +688,6 @@ fun TableScreen(b: Ball?, onTeam: (String) -> Unit) {
                     }
                 }
             }
-            item { Spacer(Modifier.height(112.dp)) }
         }
     }
 }
@@ -732,7 +771,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
     var lead by remember { mutableStateOf(Notify.lead(ctx)) }
     Column(Modifier.fillMaxSize()) {
         Text("المزيد", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp, 10.dp))
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 132.dp)) {
             item {
                 CardBox {
                     Text("تحديث التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -783,7 +822,6 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
                     Text("بيانات المباريات: TheSportsDB · مواقيت الصلاة: Aladhan", color = MUTED, fontSize = 11.sp)
                 }
             }
-            item { Spacer(Modifier.height(112.dp)) }
         }
     }
 }
@@ -803,7 +841,7 @@ fun AppRoot(act: MainActivity) {
     var prayerNext by remember { mutableStateOf(Prayer.next(ctx)) }
     var openTeam by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(reload, Net.online) {
+    LaunchedEffect(reload, RELOAD, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
         var n = 0
         while (true) {
@@ -867,7 +905,7 @@ fun AppRoot(act: MainActivity) {
         }
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 10.dp)
             .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(30.dp)).background(Color(0xF70B0E13)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(30.dp))
+            .clip(RoundedCornerShape(30.dp)).background(Color(0xFF0B0E13)).border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(30.dp))
             .padding(horizontal = 4.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
