@@ -49,7 +49,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
@@ -58,11 +70,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.drawLayer
-import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toIntSize
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -136,6 +145,7 @@ var ACC by mutableStateOf(Color(0xFF22C55E))
 var CH by mutableStateOf<ChannelMap?>(null)
 var SC by mutableStateOf<List<Scorer>>(emptyList())
 var RELOAD by mutableStateOf(0)
+var REDUCE by mutableStateOf(false)
 
 object Net {
     var online by mutableStateOf(true)
@@ -397,9 +407,13 @@ fun CardBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
 @Composable
 fun SkeletonCard(h: Int = 96) {
     val t = rememberInfiniteTransition(label = "skeleton")
-    val a by t.animateFloat(0.05f, 0.14f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
+    val x by t.animateFloat(-0.4f, 1.4f, infiniteRepeatable(tween(1300, easing = LinearEasing)), label = "shimmer")
+    val w = 900f
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).height(h.dp)
-        .clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = a)))
+        .clip(RoundedCornerShape(20.dp)).background(Color(0x12FFFFFF))
+        .background(if (REDUCE) Brush.linearGradient(listOf(Color(0x00FFFFFF), Color(0x00FFFFFF)))
+        else Brush.linearGradient(listOf(Color(0x00FFFFFF), Color(0x24FFFFFF), Color(0x00FFFFFF)),
+            start = Offset(x * w, 0f), end = Offset(x * w + 320f, 320f))))
 }
 
 /** iOS-style pull to refresh: drag past the top, release, and the feed reloads. */
@@ -559,6 +573,8 @@ fun PrayerStrip(now: Long, next: Pair<String, Long>?, goPrayer: () -> Unit) {
 
 @Composable
 fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, goTab: (String) -> Unit, onFixture: (Fx) -> Unit) {
+    val enter = remember { Animatable(if (REDUCE) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!REDUCE) enter.animateTo(1f, tween(560, easing = LinearOutSlowInEasing)) }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text("كينج كورة", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
@@ -578,16 +594,16 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                 item { SkeletonCard(96) }
             } else {
                 val nextFx = b.nextFixture(now)
-                if (nextFx != null) item { NextMatchCard(b, nextFx, now, onFixture) }
+                if (nextFx != null) item { Reveal(enter.value, 0) { NextMatchCard(b, nextFx, now, onFixture) } }
                 val today = b.todayFixtures(now)
                 if (today.isNotEmpty()) {
                     item { SectionTitle("مباريات اليوم") }
                     items(today, key = { it.id }) { fx -> FixtureRow(b, fx, now, onFixture) }
                 }
-                item { PrayerStrip(now, next, { goTab("prayer") }) }
+                item { Reveal(enter.value, 2) { PrayerStrip(now, next, { goTab("prayer") }) } }
                 if (b.rows.isNotEmpty()) {
                     item { SectionTitle("الترتيب", "الجدول كامل", { goTab("table") }) }
-                    item { MiniTable(b) }
+                    item { Reveal(enter.value, 4) { MiniTable(b) } }
                 }
                 val last = b.results.take(4)
                 if (last.isNotEmpty()) {
@@ -617,7 +633,7 @@ fun MiniTable(b: Ball) {
                 Text("${r.rank}", color = if (r.rank <= 3) ACC else MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
                 Text(b.team(r.team).name, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${r.played}", color = MUTED, fontSize = 12.sp, modifier = Modifier.width(26.dp), textAlign = TextAlign.Center)
-                Text("${r.points}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.End)
+                Text("${countUp(r.points)}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(30.dp), textAlign = TextAlign.End)
             }
         }
     }
@@ -912,9 +928,14 @@ fun AppRoot(act: MainActivity) {
         }
     }
 
+    REDUCE = remember {
+        try { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f } catch (e: Exception) { false }
+    }
+    var splash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(if (REDUCE) 260L else 900L); splash = false }
+    val hap = LocalHapticFeedback.current
     val glassLayer = rememberGraphicsLayer()
     val blurOk = Build.VERSION.SDK_INT >= 31
-    var barAt by remember { mutableStateOf(Offset.Zero) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().then(
             if (blurOk) Modifier.drawWithContent {
@@ -947,24 +968,24 @@ fun AppRoot(act: MainActivity) {
                 }
             }
         }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
-            .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
-            .clip(RoundedCornerShape(30.dp))
-            .onGloballyPositioned { barAt = it.positionInRoot() }
-            .drawBehind {
+        Box(Modifier.fillMaxSize().drawBehind {
                 if (blurOk) {
+                    val m = 12.dp.toPx(); val b = 14.dp.toPx(); val h = 62.dp.toPx(); val r = 30.dp.toPx()
                     glassLayer.renderEffect = BlurEffect(28f, 28f, TileMode.Clamp)
-                    val r = 30.dp.toPx()
-                    clipPath(Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }) {
-                        translate(-barAt.x, -barAt.y) { drawLayer(glassLayer) }
+                    clipPath(Path().apply { addRoundRect(RoundRect(m, size.height - b - h, size.width - m, size.height - b, CornerRadius(r))) }) {
+                        drawLayer(glassLayer)
                     }
                     glassLayer.renderEffect = null
                 }
-            }
-            .background(if (blurOk) Color(0x990B0E13) else Color(0xEB0B0E13))
-            .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF))))
-            .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
-            .padding(horizontal = 4.dp, vertical = 8.dp)) {
+            }) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
+                .height(62.dp)
+                .shadow(24.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(RoundedCornerShape(30.dp))
+                .background(if (blurOk) Color(0x990B0E13) else Color(0xEB0B0E13))
+                .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF), Color(0x00FFFFFF))))
+                .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(30.dp))
+                .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
                 Triple("home", "الرئيسية", Icons.Filled.Home),
@@ -976,7 +997,7 @@ fun AppRoot(act: MainActivity) {
             tabs.forEach { t ->
                 val id = t.first
                 val on = tab == id
-                Column(Modifier.weight(1f).clickable { if (tab != id) tab = id }.padding(vertical = 3.dp),
+                Column(Modifier.weight(1f).clickable { if (tab != id) { hap.performHapticFeedback(HapticFeedbackType.TextHandleMove); tab = id } }.padding(vertical = 3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     if (id == "prayer") CrescentIcon(if (on) ACC else IOS_GRAY, 22)
                     else Icon(t.third, contentDescription = t.second, tint = if (on) ACC else IOS_GRAY, modifier = Modifier.size(22.dp))
@@ -985,8 +1006,13 @@ fun AppRoot(act: MainActivity) {
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, textAlign = TextAlign.Center)
                 }
             }
+            }
         }
         }
+    }
+
+    AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
+        SplashScreen()
     }
 
     openFx?.let { fx ->
@@ -1105,4 +1131,56 @@ fun TeamSheet(b: Ball, name: String, onClose: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onClose) { Text("تمام", color = ACC) } }
     )
+}
+
+/** Numbers roll up once when they first appear (skipped when the system asks for less motion). */
+@Composable
+fun countUp(target: Int): Int {
+    val v = remember { Animatable(0f) }
+    LaunchedEffect(target) {
+        if (REDUCE) v.snapTo(target.toFloat())
+        else v.animateTo(target.toFloat(), tween(700, easing = FastOutSlowInEasing))
+    }
+    return v.value.roundToInt()
+}
+
+/** Entrance reveal shared by a screen: items fade+rise in sequence, later ones are already settled. */
+@Composable
+fun Reveal(progress: Float, index: Int, content: @Composable () -> Unit) {
+    val start = index * 0.07f
+    val p = ((progress - start) / 0.55f).coerceIn(0f, 1f)
+    val eased = 1f - (1f - p) * (1f - p)
+    Box(Modifier.graphicsLayer {
+        alpha = if (REDUCE) 1f else eased
+        translationY = if (REDUCE) 0f else (1f - eased) * 26f
+    }) { content() }
+}
+
+/** Logo reveal: scale + fade with a single light sweep. Total on screen under 1.2s. */
+@Composable
+fun SplashScreen() {
+    val a = remember { Animatable(0f) }
+    val sc = remember { Animatable(0.80f) }
+    val sweep = remember { Animatable(-0.6f) }
+    LaunchedEffect(Unit) {
+        if (REDUCE) { a.snapTo(1f); sc.snapTo(1f); sweep.snapTo(1f) } else {
+            launch { sc.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 300f)) }
+            a.animateTo(1f, tween(340))
+            sweep.animateTo(1f, tween(620, easing = LinearOutSlowInEasing))
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Color(0xFF05070A)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(132.dp).graphicsLayer { alpha = a.value; scaleX = sc.value; scaleY = sc.value },
+            contentAlignment = Alignment.Center) {
+            Image(painter = painterResource(R.mipmap.ic_launcher), contentDescription = null,
+                modifier = Modifier.size(112.dp).clip(RoundedCornerShape(28.dp)))
+            if (!REDUCE) {
+                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(
+                    Brush.linearGradient(listOf(Color(0x00FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)),
+                        start = Offset(sweep.value * 320f, 0f), end = Offset(sweep.value * 320f + 140f, 140f))))
+            }
+        }
+        Text("كينج كورة", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = a.value; translationY = 96f * sc.value })
+    }
 }

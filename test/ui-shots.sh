@@ -28,8 +28,14 @@ tapt(){ dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy;
 adb shell pm clear com.kingkora.app >/dev/null 2>&1 || true
 adb install -r kingkora.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell screenrecord --time-limit 9 --bit-rate 5000000 --size 720x1280 /sdcard/splash.mp4 &
+REC=$!
+sleep 1
 adb shell am start -n $P/.MainActivity
-sleep 25
+sleep 0.7; shot 00-splash
+sleep 24
+wait $REC 2>/dev/null || true
+adb pull /sdcard/splash.mp4 shots-ui/splash.mp4 >/dev/null 2>&1 || true
 shot 01-home
 tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
