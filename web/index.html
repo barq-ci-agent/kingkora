@@ -158,8 +158,11 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:20px 14px 8px
 const FEED='football.json';
 let DATA=null, CRESTS={}, TMAP={};
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const fmtTime=d=>{let h=d.getHours(),m=d.getMinutes(),s=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+s};
-const fmtDate=d=>DAYS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+const parseTs=s=>{if(s==null)return new Date();if(typeof s==='number')return new Date(s);let t=String(s).trim();if(/^\d+$/.test(t))return new Date(Number(t));if(!/[zZ]$|[+-]\d\d:?\d\d$/.test(t))t=t.replace(' ','T')+'Z';return new Date(t)};
+const cairo=d=>new Date(d.toLocaleString('en-US',{timeZone:'Africa/Cairo'}));
+const fmtTime=d=>{const c=cairo(d);let h=c.getHours(),m=c.getMinutes(),s=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+s};
+const fmtDate=d=>{const c=cairo(d);return DAYS[c.getDay()]+' '+c.getDate()+'/'+(c.getMonth()+1)};
+const fmtRel=s=>{const m=Math.round((Date.now()-parseTs(s).getTime())/60000);if(m<60)return 'دلوقتي';if(m<1440)return Math.round(m/60)+' ساعة';const dd=Math.round(m/1440);return dd===1?'امبارح':dd+' يوم'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function team(en){
@@ -203,9 +206,10 @@ function newsList(cat,n){
   const c=(NEWS&&NEWS.categories&&NEWS.categories[cat])||[];
   return c.slice(0,n||99);
 }
+const prettySrc=s=>{s=String(s||'');s=s.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'').replace(/\/.*$/,'');return s};
 function newsCard(n){
   return `<a class="nw" href="${esc(n.url)}" target="_blank" rel="noopener"><div class="nt">${esc(n.title)}</div>
-    <div class="nm">${esc(n.source||'')}${n.ts?' · '+fmtRel(n.ts):''}</div></a>`;
+    <div class="nm">${esc(prettySrc(n.source))}${n.ts?' · '+fmtRel(n.ts):''}</div></a>`;
 }
 function renderNews(){
   const box=document.getElementById('newsBody'); if(!box) return;
@@ -227,7 +231,7 @@ function renderHome(){
       <div style="color:var(--mut);font-size:11.5px;margin-top:8px">${esc(nx.venue||'')}</div></div>`;
   }
   h+=`<div class="card nextp"><div><div style="color:var(--mut);font-size:11.5px">الصلاة القادمة</div><b id="nextPrayer">—</b></div><div class="big" id="nextPrayerTime">—</div></div>`;
-  const today=(DATA.fixtures||[]).filter(f=>sameDay(cairo(parseTs(f.ts)),cairo(new Date())));
+  const today=(DATA.fixtures||[]).filter(f=>sameDay(parseTs(f.ts),new Date()));
   if(today.length){
     h+=`<div class="sec"><h2>مباريات اليوم</h2></div>`;
     today.forEach(f=>h+=matchRow(f,false));
@@ -248,7 +252,7 @@ function renderHome(){
   document.getElementById('homeBody').innerHTML=h;
   loadPrayer();
 }
-function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+function sameDay(a,b){a=cairo(a);b=cairo(b);return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
 function matchRow(f,isResult){
   const d=parseTs(f.ts);
   const score=isResult?`<div class="res">${f.hs} - ${f.as}</div>`:`<div class="ko">${fmtTime(d)}<small>${fmtDate(d)}</small></div>`;

@@ -32,7 +32,8 @@ function parse(txt) {
     let title = dec((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]);
     const link = ((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
     const pub = ((b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || '').trim();
-    const src = dec((b.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1]);
+    let src = dec((b.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1]);
+    src = (src || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '').replace(/\/.*$/, '').trim();
     if (!title || !link) continue;
     // Google News appends " - source" to the title
     if (src && title.endsWith(' - ' + src)) title = title.slice(0, -(src.length + 3)).trim();
