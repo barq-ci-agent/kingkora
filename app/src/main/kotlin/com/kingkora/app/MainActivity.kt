@@ -828,7 +828,7 @@ fun AppRoot(act: MainActivity) {
                     .clickable { if (tab != id) tab = id }.padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     if (id == "prayer") CrescentIcon(if (on) ACC else MUTED, 20)
-                    else Icon(t.second, contentDescription = t.second, tint = if (on) ACC else MUTED,
+                    else Icon(t.third, contentDescription = t.second, tint = if (on) ACC else MUTED,
                         modifier = Modifier.size(if (on) 21.dp else 20.dp))
                     Spacer(Modifier.height(3.dp))
                     Text(t.second, color = if (on) ACC else MUTED, fontSize = 10.5.sp,
