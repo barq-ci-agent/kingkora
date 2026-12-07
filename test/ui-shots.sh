@@ -43,19 +43,23 @@ tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb she
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
 (adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
-tapt "المباريات"; sleep 4; shot 04-matches-fixtures
-tapt "النتائج"; sleep 3; shot 05-matches-results
-tapt "الترتيب"; sleep 3; shot 06-table
+tapt "الأفلام"; sleep 4; shot 14-movies
+adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
+tapt "المسلسلات"; sleep 4; shot 15-series
+tapt "القنوات"; sleep 4; shot 16-channels
+tapt "الرئيسية"; sleep 3; shot 12-home-again
+tapt "الجدول كامل"; sleep 4; shot 06-table
 tapt "بيراميدز"; sleep 3; shot 07-team-sheet; adb shell input keyevent 4; sleep 2
+tapt "الرئيسية"; sleep 3
+tapt "كل النتائج"; sleep 4; shot 05-matches-results
+tapt "الرئيسية"; sleep 3
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 08-table-scrolled
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1400 540 600 180; done; sleep 2; shot 08b-table-end
 # nudge the list back up so a row actually sits behind the floating bar: proves the glass is see-through
 adb shell input swipe 540 1180 540 1560 300; sleep 2; shot 08c-bar-over-content
-tapt "الصلاة"; sleep 5; shot 09-prayer
 tapt "المزيد"; sleep 3; shot 10-more
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
 tapt "الأخبار"; sleep 4; shot 11b-news; tapt "رجوع"; sleep 2
-tapt "الرئيسية"; sleep 3; shot 12-home-again
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
 adb logcat -d -v time 2>/dev/null | grep -iE "KKAds|System.err" > shots-ui/logcat-ads.txt 2>/dev/null || true
