@@ -797,7 +797,30 @@ fun PrayerScreen(act: MainActivity, now: Long) {
 }
 
 @Composable
-fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
+fun NewsScreen(news: List<NewsItem>, onClose: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(BG)) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("الأخبار", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("رجوع", color = ACC, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { onClose() }.padding(horizontal = 12.dp, vertical = 6.dp))
+        }
+        if (news.isEmpty()) {
+            Text("مفيش أخبار دلوقتي، جرّب تسحب لتحت للتحديث", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                items(news) { n ->
+                    CardBox {
+                        Text(n.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        if (n.body.isNotEmpty()) { Spacer(Modifier.height(4.dp)); Text(n.body, color = MUTED, fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Unit) {
     val ctx = LocalContext.current
     var matchOn by remember { mutableStateOf(Notify.matchesOn(ctx)) }
     var lead by remember { mutableStateOf(Notify.lead(ctx)) }
@@ -831,6 +854,17 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long) {
                                         .clickable { lead = m; Notify.setLead(ctx, m) }.padding(horizontal = 10.dp, vertical = 6.dp))
                             }
                         }
+                    }
+                }
+            }
+            item {
+                CardBox(Modifier.clickable { openNews() }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("الأخبار", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(if (remote.news.isEmpty()) "مفيش أخبار دلوقتي" else "آخر ${remote.news.size} خبر", color = MUTED, fontSize = 11.sp)
+                        }
+                        Text("افتح", color = ACC, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -872,6 +906,7 @@ fun AppRoot(act: MainActivity) {
     var openRs by remember { mutableStateOf<Rs?>(null) }
     var prayerNext by remember { mutableStateOf(Prayer.next(ctx)) }
     var openTeam by remember { mutableStateOf<String?>(null) }
+    var newsOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(reload, RELOAD, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
@@ -910,6 +945,7 @@ fun AppRoot(act: MainActivity) {
 
     BackHandler(enabled = true) {
         when {
+            newsOpen -> newsOpen = false
             openFx != null -> openFx = null
             openRs != null -> openRs = null
             openTeam != null -> openTeam = null
@@ -961,7 +997,7 @@ fun AppRoot(act: MainActivity) {
                         "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
                         "table" -> TableScreen(ball) { openTeam = it }
                         "prayer" -> PrayerScreen(act, now)
-                        else -> MoreScreen(act, remote, now)
+                        else -> MoreScreen(act, remote, now) { newsOpen = true }
                     }
                 }
             }
@@ -1009,6 +1045,8 @@ fun AppRoot(act: MainActivity) {
         }
         }
     }
+
+    if (newsOpen) NewsScreen(remote.news) { newsOpen = false }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
         SplashScreen()

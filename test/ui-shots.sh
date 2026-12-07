@@ -54,6 +54,7 @@ adb shell input swipe 540 1180 540 1560 300; sleep 2; shot 08c-bar-over-content
 tapt "الصلاة"; sleep 5; shot 09-prayer
 tapt "المزيد"; sleep 3; shot 10-more
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
+tapt "الأخبار"; sleep 4; shot 11b-news; tapt "رجوع"; sleep 2
 tapt "الرئيسية"; sleep 3; shot 12-home-again
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
