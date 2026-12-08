@@ -66,6 +66,11 @@ tapt "اتفرج"; sleep 9; shot 14e-player
 adb shell input keyevent 4; sleep 2; shot 14f-detail-back
 adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
+# YouTube title: the row poster opens the detail page, play runs YouTube's own player inside the app
+for i in 1 2 3; do adb shell input swipe 540 700 540 1600 250; done; sleep 2
+tapt "الفرسان الثلاثة"; sleep 3; shot 14g-yt-detail
+tapt "اتفرج"; sleep 16; shot 14h-yt-player
+adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
 for i in $(seq 1 40); do adb shell input swipe 540 1500 540 700 400; done; sleep 3; closeifdetail; shot 14c-movies-end
 gototab series; sleep 4; shot 15-series
 for i in $(seq 1 12); do adb shell input swipe 540 1500 540 600 90; done; sleep 3; shot 15b-series-end

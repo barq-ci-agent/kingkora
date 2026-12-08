@@ -180,12 +180,22 @@ fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPic
                         if (featured.isNotEmpty()) {
                             SectionTitle("موجود لك")
                             LazyRow(contentPadding = PaddingValues(vertical = 2.dp)) {
-                                items(featured, key = { it.id.ifEmpty { it.title } }) { m ->
+                                items(featured, key = { "f" + it.id.ifEmpty { it.title } }) { m ->
                                     Box(Modifier.width(104.dp).padding(end = 9.dp)) { PosterCard(m, onOpen, showSub = false) }
                                 }
                             }
                             Spacer(Modifier.height(12.dp))
                         }
+                        sectionRows(all, kind).forEach { (label, rows) ->
+                            SectionTitle(label)
+                            LazyRow(contentPadding = PaddingValues(vertical = 2.dp)) {
+                                items(rows.take(14), key = { "s" + it.id.ifEmpty { it.title } }) { m ->
+                                    Box(Modifier.width(104.dp).padding(end = 9.dp)) { PosterCard(m, onOpen, showSub = false) }
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        if (shown.isNotEmpty()) SectionTitle(if (kind == "series") "كل المسلسلات" else "كل الأفلام")
                     }
                 }
             }
@@ -419,6 +429,62 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit) {
         }
         Text("بث مباشر من أرشيف الإنترنت جوّه التطبيق. مفيش تحميل.", color = Color(0xFF5B6577), fontSize = 10.sp,
             modifier = Modifier.padding(14.dp))
+    }
+}
+
+/** The named rows the catalog shows above the grid: مصري / عربي / كلاسيكي / وثائقي / مسرحيات. */
+private fun sectionRows(all: List<MediaItem>, kind: String): List<Pair<String, List<MediaItem>>> {
+    val order = if (kind == "series")
+        listOf("theater" to "مسرحيات", "seriesclassic" to "مسلسلات كلاسيكية")
+    else
+        listOf("masri" to "مصري", "arabi" to "عربي", "classic" to "كلاسيكي وأفلام زمان",
+            "doc" to "وثائقي", "world" to "أفلام عالمية")
+    return order.mapNotNull { (cat, label) ->
+        val rows = all.filter { it.cat == cat }.sortedByDescending { it.year }
+        if (rows.isEmpty()) null else label to rows
+    }
+}
+
+/**
+ * YouTube titles play in YouTube's own player inside the app.
+ * No ad gate of ours runs here and nothing links out to a browser: the iframe IS the player,
+ * so YouTube's own ads and rules stay exactly as they are.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
+    val html = remember(ytId) {
+        val src = "https://www.youtube.com/embed/" + ytId + "?autoplay=1&playsinline=1&rel=0&modestbranding=1"
+        "<html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+            "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style></head>" +
+            "<body><iframe src=\"" + src + "\" frameborder=\"0\" allow=\"autoplay; encrypted-media; picture-in-picture\" " +
+            "allowfullscreen style=\"position:absolute;top:0;left:0;width:100%;height:100%\"></iframe></body></html>"
+    }
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("✕", color = Color.White, fontSize = 18.sp, modifier = Modifier.clickable { onBack() }.padding(6.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+        }
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+            AndroidView(factory = { c ->
+                android.webkit.WebView(c).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    settings.userAgentString =
+                        "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) " +
+                            "Chrome/120.0.0.0 Mobile Safari/537.36"
+                    webChromeClient = android.webkit.WebChromeClient()
+                    webViewClient = android.webkit.WebViewClient()
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null)
+                }
+            }, modifier = Modifier.fillMaxSize())
+        }
+        Text("بيتشغّل على مشغل يوتيوب الرسمي. الإعلانات اللي بتظهر إعلانات يوتيوب نفسها.",
+            color = Color(0xFF5B6577), fontSize = 10.sp, modifier = Modifier.padding(14.dp))
     }
 }
 

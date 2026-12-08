@@ -30,6 +30,8 @@ data class MediaItem(
     val poster: String = "",
     val src: String = "",
     val yt: String = "",
+    /** Section key from media.json: masri / classic / doc / world / theater / seriesclassic / live. */
+    val cat: String = "",
     val episodes: List<MediaItem> = emptyList()
 ) {
     /** "1925 · 94 دقيقة · رعب" - only the parts we actually know. */
@@ -199,7 +201,7 @@ fun loadMedia(): Media = try {
                 genres = g.filter { it.isNotEmpty() },
                 rating = o.optDouble("rating", 0.0).let { if (it.isNaN()) 0.0 else it },
                 minutes = o.optInt("minutes", 0), poster = o.optString("poster", "").trim(),
-                src = o.optString("src", "").trim(), yt = yt, episodes = eps
+                src = o.optString("src", "").trim(), yt = yt, cat = o.optString("cat", "").trim(), episodes = eps
             ))
         }
         return out

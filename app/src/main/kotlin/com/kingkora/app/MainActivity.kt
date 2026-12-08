@@ -952,6 +952,7 @@ fun AppRoot(act: MainActivity) {
     var newsOpen by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<MediaItem?>(null) }
     var playing by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var ytPlay by remember { mutableStateOf<MediaItem?>(null) }
 
     LaunchedEffect(reload, RELOAD, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
@@ -993,6 +994,7 @@ fun AppRoot(act: MainActivity) {
 
     BackHandler(enabled = true) {
         when {
+            ytPlay != null -> ytPlay = null
             playing != null -> playing = null
             detail != null -> detail = null
             newsOpen -> newsOpen = false
@@ -1090,7 +1092,9 @@ fun AppRoot(act: MainActivity) {
     // answers within a few seconds the stream starts anyway.
     detail?.let { d ->
         DetailScreen(d, onPlay = { mi, url ->
-            if (url.isNotEmpty()) Ads.beforeContent(act) { playing = url to mi.title }
+            // YouTube titles keep YouTube's own player: no ad gate of ours runs on them.
+            if (mi.yt.isNotEmpty()) ytPlay = mi
+            else if (url.isNotEmpty()) Ads.beforeContent(act) { playing = url to mi.title }
         }, onBack = { detail = null },
             siblings = (remote.media.movies + remote.media.series)
                 .filter { it.id != d.id && it.genres.any { g -> d.genres.contains(g) } }.take(12),
@@ -1099,6 +1103,7 @@ fun AppRoot(act: MainActivity) {
             onOpen = { detail = it })
     }
     playing?.let { (url, title) -> PlayerScreen(url, title) { playing = null } }
+    ytPlay?.let { m -> WebPlayerScreen(m.yt, m.title) { ytPlay = null } }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
         SplashScreen()
