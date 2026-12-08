@@ -94,3 +94,5 @@ tapt "الأخبار"; sleep 4; shot 11b-news; tapt "رجوع"; sleep 2
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
 adb logcat -d -v time 2>/dev/null | grep -iE "KKAds|System.err" > shots-ui/logcat-ads.txt 2>/dev/null || true
+
+# verification run: named rows + YouTube player (no release)
