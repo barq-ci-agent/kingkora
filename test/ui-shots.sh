@@ -100,6 +100,13 @@ adb shell input swipe 540 1180 540 1560 300; sleep 2; shot 08c-bar-over-content
 tabtap more; sleep 3; shot 10-more
 adb shell input swipe 540 1500 540 800 350; sleep 2; shot 11-more-scrolled
 tapt "الأخبار"; sleep 4; shot 11b-news; tapt "رجوع"; sleep 2
+# clean end-of-list shots: restart, go to the tab, scroll to the very bottom, shoot
+adb shell am force-stop $P; sleep 1
+adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 14
+gototab movies; sleep 3
+for i in $(seq 1 60); do adb shell input swipe 540 1500 540 600 120; done; sleep 3; shot 14z-movies-end
+gototab channels; sleep 3
+for i in $(seq 1 12); do adb shell input swipe 540 1500 540 700 200; done; sleep 3; shot 16z-channels-end
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
 adb logcat -d -v time 2>/dev/null | grep -iE "KKAds|System.err" > shots-ui/logcat-ads.txt 2>/dev/null || true
