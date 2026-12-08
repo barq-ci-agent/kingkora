@@ -14,5 +14,21 @@
   "title": "اختبار لوحة التحكم",
   "id": "zz_admin_test",
   "msg": "xTbZaoefY77Q"
+ },
+ {
+  "at": "2026-12-08T22:39:42.476Z",
+  "action": "add",
+  "kind": "movies",
+  "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
+  "id": "big_buck_bunny_60fps_4k_official_blender",
+  "msg": "zFuvuLeHpCkN"
+ },
+ {
+  "at": "2026-12-08T22:39:42.476Z",
+  "action": "delete",
+  "kind": "movies",
+  "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
+  "id": "big_buck_bunny_60fps_4k_official_blender",
+  "msg": "KztgWmJUUC3a"
  }
 ]
