@@ -1,7 +1,23 @@
 {
  "generated": "2026-12-08",
- "count": 136,
+ "count": 137,
  "items": [
+  {
+   "id": "the_mummy_1969",
+   "title": "المومياء (The Night of Counting the Years)",
+   "year": 1969,
+   "countries": [
+    "Egypt"
+   ],
+   "archive": "https://archive.org/details/The_Night_of_Counting_the_Years_DVD",
+   "licenseTag": "http://creativecommons.org/licenses/publicdomain/",
+   "collections": "feature_films, moviesandfilms",
+   "basis": "صفحة الأرشيف موسومة Public Domain Mark، والفيلم مصري نُشر 1969 فمدة الحماية المصرية (50 سنة من أول نشر) خلصت 2019",
+   "caveats": [
+    "الأرشيف مش بيحدد نسخة الماستر ولا حقوق الموسيقى والترجمة",
+    "الفيلم مقسوم جزئين على الأرشيف (44 + 56 دقيقة)"
+   ]
+  },
   {
    "id": "The_Impossible_Voyage",
    "title": "An Impossible Voyage",
