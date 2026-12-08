@@ -47,10 +47,13 @@ data class MediaItem(
     val source: String get() = src.ifEmpty { "أرشيف الإنترنت" }
 }
 
+data class MediaSection(val key: String, val label: String, val kind: String = "movies")
+
 data class Media(
     val movies: List<MediaItem> = emptyList(),
     val series: List<MediaItem> = emptyList(),
-    val channels: List<MediaItem> = emptyList()
+    val channels: List<MediaItem> = emptyList(),
+    val sections: List<MediaSection> = emptyList()
 )
 
 /** Remote-controlled settings. Edit app.json / remote.json on the site and the app applies it on next open. */
@@ -206,5 +209,14 @@ fun loadMedia(): Media = try {
         }
         return out
     }
-    Media(rows("movies"), rows("series"), rows("channels"))
+    val secs = ArrayList<MediaSection>()
+    j.optJSONArray("sections")?.let { sa ->
+        for (i in 0 until sa.length()) {
+            val o = sa.optJSONObject(i) ?: continue
+            val k = o.optString("key", "").trim()
+            if (k.isEmpty()) continue
+            secs.add(MediaSection(k, o.optString("label", k).trim(), o.optString("kind", "movies").trim()))
+        }
+    }
+    Media(rows("movies"), rows("series"), rows("channels"), secs)
 } catch (e: Throwable) { Media() }

@@ -199,7 +199,7 @@ fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPic
                             }
                             Spacer(Modifier.height(12.dp))
                         }
-                        sectionRows(all, kind).forEach { (label, rows) ->
+                        sectionRows(all, kind, media.sections).forEach { (label, rows) ->
                             SectionTitle(label)
                             LazyRow(contentPadding = PaddingValues(vertical = 2.dp)) {
                                 items(rows.take(14), key = { "s" + it.id.ifEmpty { it.title } }) { m ->
@@ -498,8 +498,11 @@ fun MiniPlayer(title: String, p: ExoPlayer, onExpand: () -> Unit, onClose: () ->
 }
 
 /** The named rows the catalog shows above the grid: مصري / عربي / كلاسيكي / وثائقي / مسرحيات. */
-private fun sectionRows(all: List<MediaItem>, kind: String): List<Pair<String, List<MediaItem>>> {
-    val order = if (kind == "series")
+private fun sectionRows(all: List<MediaItem>, kind: String, custom: List<MediaSection> = emptyList()): List<Pair<String, List<MediaItem>>> {
+    // The panel decides the sections; these are only the fallback when media.json has none yet.
+    val wanted = custom.filter { it.kind == if (kind == "series") "series" else "movies" }
+    val order = if (wanted.isNotEmpty()) wanted.map { it.key to it.label }
+    else if (kind == "series")
         listOf("theater" to "مسرحيات", "seriesclassic" to "مسلسلات كلاسيكية")
     else
         listOf("masri" to "مصري", "arabi" to "عربي", "classic" to "كلاسيكي وأفلام زمان",
