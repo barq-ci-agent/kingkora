@@ -446,21 +446,29 @@ private fun sectionRows(all: List<MediaItem>, kind: String): List<Pair<String, L
 }
 
 /**
- * YouTube titles play in YouTube's own player inside the app. The embed page is loaded straight
- * into the WebView (no wrapper page), with a plain Chrome user agent, an origin parameter and the
- * player settings YouTube needs. The line under the video reports what the page actually did, so a
- * black screen is never mistaken for a working player.
+ * YouTube titles play in YouTube's own player inside the app: the video stays on YouTube, the channel
+ * keeps the views and the ads, and nothing is downloaded or re-streamed. Three ways of reaching that
+ * player are tried in order, because YouTube rejects an embed whose request carries no Referer
+ * (it answers "Video player configuration error 153"):
+ *   1. our own /player page on the site, which frames the embed and so sends our Referer naturally
+ *   2. the embed URL directly, with our site sent as the Referer header
+ *   3. the m.youtube.com watch page in the same WebView
+ * The line under the video reports what the page actually did, so a dead player is never silent.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
-    var status by remember(ytId) { mutableStateOf("بنجهّز المشغل...") }
-    var nocookie by remember(ytId) { mutableStateOf(false) }
-    val embed = remember(ytId, nocookie) {
-        val host = if (nocookie) "https://www.youtube-nocookie.com" else "https://www.youtube.com"
-        host + "/embed/" + ytId +
-            "?autoplay=1&playsinline=1&rel=0&modestbranding=1&origin=https://kingkora-app.pages.dev"
+    val methods = remember(ytId) {
+        listOf(
+            "https://kingkora-app.pages.dev/player?yt=" + ytId,
+            "https://www.youtube.com/embed/" + ytId +
+                "?autoplay=1&playsinline=1&rel=0&origin=https://kingkora-app.pages.dev",
+            "https://m.youtube.com/watch?v=" + ytId
+        )
     }
+    var method by remember(ytId) { mutableStateOf(0) }
+    var status by remember(ytId) { mutableStateOf("بنجهّز المشغل...") }
+    val url = methods[method]
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("✕", color = Color.White, fontSize = 18.sp, modifier = Modifier.clickable { onBack() }.padding(6.dp))
@@ -486,8 +494,8 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
                                 "Chrome/121.0.0.0 Mobile Safari/537.36"
                         webChromeClient = android.webkit.WebChromeClient()
                         webViewClient = object : android.webkit.WebViewClient() {
-                            override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
-                                status = "الصفحة فتحت"
+                            override fun onPageFinished(view: android.webkit.WebView?, u: String?) {
+                                status = "الصفحة فتحت (طريقة " + (method + 1) + ")"
                             }
 
                             override fun onReceivedError(
@@ -495,23 +503,28 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
                                 req: android.webkit.WebResourceRequest?,
                                 err: android.webkit.WebResourceError?
                             ) {
-                                if (!nocookie) {
-                                    status = "جرّبنا youtube.com وجرّبنا nocookie..."
-                                    nocookie = true
-                                } else {
-                                    status = "تعذر تحميل المشغل: " + (err?.description?.toString() ?: "")
-                                }
+                                status = "تعذر التحميل: " + (err?.description?.toString() ?: "")
                             }
                         }
-                        // YouTube answers Error 153 (player configuration error) when the embed request
-                        // carries no Referer, which is what a bare loadUrl sends. Hand it our own site as
-                        // the referrer: the player then starts, with YouTube's own ads untouched.
-                        loadUrl(embed, mapOf("Referer" to "https://kingkora-app.pages.dev/"))
+                        loadUrl(url, mapOf("Referer" to "https://kingkora-app.pages.dev/"))
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
-                update = { w -> if (w.url != embed) w.loadUrl(embed, mapOf("Referer" to "https://kingkora-app.pages.dev/")) }
+                update = { w ->
+                    if (w.url != url) w.loadUrl(url, mapOf("Referer" to "https://kingkora-app.pages.dev/"))
+                }
             )
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("طريقة التشغيل", color = MUTED, fontSize = 11.sp)
+            Spacer(Modifier.width(10.dp))
+            methods.indices.forEach { k ->
+                Chip((k + 1).toString(), method == k) {
+                    method = k
+                    status = "بنجهّز المشغل..."
+                }
+            }
         }
         Text(status, color = Color(0xFFCBD5E1), fontSize = 11.sp, modifier = Modifier.padding(14.dp))
         Text("بيتشغّل على مشغل يوتيوب الرسمي. الإعلانات اللي بتظهر إعلانات يوتيوب نفسها.",
