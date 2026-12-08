@@ -402,31 +402,48 @@ private fun SmallPoster(item: MediaItem, onClick: () -> Unit) {
 /** The player. Streams only: nothing is downloaded or kept on the device. */
 @SuppressLint("UnsafeOptInUsageError")
 @Composable
-fun PlayerScreen(url: String, title: String, onBack: () -> Unit) {
+fun PlayerScreen(url: String, title: String, onBack: () -> Unit,
+                 shared: ExoPlayer? = null, onMinimize: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     var err by remember(url) { mutableStateOf<String?>(null) }
+    // One player survives shrinking into the little window, so the stream keeps running.
+    val own = remember(shared) { if (shared == null) ExoPlayer.Builder(ctx).build() else null }
+    val p = shared ?: own!!
+    DisposableEffect(p) {
+        val l = object : androidx.media3.common.Player.Listener {
+            override fun onPlayerError(e: androidx.media3.common.PlaybackException) {
+                err = "تعذر التشغيل: " + (e.errorCodeName)
+            }
+        }
+        p.addListener(l)
+        onDispose { p.removeListener(l); if (own != null) p.release() }
+    }
+    LaunchedEffect(url, p) {
+        if (p.currentMediaItem?.localConfiguration?.uri?.toString() != url) {
+            p.setMediaItem(M3Item.fromUri(Uri.parse(url)))
+            p.prepare()
+            p.playWhenReady = true
+        }
+    }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("✕", color = Color.White, fontSize = 18.sp, modifier = Modifier.clickable { onBack() }.padding(6.dp))
             Spacer(Modifier.width(6.dp))
             Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f))
+            if (onMinimize != null) {
+                Text("تصغير", color = Color(0xFF93C5FD), fontSize = 12.sp,
+                    modifier = Modifier.clickable { onMinimize() }.padding(horizontal = 8.dp, vertical = 6.dp))
+            }
         }
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), contentAlignment = Alignment.Center) {
             AndroidView(factory = { c ->
                 PlayerView(c).apply {
                     useController = true
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                    val p = ExoPlayer.Builder(c).build()
                     player = p
-                    p.addListener(object : androidx.media3.common.Player.Listener {
-                        override fun onPlayerError(e: androidx.media3.common.PlaybackException) { err = "تعذر التشغيل: " + (e.errorCodeName) }
-                    })
-                    p.setMediaItem(M3Item.fromUri(Uri.parse(url)))
-                    p.prepare()
-                    p.playWhenReady = true
                 }
-            }, modifier = Modifier.fillMaxSize(), onRelease = { v -> v.player?.release() })
+            }, modifier = Modifier.fillMaxSize(), onRelease = { v -> v.player = null })
         }
         val e = err
         if (e != null) {
@@ -436,6 +453,37 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit) {
         }
         Text("بث مباشر من أرشيف الإنترنت جوّه التطبيق. مفيش تحميل.", color = Color(0xFF5B6577), fontSize = 10.sp,
             modifier = Modifier.padding(14.dp))
+    }
+}
+
+/**
+ * The shrunken player: a small window in the corner that keeps the stream running while the user
+ * browses. Tapping it goes back to full screen; the cross stops it.
+ */
+@SuppressLint("UnsafeOptInUsageError")
+@Composable
+fun MiniPlayer(title: String, p: ExoPlayer, onExpand: () -> Unit, onClose: () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+        Column(Modifier.padding(end = 10.dp, bottom = 108.dp).width(176.dp)
+            .clip(RoundedCornerShape(12.dp)).background(Color(0xFF0B0F14))
+            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(12.dp))) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clickable { onExpand() }) {
+                AndroidView(factory = { c ->
+                    PlayerView(c).apply {
+                        useController = false
+                        setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                        player = p
+                    }
+                }, modifier = Modifier.fillMaxSize(), onRelease = { v -> v.player = null })
+            }
+            Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = Color(0xFFCBD5E1), fontSize = 10.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text("✕", color = Color(0xFF94A3B8), fontSize = 12.sp,
+                    modifier = Modifier.clickable { onClose() }.padding(6.dp))
+            }
+        }
     }
 }
 

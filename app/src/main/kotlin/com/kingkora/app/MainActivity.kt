@@ -48,6 +48,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.animation.AnimatedVisibility
@@ -952,6 +953,10 @@ fun AppRoot(act: MainActivity) {
     var newsOpen by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<MediaItem?>(null) }
     var playing by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var mini by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // One ExoPlayer for the whole app: the full-screen player and the small window share it.
+    val exo = remember { ExoPlayer.Builder(act.applicationContext).build() }
+    DisposableEffect(Unit) { onDispose { runCatching { exo.release() } } }
     var ytPlay by remember { mutableStateOf<MediaItem?>(null) }
     // Test hook: `adb shell am start ... --es ytTest <videoId>` opens the YouTube player directly, so
     // the player can be checked on the emulator without putting a YouTube row in the public catalog.
@@ -1109,7 +1114,14 @@ fun AppRoot(act: MainActivity) {
                 .filter { it.id != d.id && it.year == d.year }.take(12),
             onOpen = { detail = it })
     }
-    playing?.let { (url, title) -> PlayerScreen(url, title) { playing = null } }
+    playing?.let { (url, title) ->
+        PlayerScreen(url, title, shared = exo, onBack = { playing = null },
+            onMinimize = { mini = url to title; playing = null })
+    }
+    mini?.let { (url, title) ->
+        MiniPlayer(title, exo, onExpand = { playing = url to title; mini = null },
+            onClose = { mini = null; runCatching { exo.pause() } })
+    }
     ytPlay?.let { m -> WebPlayerScreen(m.yt, m.title) { ytPlay = null } }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
