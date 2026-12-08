@@ -249,17 +249,14 @@ private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
             .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             val bmp = img
             if (bmp != null) {
-                // The channel's own logo, fitted inside the tile on the dark surface.
+                // The channel's own logo, fitted inside the tile. No badge over it: the line under the
+                // tile already says it is a live stream.
                 Image(bitmap = bmp.asImageBitmap(), contentDescription = m.title, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 28.dp))
+                    modifier = Modifier.fillMaxSize().padding(12.dp))
             } else {
                 Text(m.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 36.dp))
-            }
-            Box(Modifier.align(Alignment.BottomStart).padding(6.dp)
-                .background(Color(0xCC22C55E), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                Text("مباشر", color = Color(0xFF06120A), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 8.dp))
             }
         }
         Spacer(Modifier.height(3.dp))
