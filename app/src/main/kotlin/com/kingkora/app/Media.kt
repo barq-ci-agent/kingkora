@@ -153,7 +153,11 @@ fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPic
         all.filter { (genre == "الكل" || it.genres.contains(genre)) && (year == 0 || it.year == year) }
             .let { if (sort == "تقييم عالي") it.sortedByDescending { m -> m.rating } else it.sortedByDescending { m -> m.year } }
     }
-    val featured = remember(all) { all.filter { it.rating > 0 }.sortedByDescending { it.rating }.take(12) }
+    // The "for you" row: the best rated titles, or the newest when no ratings are published yet.
+    val featured = remember(all) {
+        val rated = all.filter { it.rating > 0 }.sortedByDescending { it.rating }
+        (if (rated.isNotEmpty()) rated else all.sortedByDescending { it.year }).take(12)
+    }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -255,7 +259,7 @@ private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
 fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: () -> Unit) {
     var img by remember(item.poster) { mutableStateOf(Posters.cached(item.poster)) }
     LaunchedEffect(item.poster) { if (img == null && item.poster.isNotEmpty()) img = Posters.load(item.poster) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF05070A))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("رجوع", color = ACC, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable { onBack() }.padding(6.dp))
@@ -293,7 +297,7 @@ fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: (
                                         color = Color(0xFF111111), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(Modifier.width(6.dp))
-                                Text("تقييم IMDb", color = MUTED, fontSize = 10.sp)
+                                Text("تقييم", color = MUTED, fontSize = 10.sp)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
