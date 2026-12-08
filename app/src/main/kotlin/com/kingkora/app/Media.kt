@@ -241,18 +241,25 @@ private fun SectionTitle(t: String) {
 /** Channels are 16:9 tiles: the name on a dark card, no poster art needed. */
 @Composable
 private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
+    var img by remember(m.poster) { mutableStateOf(Posters.cached(m.poster)) }
+    LaunchedEffect(m.poster) { if (img == null && m.poster.isNotEmpty()) img = Posters.load(m.poster) }
     Column(Modifier.clickable { onOpen(m) }) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF1D2530), Color(0xFF0E1218))))
             .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Text(m.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 36.dp))
-            if (m.sub.contains("بث مباشر")) {
-                Box(Modifier.align(Alignment.BottomStart).padding(6.dp)
-                    .background(Color(0xCC22C55E), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
-                    Text("مباشر", color = Color(0xFF06120A), fontSize = 7.sp, fontWeight = FontWeight.Bold)
-                }
+            val bmp = img
+            if (bmp != null) {
+                // The channel's own logo, fitted inside the tile on the dark surface.
+                Image(bitmap = bmp.asImageBitmap(), contentDescription = m.title, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 28.dp))
+            } else {
+                Text(m.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 36.dp))
+            }
+            Box(Modifier.align(Alignment.BottomStart).padding(6.dp)
+                .background(Color(0xCC22C55E), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                Text("مباشر", color = Color(0xFF06120A), fontSize = 7.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(3.dp))
