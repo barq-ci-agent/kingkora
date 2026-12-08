@@ -169,7 +169,7 @@ fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPic
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 188.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 215.dp),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
@@ -281,7 +281,7 @@ fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: (
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(1),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 172.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 200.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.weight(1f)
         ) {
