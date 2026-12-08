@@ -50,6 +50,11 @@ adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
 (adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
 tabtap movies; sleep 4; shot 14-movies
+# first poster -> detail page -> play -> player, then back twice
+adb shell input tap 197 1157; sleep 3; shot 14d-detail
+tapt "اتفرج"; sleep 9; shot 14e-player
+adb shell input keyevent 4; sleep 2; shot 14f-detail-back
+adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 14c-movies-end
 tabtap series; sleep 4; shot 15-series
