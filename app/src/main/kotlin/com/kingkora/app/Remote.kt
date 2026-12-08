@@ -49,6 +49,15 @@ data class MediaItem(
 
 data class MediaSection(val key: String, val label: String, val kind: String = "movies")
 
+/** What the panel decides about ads and its own banner; Ads reads this instead of a hard-coded switch. */
+object MediaGate {
+    @Volatile var adsEnabled = true
+    @Volatile var adsBanner = true
+    @Volatile var adsInterstitial = true
+    @Volatile var bannerImage = ""
+    @Volatile var bannerLink = ""
+}
+
 data class Media(
     val movies: List<MediaItem> = emptyList(),
     val series: List<MediaItem> = emptyList(),
@@ -217,6 +226,19 @@ fun loadMedia(): Media = try {
             if (k.isEmpty()) continue
             secs.add(MediaSection(k, o.optString("label", k).trim(), o.optString("kind", "movies").trim()))
         }
+    }
+    j.optJSONObject("ads")?.let { a ->
+        MediaGate.adsEnabled = a.optBoolean("enabled", true)
+        MediaGate.adsBanner = a.optBoolean("banner", true)
+        MediaGate.adsInterstitial = a.optBoolean("interstitial", true)
+    }
+    val bn = j.optJSONObject("banner")
+    if (bn != null && bn.optBoolean("enabled", false) && bn.optString("image", "").isNotEmpty()) {
+        MediaGate.bannerImage = bn.optString("image", "").trim()
+        MediaGate.bannerLink = bn.optString("link", "").trim()
+    } else {
+        MediaGate.bannerImage = ""
+        MediaGate.bannerLink = ""
     }
     Media(rows("movies"), rows("series"), rows("channels"), secs)
 } catch (e: Throwable) { Media() }

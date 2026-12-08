@@ -576,7 +576,7 @@ fun PrayerStrip(now: Long, next: Pair<String, Long>?, goPrayer: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, goTab: (String) -> Unit, onFixture: (Fx) -> Unit) {
+fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, goTab: (String) -> Unit, onFixture: (Fx) -> Unit, onBanner: (String) -> Unit = {}) {
     val enter = remember { Animatable(if (REDUCE) 1f else 0f) }
     LaunchedEffect(Unit) { if (!REDUCE) enter.animateTo(1f, tween(560, easing = LinearOutSlowInEasing)) }
     Column(Modifier.fillMaxSize()) {
@@ -602,6 +602,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
                 val nextFx = b.nextFixture(now)
                 if (nextFx != null) item { Reveal(enter.value, 0) { NextMatchCard(b, nextFx, now, onFixture) } }
                 item { Reveal(enter.value, 2) { PrayerStrip(now, next, { goTab("prayer") }) } }
+                item { PromoBanner(onBanner) }
                 if (b.rows.isNotEmpty()) {
                     item { SectionTitle("الترتيب", "الجدول كامل", { goTab("table") }) }
                     item { Reveal(enter.value, 4) { MiniTable(b) } }
@@ -982,6 +983,7 @@ fun AppRoot(act: MainActivity) {
     val exo = remember { ExoPlayer.Builder(act.applicationContext).build() }
     DisposableEffect(Unit) { onDispose { runCatching { exo.release() } } }
     var ytPlay by remember { mutableStateOf<MediaItem?>(null) }
+    var bannerUrl by remember { mutableStateOf("") }
     // Test hook: `adb shell am start ... --es ytTest <videoId>` opens the YouTube player directly, so
     // the player can be checked on the emulator without putting a YouTube row in the public catalog.
     LaunchedEffect(Unit) {
@@ -1074,7 +1076,7 @@ fun AppRoot(act: MainActivity) {
                     label = "tab"
                 ) { t ->
                     when (t) {
-                        "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it })
+                        "home" -> HomeScreen(ball, now, prayerNext, remote, { tab = it }, { openFx = it }, { bannerUrl = it })
                         "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
                         "table" -> TableScreen(ball) { openTeam = it }
                         "prayer" -> PrayerScreen(act, now)
@@ -1157,6 +1159,7 @@ fun AppRoot(act: MainActivity) {
         MiniPlayer(title, exo, onExpand = { playing = url to title; mini = null },
             onClose = { mini = null; runCatching { exo.pause() } })
     }
+    if (bannerUrl.isNotEmpty()) WebPlayerScreen("", "إعلان", { bannerUrl = "" }, directUrl = bannerUrl)
     ytPlay?.let { m -> WebPlayerScreen(m.yt, m.title) { ytPlay = null } }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {

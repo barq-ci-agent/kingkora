@@ -525,8 +525,9 @@ private fun sectionRows(all: List<MediaItem>, kind: String, custom: List<MediaSe
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
-    val methods = remember(ytId) {
+fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit, directUrl: String = "") {
+    val methods = remember(ytId, directUrl) {
+        if (directUrl.isNotEmpty()) return@remember listOf(directUrl)
         // Test hook: "__plain" loads a normal page in the same WebView, to check whether this
         // device paints WebView content at all (a control next to the YouTube tests).
         if (ytId == "__plain") return@remember listOf("https://kingkora-app.pages.dev/")
@@ -690,6 +691,31 @@ fun SearchScreen(media: Media, onOpen: (MediaItem) -> Unit, onClose: () -> Unit)
                     PosterCard(m, onOpen, showSub = false)
                 }
             }
+        }
+    }
+}
+
+
+/** The panel's own banner: an image the owner uploads, with a link that opens inside the app. */
+@Composable
+fun PromoBanner(onOpen: (String) -> Unit) {
+    val url = MediaGate.bannerImage
+    if (url.isEmpty()) return
+    val bmp = remember(url) { Posters.cached(url) }
+    var img by remember(url) { mutableStateOf(bmp) }
+    LaunchedEffect(url) { if (img == null) img = Posters.load(url) }
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+            .clip(RoundedCornerShape(18.dp)).background(Color(0x14FFFFFF))
+            .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(18.dp))
+            .clickable { if (MediaGate.bannerLink.isNotEmpty()) onOpen(MediaGate.bannerLink) }
+    ) {
+        val b = img
+        if (b != null) {
+            Image(bitmap = b.asImageBitmap(), contentDescription = "إعلان", contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp))
+        } else {
+            Box(Modifier.fillMaxWidth().height(88.dp))
         }
     }
 }
