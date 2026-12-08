@@ -496,6 +496,14 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
                         webViewClient = object : android.webkit.WebViewClient() {
                             override fun onPageFinished(view: android.webkit.WebView?, u: String?) {
                                 status = "الصفحة فتحت (طريقة " + (method + 1) + ")"
+                                view?.evaluateJavascript(
+                                    "(function(){var d=document.getElementById('dbg');" +
+                                        "var t=d?d.textContent:'';" +
+                                        "var b=document.body?document.body.innerText.replace(/\\s+/g,' ').slice(0,90):'';" +
+                                        "return 'ready='+document.readyState+' | dbg='+t+' | txt='+b})()"
+                                ) { r ->
+                                    status = "طريقة " + (method + 1) + " · " + (r ?: "").replace("\"", "")
+                                }
                             }
 
                             override fun onReceivedError(
