@@ -57,11 +57,11 @@ adb shell input keyevent 4; sleep 2; shot 14f-detail-back
 adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 14c-movies-end
-tabtap series; sleep 4; shot 15-series
+tapt "مسلسلات"; sleep 4; shot 15-series
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 15b-series-end
-tabtap channels; sleep 4; shot 16-channels
+tapt "قنوات"; sleep 4; shot 16-channels
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 16b-channels-end
-tabtap home; sleep 3; shot 12-home-again
+tapt "الرئيسية"; sleep 3; shot 12-home-again
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 12b-home-end
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1500 120; done; sleep 2
 tapt "الجدول كامل"; sleep 4; shot 06-table
