@@ -67,7 +67,9 @@ adb shell input keyevent 4; sleep 2; shot 14f-detail-back
 adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 # YouTube player, opened directly by intent while the catalog keeps YouTube rows hidden
-adb shell am start -n $P/.MainActivity --es ytTest JzbrDWjA7ec; sleep 20; shot 14h-yt-player
+adb shell am force-stop $P; sleep 1
+adb shell am start -n $P/.MainActivity --es ytTest JzbrDWjA7ec; sleep 35; shot 14h-yt-player
+sleep 6; shot 14i-yt-player-2
 adb logcat -d -v brief | grep -iE "chromium|WebView|youtube|ERR_" | tail -40 > shots-ui/webview-log.txt
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
