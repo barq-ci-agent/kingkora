@@ -13,7 +13,7 @@ if (typeof state.since === 'string' && state.since !== 'all' && !/^\d+$/.test(st
 const media = JSON.parse(fs.readFileSync('media.json', 'utf8'));
 const log = fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, 'utf8')) : [];
 
-const url = 'https://ntfy.sh/' + TOPIC + '/json?poll=1&since=' + encodeURIComponent(state.since || 'all');
+const url = 'https://ntfy.sh/' + TOPIC + '/json?poll=1&since=all';
 const res = await fetch(url);
 const raw = await res.text();
 const events = raw.split('\n').filter(Boolean)
@@ -50,7 +50,7 @@ for (const e of events) {
 }
 
 state.seen = state.seen.slice(-200);
-state.since = Math.floor(Date.now() / 1000) - 3600;
+state.since = 'all';
 
 if (applied) {
   media.version = (media.version || 1) + 1;
