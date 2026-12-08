@@ -84,10 +84,6 @@ fun PosterCard(item: MediaItem, onOpen: (MediaItem) -> Unit, showSub: Boolean = 
             if (b != null) {
                 Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
                     contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                Text(item.title, color = Color(0xFF6B7280), fontSize = 11.sp, maxLines = 4,
-                    textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.Center).padding(8.dp))
             }
             if (item.rating > 0) {
                 Row(Modifier.align(Alignment.TopEnd).padding(5.dp)
@@ -257,7 +253,8 @@ private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
 /** Detail page: artwork, the numbers in one row, and the play button. */
 @Composable
 fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: () -> Unit,
-                 siblings: List<MediaItem> = emptyList(), onOpen: (MediaItem) -> Unit = {}) {
+                 siblings: List<MediaItem> = emptyList(), more: List<MediaItem> = emptyList(),
+                 onOpen: (MediaItem) -> Unit = {}) {
     var img by remember(item.poster) { mutableStateOf(Posters.cached(item.poster)) }
     LaunchedEffect(item.poster) { if (img == null && item.poster.isNotEmpty()) img = Posters.load(item.poster) }
     Column(Modifier.fillMaxSize().background(Color(0xFF05070A))) {
@@ -354,6 +351,13 @@ fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: (
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             items(siblings) { s -> SmallPoster(s) { onOpen(s) } }
                         }
+                        if (more.isNotEmpty()) {
+                            Spacer(Modifier.height(16.dp))
+                            SectionTitle("من نفس السنة")
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                items(more) { s -> SmallPoster(s) { onOpen(s) } }
+                            }
+                        }
                         Spacer(Modifier.height(8.dp))
                     }
                 }
@@ -372,8 +376,6 @@ private fun SmallPoster(item: MediaItem, onClick: () -> Unit) {
             val b = img
             if (b != null) Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
                 contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Text(item.title, color = MUTED, fontSize = 9.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).padding(6.dp))
         }
         Spacer(Modifier.height(5.dp))
         Text(item.title, color = Color(0xFFCBD5E1), fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
