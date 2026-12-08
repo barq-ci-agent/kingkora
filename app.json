@@ -1,12 +1,12 @@
 {
  "schema": 2,
- "updatedAt": "2026-12-08T23:11:58.000Z",
+ "updatedAt": "2026-12-08T23:23:28.000Z",
  "app": {
-  "versionCode": 49,
-  "versionName": "3.3.20",
-  "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.20/kingkora-49.apk",
-  "tvUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.20/kingkora-tv-49.apk",
-  "tvVersionCode": 49,
+  "versionCode": 53,
+  "versionName": "3.3.24",
+  "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.24/kingkora-53.apk",
+  "tvUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.24/kingkora-tv-53.apk",
+  "tvVersionCode": 53,
   "size": "4.3 ميجا",
   "forceUpdate": false,
   "changelog": ""
