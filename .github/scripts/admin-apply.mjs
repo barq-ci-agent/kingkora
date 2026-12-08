@@ -22,6 +22,29 @@ let applied = 0;
 for (const e of events) {
   let p;
   try { p = JSON.parse(e.message); } catch { continue; }
+  if (p.action === 'banner' && e.attachment && e.attachment.url) {
+    const img = await fetch(e.attachment.url);
+    const buf = Buffer.from(await img.arrayBuffer());
+    fs.mkdirSync('assets/banners', { recursive: true });
+    const ext = /png/i.test(e.attachment.type || '') ? '.png' : '.jpg';
+    const rel = 'assets/banners/banner' + ext;
+    fs.writeFileSync(rel, buf);
+    media.banner = {
+      image: 'https://kingkora-app.pages.dev/' + rel,
+      link: p.link || '',
+      enabled: p.enabled !== false,
+      at: new Date().toISOString()
+    };
+    log.push({ at: new Date().toISOString(), action: 'banner', kind: 'banner', title: p.link || rel, id: 'banner', msg: e.id });
+    applied++;
+    continue;
+  }
+  if (p.action === 'ads' && p.ads) {
+    media.ads = { enabled: p.ads.enabled !== false, banner: p.ads.banner !== false, interstitial: p.ads.interstitial !== false };
+    log.push({ at: new Date().toISOString(), action: 'ads', kind: 'ads', title: JSON.stringify(media.ads), id: 'ads', msg: e.id });
+    applied++;
+    continue;
+  }
   if (p.action === 'sections' && Array.isArray(p.sections)) {
     media.sections = p.sections.filter(x => x && x.key).map(x => ({ key: String(x.key), label: String(x.label || x.key), kind: x.kind === 'series' ? 'series' : 'movies' }));
     log.push({ at: new Date().toISOString(), action: 'sections', kind: 'sections', title: media.sections.map(x => x.label).join(' · '), id: 'sections', msg: e.id });
@@ -34,7 +57,7 @@ for (const e of events) {
   if (p.action === 'delete') {
     const i = list.findIndex(x => x && x.id === p.id);
     if (i >= 0) {
-      log.push({ at: new Date().toISOString(), action: 'delete', kind, title: list[i].title, id: p.id, msg: e.id });
+      log.push({ at: new Date().toISOString(), action: p.note ? 'delete (' + p.note + ')' : 'delete', kind, title: list[i].title, id: p.id, msg: e.id });
       list.splice(i, 1);
       applied++;
     } else {

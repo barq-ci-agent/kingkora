@@ -32,8 +32,8 @@ jobs:
           end=$((SECONDS+560))
           while [ $SECONDS -lt $end ]; do
             node .adminsrc/.github/scripts/admin-apply.mjs || true
-            if ! git diff --quiet media.json admin-log.json; then
-              git add media.json admin-log.json
+            if ! git diff --quiet media.json admin-log.json assets/banners 2>/dev/null; then
+              git add media.json admin-log.json assets/banners
               git commit -m "admin: publish queued edits"
               git pull --rebase -q origin gh-pages || true
               git push origin HEAD:gh-pages
