@@ -26,6 +26,15 @@ PYX
 ensure(){ adb shell dumpsys activity activities 2>/dev/null | grep -q "com.kingkora.app" || { adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 1; }; }
 tapt(){ ensure; dump; xy=$(find_xy "$1"); if [ -n "$xy" ]; then adb shell input tap $xy; sleep 2; else echo "tapt: '$1' not found" >> shots-ui/tap-misses.txt; fi }
 
+gototab(){ # tab id, verified by the screen title carrying the same word as the tab label
+  case "$1" in movies) L="أفلام";; series) L="مسلسلات";; channels) L="قنوات";; esac
+  for i in 1 2 3 4; do
+    tabtap "$1"; sleep 3; dump
+    n=$(grep -o "text=\"$L\"" /tmp/u.xml 2>/dev/null | wc -l)
+    if [ "$n" -ge 2 ]; then echo "tab $1 ok"; return 0; fi
+  done
+  echo "tab $1 failed" >> shots-ui/tap-misses.txt
+}
 tabtap(){ # 1 home, 2 movies, 3 series, 4 channels, 5 more - fixed spots on the floating bar
   ensure
   case "$1" in home) X=972;; movies) X=756;; series) X=540;; channels) X=324;; more) X=108;; esac
@@ -49,7 +58,7 @@ tapt "المباراة القادمة"; sleep 2; shot 02-fixture-dialog; adb she
 adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
 (adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
-tabtap movies; sleep 4; shot 14-movies
+gototab movies; sleep 4; shot 14-movies
 # first poster -> detail page -> play -> player, then back twice
 tapt "The Great Gabbo"; sleep 3; shot 14d-detail
 tapt "اتفرج"; sleep 9; shot 14e-player
@@ -57,11 +66,11 @@ adb shell input keyevent 4; sleep 2; shot 14f-detail-back
 adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 14c-movies-end
-tapt "مسلسلات"; sleep 4; shot 15-series
+gototab series; sleep 4; shot 15-series
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 15b-series-end
-tapt "قنوات"; sleep 4; shot 16-channels
+gototab channels; sleep 4; shot 16-channels
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 16b-channels-end
-tapt "الرئيسية"; sleep 3; shot 12-home-again
+tabtap home; sleep 3; shot 12-home-again
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 12b-home-end
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1500 120; done; sleep 2
 tapt "الجدول كامل"; sleep 4; shot 06-table
