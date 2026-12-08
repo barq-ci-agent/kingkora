@@ -314,6 +314,21 @@ $('save').onclick = async () => {
   if (dup) { say('saveMsg', 'موجود بالفعل — مش هيتضاف تاني. تقدر تفتحه وتعدّله من فوق.', false); return; }
   const players = $('fPlayers').value.split('\n').map(s => s.trim()).filter(Boolean);
   const isYT = u => /youtube\.com|youtu\.be/.test(u);
+  // قبل الحفظ: نتأكد إن اللينك ملف فيديو فعلاً مش صفحة، ونقول لمحمد الحقيقة بدل ما التطبيق يفشل.
+  const firstSrc = players.find(u => !isYT(u));
+  if (firstSrc && !window.__srcChecked) {
+    say('saveMsg', 'بنتأكد من اللينك...', true);
+    let info = null;
+    try { info = await (await fetch('/api/check?url=' + encodeURIComponent(firstSrc))).json(); } catch (e) {}
+    window.__srcChecked = true;
+    if (info && !info.ok) {
+      say('saveMsg', 'اللينك ده مش ملف فيديو مباشر — ' + (info.label || '') + '. ' + (info.hint || '') +
+        (info.found ? ' | تقدر تحط اللينك ده مكانه: ' + info.found : '') +
+        ' — اضغط «احفظ» تاني لو عايز تكمّل زي ما هو، وهيشتغل بمشغل الويب جوه التطبيق.', false);
+      return;
+    }
+  }
+  window.__srcChecked = false;
   const epSrc = current && current.episodes && current.episodes.length ? current.episodes : [];
   const item = {
     id: (current && current.m && current.m.id) || slug(title),
@@ -341,6 +356,7 @@ $('save').onclick = async () => {
   try {
     await queue({ action: 'upsert', kind, item });
     pendingIds.add(item.id);
+    window.__srcChecked = false;
     say('saveMsg', 'اتحفظ ✓ هيظهر في التطبيق على طول، والـworkflow بيثبته في الملف خلال دقايق', true);
     $('preview').classList.add('hide');
     current = null;
