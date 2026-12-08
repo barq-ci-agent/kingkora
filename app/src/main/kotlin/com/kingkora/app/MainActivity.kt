@@ -950,6 +950,9 @@ fun AppRoot(act: MainActivity) {
     var prayerNext by remember { mutableStateOf(Prayer.next(ctx)) }
     var openTeam by remember { mutableStateOf<String?>(null) }
     var newsOpen by remember { mutableStateOf(false) }
+    var detail by remember { mutableStateOf<MediaItem?>(null) }
+    var playing by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var webPlay by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     LaunchedEffect(reload, RELOAD, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
@@ -991,6 +994,9 @@ fun AppRoot(act: MainActivity) {
 
     BackHandler(enabled = true) {
         when {
+            playing != null -> playing = null
+            webPlay != null -> webPlay = null
+            detail != null -> detail = null
             newsOpen -> newsOpen = false
             openFx != null -> openFx = null
             openRs != null -> openRs = null
@@ -1043,12 +1049,9 @@ fun AppRoot(act: MainActivity) {
                         "matches" -> MatchesScreen(ball, now, { openFx = it }, { openRs = it }) { reload++ }
                         "table" -> TableScreen(ball) { openTeam = it }
                         "prayer" -> PrayerScreen(act, now)
-                        "movies" -> MediaScreen("الأفلام", "أفلام ملكية عامة ومرخّصة، بتتفتح من مصدرها",
-                            remote.media.movies, "بنحضّر أول دفعة أفلام ملكية عامة من أرشيف الإنترنت. هتنزل هنا أول ما تجهز.") { openUrl(act, it) }
-                        "series" -> MediaScreen("المسلسلات", "مسلسلات ملكية عامة، بتتفتح من مصدرها",
-                            remote.media.series, "بنحضّر أول دفعة مسلسلات ملكية عامة. هتنزل هنا أول ما تجهز.") { openUrl(act, it) }
-                        "channels" -> MediaScreen("القنوات", "قنوات مفتوحة رسمية، بتتفتح من مصدرها",
-                            remote.media.channels, "بنحضّر قائمة القنوات المفتوحة الرسمية. هتنزل هنا أول ما تجهز.") { openUrl(act, it) }
+                        "movies", "series", "channels" -> CatalogScreen(t, remote.media, { mi ->
+                            if (mi.yt.isNotEmpty()) webPlay = mi.yt to mi.title else detail = mi
+                        }) { tab = it }
                         else -> MoreScreen(act, remote, now) { newsOpen = true }
                     }
                 }
@@ -1100,6 +1103,16 @@ fun AppRoot(act: MainActivity) {
     }
 
     if (newsOpen) NewsScreen(remote.news) { newsOpen = false }
+
+    // Detail page, then the player. The ad gate runs on the play tap and never blocks: if no ad
+    // answers within a few seconds the stream starts anyway.
+    detail?.let { d ->
+        DetailScreen(d, onPlay = { mi, url ->
+            if (url.isNotEmpty()) Ads.beforeContent(act) { playing = url to mi.title }
+        }, onBack = { detail = null })
+    }
+    playing?.let { (url, title) -> PlayerScreen(url, title) { playing = null } }
+    webPlay?.let { (url, title) -> WebPlayerScreen(url, title) { webPlay = null } }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
         SplashScreen()

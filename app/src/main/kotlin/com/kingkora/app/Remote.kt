@@ -11,8 +11,39 @@ val MEDIA_URL = Obf.s("aHR0cHM6Ly9raW5na29yYS1hcHAucGFnZXMuZGV2L21lZGlhLmpzb24="
 
 data class NewsItem(val title: String, val body: String)
 
-/** One row in the movies, series or channels sections. The link always goes to the source, never a copy. */
-data class MediaItem(val title: String, val sub: String, val url: String)
+/**
+ * One row in the movies, series or channels sections.
+ *
+ * media.json v2 adds the artwork and the numbers the new grid needs (year, genres, rating,
+ * minutes, poster). Every one of them is optional: a v1 row with only title/sub/url still shows,
+ * and a broken file leaves the sections empty instead of crashing.
+ */
+data class MediaItem(
+    val title: String,
+    val sub: String = "",
+    val url: String = "",
+    val id: String = "",
+    val year: Int = 0,
+    val genres: List<String> = emptyList(),
+    val rating: Double = 0.0,
+    val minutes: Int = 0,
+    val poster: String = "",
+    val src: String = "",
+    val yt: String = "",
+    val episodes: List<MediaItem> = emptyList()
+) {
+    /** "1925 · 94 دقيقة · رعب" - only the parts we actually know. */
+    fun meta(): String {
+        val parts = ArrayList<String>()
+        if (year > 0) parts.add(year.toString())
+        if (minutes > 0) parts.add("$minutes دقيقة")
+        genres.firstOrNull()?.let { parts.add(it) }
+        if (parts.isEmpty()) return sub
+        return parts.joinToString(" · ")
+    }
+
+    val source: String get() = src.ifEmpty { "أرشيف الإنترنت" }
+}
 
 data class Media(
     val movies: List<MediaItem> = emptyList(),
@@ -148,7 +179,26 @@ fun loadMedia(): Media = try {
             val o = a.optJSONObject(i) ?: continue
             val t = o.optString("title", "").trim()
             val u = o.optString("url", "").trim()
-            if (t.isNotEmpty() && u.isNotEmpty()) out.add(MediaItem(t, o.optString("sub", "").trim(), u))
+            val eps = ArrayList<MediaItem>()
+            o.optJSONArray("episodes")?.let { ea ->
+                for (k in 0 until ea.length()) {
+                    val e = ea.optJSONObject(k) ?: continue
+                    val eu = e.optString("url", "").trim()
+                    if (eu.isEmpty()) continue
+                    eps.add(MediaItem(e.optString("t", "حلقة").trim(), "", eu, minutes = e.optInt("min", 0)))
+                }
+            }
+            if (t.isEmpty() || (u.isEmpty() && eps.isEmpty())) continue
+            val g = ArrayList<String>()
+            o.optJSONArray("genres")?.let { ga -> for (k in 0 until ga.length()) g.add(ga.optString(k, "").trim()) }
+            out.add(MediaItem(
+                title = t, sub = o.optString("sub", "").trim(), url = u,
+                id = o.optString("id", "").trim(), year = o.optInt("year", 0),
+                genres = g.filter { it.isNotEmpty() },
+                rating = o.optDouble("rating", 0.0).let { if (it.isNaN()) 0.0 else it },
+                minutes = o.optInt("minutes", 0), poster = o.optString("poster", "").trim(),
+                src = o.optString("src", "").trim(), yt = o.optString("yt", "").trim(), episodes = eps
+            ))
         }
         return out
     }

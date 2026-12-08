@@ -1,0 +1,403 @@
+package com.kingkora.app
+
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem as M3Item
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val DARK = Color(0xFF0B0E13)
+private val CARD = Color(0xFF151A23)
+private val GOLD = Color(0xFFE2BE60)
+
+/** Small memory cache for posters: the grid re-uses the same 150 images while scrolling. */
+object Posters {
+    private val cache = object : android.util.LruCache<String, Bitmap>(60) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
+    }
+    fun cached(url: String): Bitmap? = cache.get(url)
+    suspend fun load(url: String): Bitmap? = withContext(Dispatchers.IO) {
+        cached(url)?.let { return@withContext it }
+        try {
+            val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 8000
+            c.readTimeout = 12000
+            c.setRequestProperty("User-Agent", "KingKora/3.2 (Android)")
+            c.inputStream.use { s ->
+                val opts = BitmapFactory.Options()
+                opts.inSampleSize = 1
+                BitmapFactory.decodeStream(s, null, opts)?.also { cache.put(url, it) }
+            }
+        } catch (e: Throwable) { null }
+    }
+}
+
+/** One poster tile: the artwork, an optional rating badge, and the title underneath. */
+@Composable
+fun PosterCard(item: MediaItem, onOpen: (MediaItem) -> Unit, showSub: Boolean = true) {
+    val bmp = remember(item.poster) { Posters.cached(item.poster) }
+    var img by remember(item.poster) { mutableStateOf(bmp) }
+    LaunchedEffect(item.poster) {
+        if (img == null && item.poster.isNotEmpty()) img = Posters.load(item.poster)
+    }
+    Column(Modifier.clickable { onOpen(item) }) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF232A36), Color(0xFF10141B))))
+                .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(12.dp))
+        ) {
+            val b = img
+            if (b != null) {
+                Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(item.title, color = Color(0xFF6B7280), fontSize = 11.sp, maxLines = 4,
+                    textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(8.dp))
+            }
+            if (item.rating > 0) {
+                Row(Modifier.align(Alignment.TopEnd).padding(5.dp)
+                    .background(Color(0xE6F5C518), RoundedCornerShape(5.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("★", color = Color(0xFF111111), fontSize = 9.sp)
+                    Text(" ${String.format(java.util.Locale.US, "%.1f", item.rating)}", color = Color(0xFF111111),
+                        fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(item.title, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 13.sp)
+        if (showSub && item.meta().isNotEmpty()) {
+            Text(item.meta(), color = MUTED, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** A rounded pill used for the genre, year and sort bars. */
+@Composable
+fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
+    Box(Modifier.padding(end = 8.dp)
+        .clip(RoundedCornerShape(20.dp))
+        .background(if (on) ACC else Color(0xFF1B212B))
+        .border(1.dp, if (on) ACC else Color(0x14FFFFFF), RoundedCornerShape(20.dp))
+        .clickable { onClick() }
+        .padding(horizontal = 13.dp, vertical = 7.dp)) {
+        Text(text, color = if (on) Color(0xFF06120A) else Color(0xFFCBD5E1), fontSize = 12.sp,
+            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+    }
+}
+
+/** The top tab row: films, series, channels. */
+@Composable
+fun MediaTabs(kind: String, onPick: (String) -> Unit) {
+    val tabs = listOf("movies" to "أفلام", "series" to "مسلسلات", "channels" to "قنوات")
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center) {
+        tabs.forEach { (id, label) ->
+            val on = kind == id
+            Column(Modifier.weight(1f).clickable { onPick(id) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(label, color = if (on) Color.White else IOS_GRAY, fontSize = 15.sp,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.padding(vertical = 9.dp))
+                Box(Modifier.height(3.dp).width(if (on) 46.dp else 0.dp)
+                    .clip(RoundedCornerShape(2.dp)).background(if (on) ACC else Color.Transparent))
+            }
+        }
+    }
+}
+
+/** Films / series / channels: the same screen shape, driven by media.json. */
+@Composable
+fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPickTab: (String) -> Unit) {
+    var genre by remember(kind) { mutableStateOf("الكل") }
+    var year by remember(kind) { mutableStateOf(0) }
+    var sort by remember(kind) { mutableStateOf("الأحدث") }
+    val all = when (kind) { "series" -> media.series; "channels" -> media.channels; else -> media.movies }
+    val genres = remember(all) { all.flatMap { it.genres }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } }
+    val years = remember(all) { all.map { it.year }.filter { it > 0 }.distinct().sortedDescending() }
+    val shown = remember(all, genre, year, sort) {
+        all.filter { (genre == "الكل" || it.genres.contains(genre)) && (year == 0 || it.year == year) }
+            .let { if (sort == "تقييم عالي") it.sortedByDescending { m -> m.rating } else it.sortedByDescending { m -> m.year } }
+    }
+    val featured = remember(all) { all.filter { it.rating > 0 }.sortedByDescending { it.rating }.take(12) }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("جدول المحتويات", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text("${shown.size} عنوان", color = MUTED, fontSize = 11.sp)
+        }
+        MediaTabs(kind, onPickTab)
+        if (all.isEmpty()) {
+            Box(Modifier.fillMaxWidth().padding(24.dp)) {
+                Text("القسم لسه فاضي. أول ما ينزل محتوى هيظهر هنا.", color = MUTED, fontSize = 13.sp, textAlign = TextAlign.Center)
+            }
+            return@Column
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 172.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            if (kind != "channels" && genre == "الكل" && year == 0) {
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(3) }) {
+                    Column {
+                        if (featured.isNotEmpty()) {
+                            SectionTitle("موجود لك")
+                            LazyRow(contentPadding = PaddingValues(vertical = 2.dp)) {
+                                items(featured, key = { it.id.ifEmpty { it.title } }) { m ->
+                                    Box(Modifier.width(104.dp).padding(end = 9.dp)) { PosterCard(m, onOpen, showSub = false) }
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
+                }
+            }
+            if (kind != "channels") {
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(3) }) {
+                    Column {
+                        if (genres.isNotEmpty()) {
+                            LazyRow(contentPadding = PaddingValues(bottom = 7.dp)) {
+                                item { Chip("الكل", genre == "الكل") { genre = "الكل" } }
+                                items(genres) { g -> Chip(g, genre == g) { genre = g } }
+                            }
+                        }
+                        if (years.isNotEmpty()) {
+                            LazyRow(contentPadding = PaddingValues(bottom = 7.dp)) {
+                                item { Chip("السنة", year == 0) { year = 0 } }
+                                items(years) { y -> Chip(y.toString(), year == y) { year = y } }
+                            }
+                        }
+                        Row(Modifier.padding(bottom = 4.dp)) {
+                            listOf("الأحدث", "تقييم عالي").forEach { s -> Chip(s, sort == s) { sort = s } }
+                        }
+                    }
+                }
+            }
+            if (shown.isEmpty()) {
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(3) }) {
+                    Text("مفيش نتايج بالفلتر ده.", color = MUTED, fontSize = 12.sp,
+                        modifier = Modifier.padding(vertical = 24.dp).fillMaxWidth(), textAlign = TextAlign.Center)
+                }
+            }
+            items(shown, key = { it.id.ifEmpty { it.title } }) { m ->
+                if (kind == "channels") ChannelTile(m, onOpen) else PosterCard(m, onOpen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(t: String) {
+    Text(t, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 7.dp))
+}
+
+/** Channels are 16:9 tiles: the name on a dark card, no poster art needed. */
+@Composable
+private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
+    Column(Modifier.clickable { onOpen(m) }) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF1D2530), Color(0xFF0E1218))))
+            .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Text(m.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(6.dp))
+            Box(Modifier.align(Alignment.BottomStart).padding(5.dp)
+                .background(Color(0xCC22C55E), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp)) {
+                Text("مباشر", color = Color(0xFF06120A), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(m.title, color = Color.White, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(m.sub, color = MUTED, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Detail page: artwork, the numbers in one row, and the play button. */
+@Composable
+fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: () -> Unit) {
+    var img by remember(item.poster) { mutableStateOf(Posters.cached(item.poster)) }
+    LaunchedEffect(item.poster) { if (img == null && item.poster.isNotEmpty()) img = Posters.load(item.poster) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("رجوع", color = ACC, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable { onBack() }.padding(6.dp))
+            Spacer(Modifier.weight(1f))
+            Text(item.title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(3f, fill = false))
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(1),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 172.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            item {
+                Row {
+                    Box(Modifier.width(128.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF171D26))) {
+                        val b = img
+                        if (b != null) Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
+                            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        else Text(item.title, color = MUTED, fontSize = 10.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.align(Alignment.Center).padding(8.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(item.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 3)
+                        Spacer(Modifier.height(6.dp))
+                        Text(item.meta(), color = MUTED, fontSize = 12.sp)
+                        if (item.rating > 0) {
+                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.background(Color(0xFFF5C518), RoundedCornerShape(5.dp))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)) {
+                                    Text("★ " + String.format(java.util.Locale.US, "%.1f", item.rating),
+                                        color = Color(0xFF111111), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                Text("تقييم IMDb", color = MUTED, fontSize = 10.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row { item.genres.take(3).forEach { g ->
+                            Box(Modifier.padding(end = 5.dp).background(Color(0xFF1B212B), RoundedCornerShape(6.dp))
+                                .padding(horizontal = 7.dp, vertical = 3.dp)) {
+                                Text(g, color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                            }
+                        } }
+                    }
+                }
+            }
+            item {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ACC)
+                    .clickable { onPlay(item, item.episodes.firstOrNull()?.url ?: item.url) }
+                    .padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+                    Text(if (item.episodes.isNotEmpty()) "شغّل" else "اتفرج", color = Color(0xFF06120A),
+                        fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (item.episodes.size > 1) {
+                item { SectionTitle("الحلقات") }
+                items(item.episodes.size) { i ->
+                    val ep = item.episodes[i]
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CARD)
+                        .clickable { onPlay(item, ep.url) }.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(ep.title, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            if (ep.minutes > 0) Text("${ep.minutes} د", color = MUTED, fontSize = 11.sp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("▶", color = ACC, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+            item {
+                Spacer(Modifier.height(6.dp))
+                Text("المصدر: ${item.source} · ملكية عامة", color = MUTED, fontSize = 11.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("المشاهدة بث مباشر من المصدر جوّه التطبيق، مفيش تحميل ولا تخزين.", color = Color(0xFF5B6577), fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+/** The player. Streams only: nothing is downloaded or kept on the device. */
+@SuppressLint("UnsafeOptInUsageError")
+@Composable
+fun PlayerScreen(url: String, title: String, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    var err by remember(url) { mutableStateOf<String?>(null) }
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("✕", color = Color.White, fontSize = 18.sp, modifier = Modifier.clickable { onBack() }.padding(6.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f))
+        }
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black), contentAlignment = Alignment.Center) {
+            AndroidView(factory = { c ->
+                PlayerView(c).apply {
+                    useController = true
+                    setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                    val p = ExoPlayer.Builder(c).build()
+                    player = p
+                    p.addListener(object : androidx.media3.common.Player.Listener {
+                        override fun onPlayerError(e: androidx.media3.common.PlaybackException) { err = "تعذر التشغيل: " + (e.errorCodeName) }
+                    })
+                    p.setMediaItem(M3Item.fromUri(Uri.parse(url)))
+                    p.prepare()
+                    p.playWhenReady = true
+                }
+            }, modifier = Modifier.fillMaxSize(), onRelease = { v -> v.player?.release() })
+        }
+        val e = err
+        if (e != null) {
+            Text(e, color = Color(0xFFFF8A80), fontSize = 12.sp, modifier = Modifier.padding(14.dp))
+            Text("جرّب تشغيله تاني، أو اختار عنوان تاني من القايمة.", color = MUTED, fontSize = 11.sp,
+                modifier = Modifier.padding(horizontal = 14.dp))
+        }
+        Text("بث مباشر من أرشيف الإنترنت جوّه التطبيق. مفيش تحميل.", color = Color(0xFF5B6577), fontSize = 10.sp,
+            modifier = Modifier.padding(14.dp))
+    }
+}
+
+/** YouTube-only channels: the official player runs inside the app, never in an outside browser. */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun WebPlayerScreen(url: String, title: String, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("✕", color = Color.White, fontSize = 18.sp, modifier = Modifier.clickable { onBack() }.padding(6.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        AndroidView(factory = { c ->
+            WebView(c).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = false
+                webViewClient = WebViewClient()
+                loadUrl(url)
+            }
+        }, modifier = Modifier.fillMaxWidth().weight(1f))
+    }
+}
