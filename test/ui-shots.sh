@@ -64,6 +64,13 @@ gototab movies; sleep 4; shot 14-movies
 tapt "بحث"; sleep 3; shot 14s-search-open
 adb shell input text "great"; sleep 4; shot 14s-search-results
 adb shell input keyevent 4; sleep 2; shot 14s-search-closed
+# the reported failure: a saved source that is an embed page, not a video file.
+# The player must hand it to the web player instead of parking on an error card.
+gototab movies; sleep 3
+tapt "زينهم"; sleep 3; shot 14w-zinem-detail
+tapt "اتفرج"; sleep 22; shot 14w-zinem-player-a
+sleep 10; shot 14w-zinem-player-b
+adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
 # first poster -> detail page -> play -> player, then back twice
 tapt "The Great Gabbo"; sleep 3; shot 14d-detail
 tapt "اتفرج"; sleep 9; shot 14e-player
