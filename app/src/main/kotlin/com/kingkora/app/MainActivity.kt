@@ -984,6 +984,8 @@ fun AppRoot(act: MainActivity) {
     DisposableEffect(Unit) { onDispose { runCatching { exo.release() } } }
     var ytPlay by remember { mutableStateOf<MediaItem?>(null) }
     var bannerUrl by remember { mutableStateOf("") }
+    // A web page source (embed host, watch page) opens in the web player, never in the ExoPlayer.
+    var webPlay by remember { mutableStateOf<Pair<String, String>?>(null) }
     // Test hook: `adb shell am start ... --es ytTest <videoId>` opens the YouTube player directly, so
     // the player can be checked on the emulator without putting a YouTube row in the public catalog.
     LaunchedEffect(Unit) {
@@ -1143,7 +1145,10 @@ fun AppRoot(act: MainActivity) {
         DetailScreen(d, onPlay = { mi, url ->
             // YouTube titles keep YouTube's own player: no ad gate of ours runs on them.
             if (mi.yt.isNotEmpty()) ytPlay = mi
-            else if (url.isNotEmpty()) Ads.beforeContent(act) { playing = url to mi.title }
+            else if (url.isNotEmpty()) {
+                if (isDirectMedia(url)) Ads.beforeContent(act) { playing = url to mi.title }
+                else webPlay = url to mi.title
+            }
         }, onBack = { detail = null },
             siblings = (remote.media.movies + remote.media.series)
                 .filter { it.id != d.id && it.genres.any { g -> d.genres.contains(g) } }.take(12),
@@ -1153,13 +1158,15 @@ fun AppRoot(act: MainActivity) {
     }
     playing?.let { (url, title) ->
         PlayerScreen(url, title, shared = exo, onBack = { playing = null },
-            onMinimize = { mini = url to title; playing = null })
+            onMinimize = { mini = url to title; playing = null },
+            onFallback = { u -> webPlay = u to title; playing = null })
     }
     mini?.let { (url, title) ->
         MiniPlayer(title, exo, onExpand = { playing = url to title; mini = null },
             onClose = { mini = null; runCatching { exo.pause() } })
     }
     if (bannerUrl.isNotEmpty()) WebPlayerScreen("", "إعلان", { bannerUrl = "" }, directUrl = bannerUrl)
+    webPlay?.let { (u, t) -> WebPlayerScreen("", t, onBack = { webPlay = null }, directUrl = u) }
     ytPlay?.let { m -> WebPlayerScreen(m.yt, m.title, onBack = { ytPlay = null }) }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {

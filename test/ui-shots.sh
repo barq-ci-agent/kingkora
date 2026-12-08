@@ -60,6 +60,10 @@ adb shell input swipe 540 1600 540 800 350; sleep 2; shot 03-home-scrolled
 adb shell input swipe 540 800 540 1800 300; sleep 1
 (adb shell input swipe 540 600 540 1500 2600 >/dev/null 2>&1 &) ; sleep 1.4; shot 13-pull-refresh; sleep 3; shot 13b-after-refresh; sleep 3
 gototab movies; sleep 4; shot 14-movies
+# search: open the catalog search from the header, type a Latin query, shoot results
+tapt "بحث"; sleep 3; shot 14s-search-open
+adb shell input text "great"; sleep 4; shot 14s-search-results
+adb shell input keyevent 4; sleep 2; shot 14s-search-closed
 # first poster -> detail page -> play -> player, then back twice
 tapt "The Great Gabbo"; sleep 3; shot 14d-detail
 tapt "اتفرج"; sleep 9; shot 14e-player

@@ -413,16 +413,26 @@ private fun SmallPoster(item: MediaItem, onClick: () -> Unit) {
 @SuppressLint("UnsafeOptInUsageError")
 @Composable
 fun PlayerScreen(url: String, title: String, onBack: () -> Unit,
-                 shared: ExoPlayer? = null, onMinimize: (() -> Unit)? = null) {
+                 shared: ExoPlayer? = null, onMinimize: (() -> Unit)? = null,
+                 onFallback: ((String) -> Unit)? = null) {
     val ctx = LocalContext.current
     var err by remember(url) { mutableStateOf<String?>(null) }
+    // A link the player cannot parse is usually a web page, not a file: hand it to the web
+    // player instead of parking the viewer on an error card.
+    var fell by remember(url) { mutableStateOf(false) }
     // One player survives shrinking into the little window, so the stream keeps running.
     val own = remember(shared) { if (shared == null) ExoPlayer.Builder(ctx).build() else null }
     val p = shared ?: own!!
     DisposableEffect(p) {
         val l = object : androidx.media3.common.Player.Listener {
             override fun onPlayerError(e: androidx.media3.common.PlaybackException) {
-                err = "تعذر التشغيل: " + (e.errorCodeName)
+                if (onFallback != null && !fell) {
+                    fell = true
+                    runCatching { p.stop() }
+                    onFallback(url)
+                } else {
+                    err = "تعذر التشغيل: " + (e.errorCodeName)
+                }
             }
         }
         p.addListener(l)
@@ -718,4 +728,12 @@ fun PromoBanner(onOpen: (String) -> Unit) {
             Box(Modifier.fillMaxWidth().height(88.dp))
         }
     }
+}
+
+/** True when the link itself is a media file the ExoPlayer can open; anything else is a web page. */
+fun isDirectMedia(u: String): Boolean {
+    val s = u.lowercase().substringBefore('?').substringBefore('#')
+    if (s.endsWith(".mp4") || s.endsWith(".m4v") || s.endsWith(".mkv") || s.endsWith(".webm") ||
+        s.endsWith(".mov") || s.endsWith(".ts") || s.endsWith(".m3u8") || s.endsWith(".mpd")) return true
+    return s.contains("googlevideo.com")
 }
