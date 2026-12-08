@@ -1,8 +1,8 @@
 {
  "app": {
-  "version": "3.3.11",
-  "versionCode": 40,
-  "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.11/kingkora-40.apk",
+  "version": "3.3.12",
+  "versionCode": 41,
+  "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.12/kingkora-41.apk",
   "size": "5.7 ميجا",
   "updated": "2026-12-08"
  },
@@ -12,10 +12,10 @@
    "name": "أندرويد",
    "sub": "موبايل وتابلت",
    "icon": "🤖",
-   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.11/kingkora-40.apk",
-   "version": "3.3.11",
+   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.12/kingkora-41.apk",
+   "version": "3.3.12",
    "size": "5.7 ميجا",
-   "code": 40,
+   "code": 41,
    "enabled": true,
    "updated": "2026-12-08"
   },
