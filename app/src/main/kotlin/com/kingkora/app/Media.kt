@@ -243,10 +243,10 @@ private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
             .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Text(m.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 22.dp))
-            Box(Modifier.align(Alignment.BottomStart).padding(5.dp)
-                .background(Color(0xCC22C55E), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp)) {
-                Text("مباشر", color = Color(0xFF06120A), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 36.dp))
+            Box(Modifier.align(Alignment.BottomStart).padding(6.dp)
+                .background(Color(0xCC22C55E), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 1.dp)) {
+                Text("مباشر", color = Color(0xFF06120A), fontSize = 7.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(3.dp))
