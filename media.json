@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-08",
- "version": 10,
+ "version": 11,
  "movies": [
   {
    "id": "مسلسل_زينهم_الحلقة_1_الاولى",
@@ -2373,6 +2373,43 @@
    "yt": "",
    "cat": "live",
    "poster": ""
+  }
+ ],
+ "sections": [
+  {
+   "key": "masri",
+   "label": "مصري",
+   "kind": "movies"
+  },
+  {
+   "key": "arabi",
+   "label": "عربي",
+   "kind": "movies"
+  },
+  {
+   "key": "classic",
+   "label": "كلاسيكي وأفلام زمان",
+   "kind": "movies"
+  },
+  {
+   "key": "doc",
+   "label": "وثائقي",
+   "kind": "movies"
+  },
+  {
+   "key": "world",
+   "label": "أفلام عالمية",
+   "kind": "movies"
+  },
+  {
+   "key": "theater",
+   "label": "مسرحيات",
+   "kind": "series"
+  },
+  {
+   "key": "seriesclassic",
+   "label": "مسلسلات كلاسيكية",
+   "kind": "series"
   }
  ]
 }
