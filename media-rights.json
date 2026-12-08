@@ -2212,5 +2212,126 @@
    ],
    "poster": "TheSonOfTarzan.jpg"
   }
+ ],
+ "channels": [
+  {
+   "id": "qatar1",
+   "title": "قطر 1",
+   "host": "live.kwikmotion.com",
+   "url": "https://live.kwikmotion.com/qtv1live/qtv1.smil/playlist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "qatar_quran",
+   "title": "قطر القرآن الكريم",
+   "host": "qatartv.akamaized.net",
+   "url": "https://qatartv.akamaized.net/hls/live/20000612/qtvquran/master.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "rayyan",
+   "title": "الريان",
+   "host": "alrayyancdn.vidgyor.com",
+   "url": "https://alrayyancdn.vidgyor.com/pub-noalrayy3pwz0l/liveabr/playlist_dvr.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "ktv1",
+   "title": "كويت 1",
+   "host": "kwtktv1ta.cdn.mangomolo.com",
+   "url": "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "ktv_sport",
+   "title": "كويت سبورت",
+   "host": "kwtspta.cdn.mangomolo.com",
+   "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "ktv_ethraa",
+   "title": "كويت إثراء",
+   "host": "kwtethta.cdn.mangomolo.com",
+   "url": "https://kwtethta.cdn.mangomolo.com/eth/smil:eth.stream.smil/chunklist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "oman_cultural",
+   "title": "عمان الثقافية",
+   "host": "partwota.cdn.mgmlcdn.com",
+   "url": "https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "aljazeera",
+   "title": "الجزيرة",
+   "host": "live-hls-web-aja.getaj.net",
+   "url": "https://live-hls-web-aja.getaj.net/AJA/index.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "dwarabic",
+   "title": "DW عربية",
+   "host": "dwamdstream104.akamaized.net",
+   "url": "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "skynewsarabia",
+   "title": "سكاي نيوز عربية",
+   "host": "stream.skynewsarabia.com",
+   "url": "https://stream.skynewsarabia.com/hls/sna.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "alarabiya",
+   "title": "العربية",
+   "host": "live.alarabiya.net",
+   "url": "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "rtarabic",
+   "title": "RT عربية",
+   "host": "rt-arb.rttv.com",
+   "url": "https://rt-arb.rttv.com/live/rtarab/playlist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "france24",
+   "title": "فرانس 24 عربي",
+   "host": "static.france24.com",
+   "url": "https://static.france24.com/live/F24_AR_LO_HLS/live_web.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "ajm",
+   "title": "الجزيرة مباشر",
+   "host": "live-hls-web-ajm.getaj.net",
+   "url": "https://live-hls-web-ajm.getaj.net/AJM/index.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "trt_arabi",
+   "title": "TRT عربي",
+   "host": "tv-trtarabi.medya.trt.com.tr",
+   "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "alhadath",
+   "title": "الحدث",
+   "host": "av.alarabiya.net",
+   "url": "https://av.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  },
+  {
+   "id": "dw_en",
+   "title": "DW English",
+   "host": "dwamdstream102.akamaized.net",
+   "url": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",
+   "basis": "بث مباشر رسمي مجاني من القناة نفسها"
+  }
  ]
 }
