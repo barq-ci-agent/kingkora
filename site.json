@@ -1,10 +1,10 @@
 {
  "app": {
-  "version": "3.3.16",
-  "versionCode": 45,
-  "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.16/kingkora-45.apk",
-  "size": "5.7 ميجا",
-  "updated": "2026-12-08"
+  "version": "3.3.17",
+  "versionCode": 46,
+  "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.17/kingkora-46.apk",
+  "size": "5.8 ميجا",
+  "updated": "2026-12-09"
  },
  "platforms": [
   {
@@ -12,12 +12,12 @@
    "name": "أندرويد",
    "sub": "موبايل وتابلت",
    "icon": "🤖",
-   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.16/kingkora-45.apk",
-   "version": "3.3.16",
-   "size": "5.7 ميجا",
-   "code": 45,
+   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.17/kingkora-46.apk",
+   "version": "3.3.17",
+   "size": "5.8 ميجا",
+   "code": 46,
    "enabled": true,
-   "updated": "2026-12-08"
+   "updated": "2026-12-09"
   },
   {
    "id": "tv",
