@@ -2,679 +2,217 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>لوحة تحكم كينج كورة</title>
-<meta name="theme-color" content="#070a10">
-<link rel="icon" href="assets/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كينج — لوحة التحكم</title>
 <style>
-:root{--bg:#070a10;--card:#111a29;--card2:#0e1522;--line:rgba(148,163,184,.16);--txt:#f2f6fc;--muted:#93a1b5;--gold:#f5c445;--green:#22c55e;--green2:#16a34a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,-apple-system,Arial,sans-serif}
-body{min-height:100dvh}
-body::before{content:"";position:fixed;inset:-20% -10% auto -10%;height:60vh;z-index:0;pointer-events:none;
- background:radial-gradient(60% 60% at 50% 0%,rgba(34,197,94,.16),transparent 70%),radial-gradient(50% 50% at 88% 6%,rgba(245,196,69,.12),transparent 70%)}
-a{color:inherit}
-.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 14px 130px}
-#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
-#login[hidden],#app[hidden]{display:none !important}
-.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:22px;padding:20px}
-#login .card{width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-#login img{width:74px;height:74px;border-radius:22px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-#login h1{margin:0 0 4px;font-size:20px}
-#login p{margin:0 0 18px;color:var(--muted);font-size:13px}
-input,textarea,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#0a1220;color:var(--txt);font:inherit;font-size:15px;outline:none;transition:border-color .15s}
-input:focus,textarea:focus,select:focus{border-color:rgba(34,197,94,.55)}
-textarea{min-height:78px;resize:vertical}
-textarea.code{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left}
-button{font:inherit;cursor:pointer;border:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:16px;font-weight:800;font-size:15px;color:#04170c;background:linear-gradient(180deg,#3ee37a,var(--green2));box-shadow:0 12px 26px rgba(34,197,94,.28)}
-.btn:active{transform:translateY(1px)}
-.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;font-weight:600}
-.btn.small{padding:9px 14px;border-radius:12px;font-size:13px}
-#loginBtn{width:100%;margin-top:12px}
-.err{color:#fca5a5;font-size:13px;min-height:18px;margin-top:10px}
-header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 4px;background:rgba(7,10,16,.82);backdrop-filter:blur(14px)}
-header.top img{width:34px;height:34px;border-radius:11px}
-header.top b{font-size:15px}
-header.top .sp{flex:1}
-.pill{font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{white-space:nowrap;padding:10px 16px;border-radius:999px;background:rgba(17,26,41,.9);border:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:700}
-.tabs button.on{background:linear-gradient(180deg,#2ddc6d,#15a34a);color:#04170c;border-color:transparent;box-shadow:0 8px 20px rgba(34,197,94,.25)}
-section.tab{display:none}
-section.tab.on{display:block}
-.card+.card{margin-top:12px}
-.card h3{margin:0 0 4px;font-size:15px}
-.card .hint{color:var(--muted);font-size:12px;margin:0 0 14px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.switch{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1)}
-.switch:last-child{border-bottom:0}
-.switch span{font-size:14px}
-.sw{position:relative;width:50px;height:29px;flex:0 0 50px;border-radius:999px;background:#22304a;transition:background .18s}
-.sw::after{content:"";position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:#93a1b5;transition:.18s}
-.sw.on{background:rgba(34,197,94,.85)}
-.sw.on::after{right:24px;background:#04170c}
-.srcrow{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:rgba(10,18,32,.55)}
-.srcrow .two{display:grid;grid-template-columns:150px 1fr;gap:8px}
-.srcrow input,.srcrow select{padding:10px 12px;font-size:13.5px;border-radius:11px}
-.srcrow .g{display:grid;gap:8px}
-.it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.1);cursor:pointer}
-.it:last-child{border-bottom:0}
-.pl{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;background:rgba(10,18,32,.55)}
-.plh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.plh .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(245,196,69,.12)}
-.plh b{flex:1;font-size:14.5px}
-.chrow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.1)}
-.chrow:last-child{border-bottom:0}
-.chrow .idx{color:var(--muted);font-size:12px;padding-top:14px;text-align:center}
-.chrow .g{display:grid;gap:8px}
-.chrow .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.chrow input{padding:10px 12px;font-size:13.5px;border-radius:11px}
-.chrow .acts{display:flex;flex-direction:column;gap:6px}
-.iconbtn{width:34px;height:34px;border-radius:10px;background:rgba(148,163,184,.1);color:var(--muted);display:grid;place-items:center;font-size:14px}
-.iconbtn.del{color:#fca5a5;background:rgba(239,68,68,.12)}
-.savebar{position:fixed;right:0;left:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(9,14,22,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.savebar .st{flex:1;font-size:12.5px;color:var(--muted);min-height:18px}
-.savebar .st.ok{color:#bbf7d0}
-.savebar .st.bad{color:#fca5a5}
-.footlinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-@media(max-width:520px){.row2{grid-template-columns:1fr}.chrow .two{grid-template-columns:1fr}}
+  :root { --bg:#0b0f14; --card:#131a23; --line:#1f2a36; --txt:#eef2f6; --mut:#8b9aab; --acc:#22c55e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
+  h1 { font-size:17px; margin:0; }
+  .sp { flex:1; }
+  .wrap { padding:18px; max-width:1000px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:12px; color:var(--mut); margin:10px 0 4px; }
+  input, textarea, select { width:100%; background:#0e141b; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:14px; font-family:inherit; }
+  textarea { min-height:70px; resize:vertical; }
+  button { background:var(--acc); color:#06120a; border:0; border-radius:11px; padding:10px 16px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+  button.ghost { background:#1b2531; color:var(--txt); }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+  .row > div { flex:1; min-width:140px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:right; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--mut); font-weight:600; font-size:12px; }
+  img.p { width:38px; height:54px; object-fit:cover; border-radius:6px; background:#0e141b; }
+  .pill { font-size:11px; background:#1b2531; color:var(--mut); padding:2px 8px; border-radius:999px; }
+  .msg { font-size:13px; margin-top:10px; }
+  .ok { color:var(--acc); } .err { color:#f87171; }
+  .prev { display:flex; gap:14px; align-items:flex-start; }
+  .prev img { width:96px; border-radius:10px; }
+  .eps { font-size:12px; color:var(--mut); max-height:120px; overflow:auto; }
+  .hide { display:none; }
 </style>
 </head>
 <body>
+<header>
+  <h1>لوحة تحكم كينج</h1>
+  <span class="sp"></span>
+  <button class="ghost" id="logout" style="display:none">خروج</button>
+</header>
 
-<div id="login">
-  <div class="card">
-    <img src="assets/logo.png" alt="">
-    <h1>لوحة تحكم كينج كورة</h1>
-    <p>اكتب الباسورد عشان تدخل</p>
-    <input type="password" id="pw" placeholder="الباسورد" autocomplete="current-password">
-    <button class="btn" id="loginBtn">دخول</button>
-    <div class="err" id="loginErr"></div>
-    <p style="margin-top:18px">أو الصق لينك الدخول اللي اتبعتلك</p>
-    <input type="text" id="tokIn" placeholder="الصق اللينك هنا" autocomplete="off">
-    <button class="btn" id="tokBtn">دخول باللينك</button>
+<div class="wrap">
+  <div class="card" id="gate">
+    <div style="font-size:14px;font-weight:700">الدخول</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:6px">الصق توكن النشر مرة واحدة على الجهاز ده. بيتخزن في المتصفح بس، مش بيتبعت لحد.</div>
+    <label>توكن جيتهاب</label>
+    <input id="tok" type="password" placeholder="github_pat_...">
+    <div style="margin-top:12px"><button id="enter">دخول</button></div>
+    <div class="msg" id="gateMsg"></div>
   </div>
-</div>
 
-<div id="app" hidden>
-  <div class="wrap">
-    <header class="top">
-      <img src="assets/logo.png" alt="">
-      <b>لوحة التحكم</b>
-      <div class="sp"></div>
-      <span class="pill" id="verPill">—</span>
-      <button class="iconbtn" id="logoutBtn" title="خروج">⏏</button>
-    </header>
-
-    <div class="tabs" id="tabs">
-      <button data-tab="app" class="on">النسخ</button>
-      <button data-tab="matches">المباريات</button>
-      <button data-tab="channels">قنوات التطبيق</button>
-      <button data-tab="ads">الإعلانات</button>
-      <button data-tab="src">المصادر</button>
-      <button data-tab="site">الموقع</button>
+  <div id="app" class="hide">
+    <div class="card">
+      <div style="font-weight:700;font-size:14px">إضافة بلينك</div>
+      <div style="font-size:12px;color:var(--mut);margin-top:4px">حط لينك الفيلم أو المسلسل أو قائمة الحلقات، واضغط اسحب.</div>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:4"><input id="link" placeholder="https://www.youtube.com/watch?v=..."></div>
+        <div style="flex:0"><button id="pull">اسحب</button></div>
+      </div>
+      <div class="msg" id="pullMsg"></div>
+      <div id="preview" class="card hide" style="margin-top:12px;background:#0e141b">
+        <div class="prev">
+          <img id="pvPoster" alt="">
+          <div style="flex:1">
+            <div id="pvTitle" style="font-weight:700"></div>
+            <div id="pvMeta" class="pill" style="display:inline-block;margin-top:6px"></div>
+            <div id="pvPlot" style="font-size:12px;color:var(--mut);margin-top:8px"></div>
+            <div id="pvEps" class="eps" style="margin-top:8px"></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div><label>الاسم</label><input id="fTitle"></div>
+          <div style="max-width:110px"><label>السنة</label><input id="fYear"></div>
+          <div style="max-width:150px"><label>القسم</label>
+            <select id="fCat"><option value="masri">مصري</option><option value="arabi">عربي</option><option value="world">أجنبي</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>البوستر</label><input id="fPoster"></div>
+          <div style="max-width:130px"><label>الدقايق</label><input id="fMin"></div>
+        </div>
+        <label>القصة</label><textarea id="fPlot"></textarea>
+        <label>المشغلات (لينك في كل سطر)</label><textarea id="fPlayers"></textarea>
+        <div style="margin-top:12px"><button id="save">حفظ ونشر</button> <button class="ghost" id="cancel">إلغاء</button></div>
+        <div class="msg" id="saveMsg"></div>
+      </div>
     </div>
 
-    <section class="tab on" data-tab="app">
-      <div class="card">
-        <h3>نسخ التطبيق</h3>
-        <p class="hint">3 نسخ: أندرويد، شاشات، كمبيوتر. غيّر اللينك أو الإصدار وهتلاقيه على الموقع والتطبيق على طول.</p>
-        <div id="plats"></div>
-      </div>
-    </section>
-
-    <section class="tab" data-tab="matches">
-      <div class="card">
-        <h3>مباريات يدوية</h3>
-        <p class="hint">مباريات بتضيفها بإيدك وبتظهر في التطبيق جنب مباريات ESPN. اربط كل مباراة بقناة من قنوات التطبيق.</p>
-        <div id="mList"></div>
-        <button class="btn ghost small" id="addMatch" style="margin-top:12px">+ إضافة مباراة</button>
-        <button class="btn small" id="saveMatches" style="margin-top:12px">حفظ المباريات</button>
-        <div class="hint" id="mMsg" style="margin-top:10px"></div>
-      </div>
-    </section>
-    <section class="tab" data-tab="channels">
-      <div class="card">
-        <h3>قنوات التطبيق</h3>
-        <p class="hint">القنوات دي بتظهر جوه التطبيق على طول من غير تحديث. رتّبها بالأسهم وامسح اللي مش عايزه.</p>
-        <div id="chList"></div>
-        <button class="btn ghost small" id="addCh" style="margin-top:12px">+ إضافة قناة</button>
-      </div>
-    </section>
-
-    <section class="tab" data-tab="ads">
-      <div class="card">
-        <h3>إعلانات الموقع</h3>
-        <p class="hint">الصق كود الإعلان (من Adsterra أو أي شبكة) في المكان اللي تحبه، وهيظهر على طول من غير أي كود.</p>
-        <div class="switch"><span>إعلانات الموقع شغالة</span><div class="sw on" id="swSiteAds"></div></div>
-        <div class="field" style="margin-top:14px"><label>إعلان تحت زرار التحميل</label><textarea id="fAdTop" class="code" placeholder="&lt;script&gt;...&lt;/script&gt;"></textarea></div>
-        <div class="field"><label>إعلان تحت الصفحة</label><textarea id="fAdBottom" class="code" placeholder="&lt;script&gt;...&lt;/script&gt;"></textarea></div>
-      </div>
-      <div class="card">
-        <h3>إعلانات التطبيق</h3>
-        <p class="hint">بتتغير من هنا من غير ما تعمل تحديث للتطبيق.</p>
-        <div class="switch"><span>إعلانات التطبيق شغالة</span><div class="sw" id="swAds"></div></div>
-        <div class="switch"><span>إعلان قبل تشغيل أي فيديو</span><div class="sw" id="swBefore"></div></div>
-        <div class="row2" style="margin-top:14px">
-          <div class="field"><label>إعلان كل كام فتحة</label><input id="fEvery" type="number" min="1"></div>
-          <div class="field"><label>إعلان قبل الفيديو كل كام مرة</label><input id="fBeforeEvery" type="number" min="1"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="tab" data-tab="src">
-      <div class="card">
-        <h3>المصادر</h3>
-        <p class="hint">المصدر بيجيب <b>فيديوهات</b> (عنوان + لينك) لقسم «أحدث الفيديوهات»، مش قنوات بث. اختار النوع:<br>
-• <b>RSS / فيد</b>: لينك فيد XML، زي فيد قناة يوتيوب الرسمية: https://www.youtube.com/feeds/videos.xml?channel_id=...<br>
-• <b>JSON API</b>: لينك بيرجع قايمة فيها title (أو name) وurl (أو link / videoId).<br>
-• <b>ملف روابط</b>: لينك لملف نصي بسيط، كل سطر فيه لينك واحد يبدأ بـhttps، ولازم تكون لينكات تشغيل مباشرة (m3u8/mp4)، مش صفحات مواقع.<br>
-بعد ما تضيف المصدر اضغط «جلب عناصر المصدر»: بيعرضلك العناصر بتاعته وانت اللي بتعلّم على اللي عايزه، وبعدها «نشر التحديث». السيرفر بيحدّث الفيد لوحده كل ساعة. ملحوظة: العناصر اللي مش لينك يوتيوب بتظهر بس مش بتتفعّل ومش هتشتغل في التطبيق. مفيش سحب من مواقع محمية أو محتوى مقرصن.</p>
-        <div id="srcList"></div>
-        <button class="btn ghost small" id="addSrc" style="margin-top:12px">+ إضافة مصدر</button>
-        <div class="row2" style="margin-top:10px">
-          <button class="btn small" id="fetchAll">جلب العناصر</button>
-          <button class="btn ghost small" id="refreshSrc">تحديث المصادر الآن</button>
-        </div>
-        <div id="srcMsg" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
-      </div>
-      <div class="card">
-        <h3>العناصر</h3>
-        <p class="hint">علّم على اللي عايزه ينزل في التطبيق. العناصر اللي مش يوتيوب مش هتشتغل في التطبيق.</p>
-        <div id="itemList"></div>
-        <div class="row2" style="margin-top:12px">
-          <button class="btn ghost small" id="selAll">تحديد الكل</button>
-          <button class="btn ghost small" id="selNone">إلغاء التحديد</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="tab" data-tab="site">
-      <div class="card">
-        <h3>نصوص الموقع</h3>
-        <p class="hint">الموقع بسيط: شعار + زرار تحميل + إعلانات.</p>
-        <div class="field"><label>اسم الموقع / العنوان</label><input id="fTitle"></div>
-        <div class="field"><label>سطر تحت الاسم</label><input id="fSub"></div>
-        <div class="field"><label>كلام زرار التحميل</label><input id="fCta"></div>
-        <div class="field"><label>كلام تحت الصفحة</label><input id="fFooter"></div>
-      </div>
-      <div class="card">
-        <h3>معلومات</h3>
-        <p class="hint">النشر بيحدّث 3 ملفات على السيرفر: site.json و version.json و remote.json. التحديث بيظهر خلال دقيقة.</p>
-        <div class="footlinks">
-          <a class="btn ghost small" href="index.html" target="_blank">فتح الموقع</a>
-          <a class="btn ghost small" href="preview/" target="_blank">معاينة التطبيق</a>
-        </div>
-      </div>
-    </section>
-
-  </div>
-
-  <div class="savebar">
-    <span class="st" id="saveState">جاهز</span>
-    <button class="btn" id="publishBtn">نشر التحديث</button>
+    <div class="card">
+      <div class="row"><div><input id="q" placeholder="دوّر بالاسم"></div><div style="flex:0"><button class="ghost" id="reload">تحديث</button></div></div>
+      <div style="margin-top:12px;overflow:auto"><table id="tbl"><thead><tr><th></th><th>الاسم</th><th>القسم</th><th>السنة</th><th>حلقات</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="msg" id="listMsg"></div>
+    </div>
   </div>
 </div>
 
 <script>
-const REPO='barq-ci-agent/kingkora', BRANCH='gh-pages';
-const VAULT_BLOB={"v":1,"iter":600000,"salt":"4+z5z+hhhNQgddKMz9Dc5A==","iv":"rWrzDJ1qIJAE2cP1","ct":"evhtogIflZtVRGhMf/t8mAuUHVt4gejAjw1Ohr2vIg0vViwyj0VSpLxnFHjOh6m3XczxclXFR30="};
-let TOKEN=null, SITE={}, REMOTE={}, VER={}, CH=[], PLATS=[], SRC=[], ITEMS=[];
-const DEF_PLATS=[
- {id:'android',name:'أندرويد',sub:'موبايل وتابلت',icon:'🤖',url:'',version:'',size:'',code:1,enabled:true},
- {id:'tv',name:'شاشات',sub:'Android TV',icon:'📺',url:'',version:'',size:'',code:0,enabled:true},
- {id:'pc',name:'كمبيوتر',sub:'ويندوز',icon:'💻',url:'',version:'',size:'',code:0,enabled:true}
-];
-function renderPlatforms(){
-  const box=$('plats');box.innerHTML='';
-  PLATS.forEach((p,i)=>{
-    const d=document.createElement('div');
-    d.className='pl';
-    d.innerHTML=`<div class="plh"><div class="ico">${p.icon||'⬇️'}</div><b>${p.name||''}</b>
-        <div class="sw ${p.enabled!==false?'on':''}" data-sw="1"></div></div>
-      <div class="field"><label>لينك التحميل</label><input data-k="url" dir="ltr" placeholder="https://..." value="${escAttr(p.url)}"></div>
-      <div class="row2">
-        <div class="field"><label>الإصدار</label><input data-k="version" placeholder="2.1.2" value="${escAttr(p.version)}"></div>
-        <div class="field"><label>الحجم</label><input data-k="size" placeholder="3.8 ميجا" value="${escAttr(p.size)}"></div>
-      </div>
-      ${p.id==='android'?`<div class="field"><label>versionCode (لازم يزيد مع كل نسخة)</label><input data-k="code" type="number" value="${escAttr(p.code||1)}"></div>`:''}`;
-    d.querySelectorAll('input[data-k]').forEach(inp=>{inp.oninput=()=>{PLATS[i][inp.dataset.k]=inp.value;setState('فيه تغييرات لسه متنشرتش')}});
-    d.querySelector('[data-sw]').onclick=e=>{PLATS[i].enabled=!(PLATS[i].enabled!==false);e.currentTarget.classList.toggle('on',PLATS[i].enabled);setState('فيه تغييرات لسه متنشرتش')};
-    box.appendChild(d);
-  });
-}
-
-const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function deriveKey(pw,salt,iter){
-  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-}
-async function unlock(pw){
-  const key=await deriveKey(pw,b64d(VAULT_BLOB.salt),VAULT_BLOB.iter);
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(VAULT_BLOB.iv)},key,b64d(VAULT_BLOB.ct));
-  return new TextDecoder().decode(pt);
-}
-
-const H=()=>({Authorization:'token '+TOKEN,Accept:'application/vnd.github+json'});
-const HR=()=>({Authorization:'token '+TOKEN,Accept:'application/vnd.github.raw'});
-async function ghRead(path){
-  let last=null;
-  for(let i=0;i<3;i++){
-    try{
-      const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,{headers:HR(),cache:'no-store'});
-      if(r.ok) return JSON.parse(await r.text());
-      last='HTTP '+r.status;
-    }catch(e){last=String(e)}
-    await new Promise(s=>setTimeout(s,700));
-  }
-  throw new Error('قراءة '+path+' فشلت ('+last+')');
-}
-async function ghSha(path){
-  try{
-    const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&t=${Date.now()}`,{headers:H(),cache:'no-store'});
-    if(!r.ok) return null;
-    return (await r.json()).sha||null;
-  }catch(e){return null}
-}
-function b64u(str){
-  const bytes=new TextEncoder().encode(str);let s='';
-  for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
-  return btoa(s);
-}
-async function ghWrite(path,obj){
-  const sha=await ghSha(path);
-  const body={message:'تحديث من لوحة التحكم: '+path,content:b64u(JSON.stringify(obj,null,2)),branch:BRANCH};
-  if(sha) body.sha=sha;
-  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H()),body:JSON.stringify(body)});
-  if(!r.ok){let m=r.status;try{m=(await r.json()).message||m}catch(e){};throw new Error(path+': '+m)}
-}
-
+const OWNER='barq-ci-agent', REPO='kingkora', BRANCH='gh-pages', PATH='media.json';
+const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+PATH;
 const $=id=>document.getElementById(id);
-function setState(t,cls){const e=$('saveState');e.textContent=t;e.className='st'+(cls?' '+cls:'')}
-function todayISO(){return new Date().toISOString().slice(0,10)}
-function escAttr(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+let media=null, sha=null, token=localStorage.getItem('kk_tok')||'', current=null;
 
-function renderChannels(){
-  const box=$('chList');box.innerHTML='';
-  CH.forEach((c,i)=>{
-    const d=document.createElement('div');
-    d.className='chrow';
-    d.innerHTML=`<div class="idx">${i+1}</div>
-      <div class="g">
-        <div class="two"><input data-k="name" placeholder="اسم القناة" value="${escAttr(c.name)}"><input data-k="cat" placeholder="التصنيف" value="${escAttr(c.cat)}"></div>
-        <div class="two"><input data-k="url" dir="ltr" placeholder="اللينك" value="${escAttr(c.url)}"><input data-k="logo" dir="ltr" placeholder="لينك اللوجو (اختياري)" value="${escAttr(c.logo)}"></div>
-        <input data-k="desc" placeholder="وصف قصير (اختياري)" value="${escAttr(c.desc)}">
-      </div>
-      <div class="acts">
-        <button class="iconbtn" data-up="1">▲</button>
-        <button class="iconbtn" data-down="1">▼</button>
-        <button class="iconbtn del" data-del="1">✕</button>
-      </div>`;
-    d.querySelectorAll('input[data-k]').forEach(inp=>{inp.oninput=()=>{CH[i][inp.dataset.k]=inp.value;setState('فيه تغييرات لسه متنشرتش')}});
-    d.querySelector('[data-up]').onclick=()=>{if(i>0){const t=CH[i-1];CH[i-1]=CH[i];CH[i]=t;renderChannels();setState('فيه تغييرات لسه متنشرتش')}};
-    d.querySelector('[data-down]').onclick=()=>{if(i<CH.length-1){const t=CH[i+1];CH[i+1]=CH[i];CH[i]=t;renderChannels();setState('فيه تغييرات لسه متنشرتش')}};
-    d.querySelector('[data-del]').onclick=()=>{CH.splice(i,1);renderChannels();setState('فيه تغييرات لسه متنشرتش')};
-    box.appendChild(d);
+function b64d(s){const b=atob(s.replace(/\n/g,''));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);}
+function b64e(s){const u=new TextEncoder().encode(s);let b='';for(const x of u)b+=String.fromCharCode(x);return btoa(b);}
+function say(el,txt,ok){const e=$(el);e.textContent=txt;e.className='msg '+(ok?'ok':'err');}
+
+async function load(){
+  const r=await fetch(API+'?ref='+BRANCH,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(!r.ok) throw new Error(r.status===401?'التوكن مرفوض':'مش عارف أقرا الملف ('+r.status+')');
+  const j=await r.json(); sha=j.sha; media=JSON.parse(b64d(j.content));
+  render();
+}
+async function commit(msg){
+  const body={message:msg,content:b64e(JSON.stringify(media,null,2)),sha,branch:BRANCH};
+  const r=await fetch(API,{method:'PUT',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.message||('فشل الحفظ '+r.status));
+  sha=j.content.sha;
+}
+function slug(s){return (s||'item').toString().trim().toLowerCase().replace(/[^\w\u0600-\u06FF]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'item';}
+
+function render(){
+  const q=($('q').value||'').trim();
+  const rows=[];
+  (media.movies||[]).forEach((m,i)=>rows.push(['movies',i,m]));
+  (media.series||[]).forEach((m,i)=>rows.push(['series',i,m]));
+  const tb=$('tbl').querySelector('tbody'); tb.innerHTML='';
+  let n=0;
+  rows.forEach(([kind,i,m])=>{
+    if(q && !(m.title||'').includes(q)) return;
+    n++;
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><img class="p" src="'+(m.poster||'')+'"></td><td>'+m.title+'</td><td>'+(m.cat||'')+'</td><td>'+(m.year||'')+'</td><td>'+((m.episodes||[]).length)+'</td>';
+    const td=document.createElement('td');
+    const ed=document.createElement('button'); ed.className='ghost'; ed.textContent='تعديل';
+    ed.onclick=()=>{ current={kind,i,m}; fillForm({title:m.title,year:m.year,cat:m.cat,poster:m.poster,plot:m.plot||'',minutes:m.minutes,players:(m.episodes&&m.episodes.length?m.episodes.map(e=>e.url):[m.url||('https://www.youtube.com/watch?v='+(m.yt||''))]).filter(Boolean)}); $('preview').classList.remove('hide'); };
+    const del=document.createElement('button'); del.className='ghost'; del.textContent='مسح'; del.style.marginRight='6px';
+    del.onclick=async()=>{ if(!confirm('تمسح «'+m.title+'»؟'))return; media[kind].splice(i,1); media.version=(media.version||1)+1; try{ await commit('admin: delete '+m.title); say('listMsg','اتمسح ✓',true); render(); }catch(e){ say('listMsg',e.message,false);} };
+    td.appendChild(del); td.appendChild(ed); tr.appendChild(td);
+    tb.appendChild(tr);
   });
+  say('listMsg', n+' عنصر', true);
+}
+function fillForm(v){
+  $('fTitle').value=v.title||''; $('fYear').value=v.year||''; $('fCat').value=v.cat||'masri';
+  $('fPoster').value=v.poster||''; $('fMin').value=v.minutes||''; $('fPlot').value=v.plot||'';
+  $('fPlayers').value=(v.players||[]).join('\n');
+  $('pvPoster').src=v.poster||''; $('pvTitle').textContent=v.title||'';
+  $('pvMeta').textContent=[v.year,v.cat].filter(Boolean).join(' · ');
+  $('pvPlot').textContent=v.plot||'';
 }
 
-function ytId(u){
-  if(!u) return '';
-  const m=String(u).match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-  return m?m[1]:'';
-}
-async function fetchText(url){
-  const r=await fetch(url,{cache:'no-store'});
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  return await r.text();
-}
-function parseRSS(txt){
-  const doc=new DOMParser().parseFromString(txt,'text/xml');
-  const nodes=Array.from(doc.querySelectorAll('item,entry'));
-  return nodes.map(n=>{
-    const g=s=>{const e=n.querySelector(s);return e?e.textContent.trim():''};
-    const ytEl=n.getElementsByTagName('yt:videoId')[0];
-    const linkEl=n.querySelector('link');
-    const link=(linkEl&&linkEl.getAttribute('href'))||g('link')||g('guid');
-    const enc=n.querySelector('enclosure');
-    const thumb=n.getElementsByTagName('media:thumbnail')[0];
-    return {title:g('title')||'بدون عنوان',url:link,videoId:(ytEl?ytEl.textContent.trim():'')||ytId(link),
-      thumb:(thumb&&thumb.getAttribute('url'))||(enc&&enc.getAttribute('url'))||''};
-  }).filter(i=>i.title&&(i.url||i.videoId));
-}
-function findArray(o,d){d=d||0;if(d>3||!o||typeof o!=='object')return null;
-  if(Array.isArray(o)) return (o.length&&typeof o[0]==='object')?o:null;
-  for(const k of ['items','data','results','videos','entries','posts','list','records','feed']){if(o[k]){const a=findArray(o[k],d+1);if(a)return a}}
-  for(const k in o){if(Array.isArray(o[k])&&o[k].length&&typeof o[k][0]==='object')return o[k]}
-  return null;}
-function parseJSONFeed(txt){
-  const j=JSON.parse(txt);
-  const arr=findArray(j)||[];
-  return arr.map(o=>{
-    const title=o.title||o.name||o.label||o.headline||o.caption||'';
-    const url=o.url||o.link||o.embed_url||o.permalink||o.file||o.src||o.video||o.media||'';
-    const thumb=o.thumbnail||o.thumb||o.image||o.poster||'';
-    const direct=o.videoId||o.video_id||o.youtube_id||o.yt||'';
-    return {title:String(title),url:String(url),videoId:String(direct||ytId(url)||''),thumb:String(thumb)};
-  }).filter(i=>i.title&&(i.url||i.videoId));
-}
-async function importSource(s){
-  const feed=await loadFeed();
-  const items=(feed.items||[]).filter(i=>!s.name||!i.source||i.source===s.name);
-  return items.map(i=>({title:String(i.title||'').slice(0,90),url:i.url||('https://youtu.be/'+i.videoId),videoId:i.videoId||'',thumb:'',sourceName:i.source||s.name||'',on:!!i.videoId,added:todayISO()}));
-}
-async function loadFeed(){
-  const r=await fetch('feed.json?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok) throw new Error('مفيش فيد لسه — اضغط "تحديث المصادر الآن" الأول');
-  return await r.json();
-}
-async function refreshFeed(){
-  const msg=$('srcMsg');
-  msg.textContent='بطلب تحديث من السيرفر...';
-  const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/sources.yml/dispatches`,{
-    method:'POST',headers:Object.assign({'Content-Type':'application/json'},H()),body:JSON.stringify({ref:'main'})});
-  if(r.status===403||r.status===404) throw new Error('الدخول بتاعك مش بيسمح بتحديث فوري. الفيد بيتحدّث لوحده كل ساعة (الدقيقة 17). اضغط «جلب عناصر المصدر» بعد كده.');
-  if(!r.ok && r.status!==204) throw new Error('التحديث مش راضي يبدأ ('+r.status+')');
-  for(let i=0;i<6;i++){
-    await new Promise(s=>setTimeout(s,15000));
-    msg.textContent='بيجيب من المصادر... ('+(i+1)*15+' ثانية)';
-    try{
-      const f=await loadFeed();
-      const age=(Date.now()-new Date(f.generatedAt).getTime())/1000;
-      if(age<150) { msg.textContent='تمام، الفيد اتحدّث ('+(f.items||[]).length+' عنصر)'; return f; }
-    }catch(e){}
+$('pull').onclick=async()=>{
+  const link=$('link').value.trim(); if(!link) return;
+  say('pullMsg','بسحب...',true);
+  try{
+    const r=await fetch('/api/extract?url='+encodeURIComponent(link)); const j=await r.json();
+    if(j.error){ say('pullMsg',(j.note||'مقدرتش أسحب من اللينك ده'),false); return; }
+    const players=(j.players||[]).map(p=>p.url).concat((j.episodes||[]).map(e=>'https://www.youtube.com/watch?v='+e.yt));
+    current={kind:(j.episodes||[]).length?'series':'movies',i:-1,m:null,episodes:j.episodes||[],src:j.source||'',yt:(j.players&&j.players[0]&&j.players[0].yt)||''};
+    fillForm({title:j.title,year:j.year,cat:'masri',poster:j.poster,plot:j.plot,minutes:'',players:players});
+    $('pvEps').textContent=(j.episodes||[]).length?('حلقات: '+j.episodes.length+' — '+j.episodes.slice(0,6).map(e=>e.title).join(' · ')):'';
+    $('preview').classList.remove('hide');
+    say('pullMsg',(j.note||'اتسحب ✓ راجعه وعدّل قبل الحفظ'),!j.note);
+  }catch(e){ say('pullMsg','السحب فشل: '+e.message,false); }
+};
+
+$('save').onclick=async()=>{
+  const title=$('fTitle').value.trim(); if(!title){ say('saveMsg','اكتب الاسم',false); return; }
+  const players=$('fPlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const isYT=u=>/youtube\.com|youtu\.be/.test(u);
+  const ytId=u=>{const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:'';};
+  const epSrc=current&&current.episodes&&current.episodes.length?current.episodes:[];
+  const item={
+    id:(current&&current.m&&current.m.id)||slug(title),
+    title,
+    year:parseInt($('fYear').value)||0,
+    genres:(current&&current.m&&current.m.genres)||[],
+    rating:0,
+    minutes:parseInt($('fMin').value)||0,
+    poster:$('fPoster').value.trim(),
+    cat:$('fCat').value,
+    src:(current&&current.src)||'لوحة التحكم'
+  };
+  if($('fPlot').value.trim()) item.plot=$('fPlot').value.trim();
+  if(epSrc.length){
+    item.episodes=epSrc.map((e,i)=>({title:e.title||('حلقة '+(i+1)),yt:e.yt,url:'https://www.youtube.com/watch?v='+e.yt,minutes:0,year:item.year,rating:0}));
+    item.url='https://www.youtube.com/watch?v='+epSrc[0].yt;
+    item.yt=epSrc[0].yt;
+  }else if(players.length){
+    if(players.length===1&&isYT(players[0])){ item.yt=ytId(players[0]); item.url=players[0]; }
+    else if(players.length===1){ item.url=players[0]; }
+    else { item.episodes=players.map((u,i)=>({title:'سيرفر '+(i+1),url:u,minutes:0,year:item.year,rating:0})); item.url=players[0]; if(isYT(players[0])) item.yt=ytId(players[0]); }
   }
-  throw new Error('خد وقت أكتر من المتوقع — استنى دقيقة وجرب "جلب العناصر"');
-}
-function mergeItems(old,add){
-  const seen=new Set(old.map(i=>(i.videoId||i.url)));
-  const out=old.slice();
-  add.forEach(i=>{const k=i.videoId||i.url;if(!seen.has(k)){seen.add(k);out.push(i)}});
-  return out;
-}
-function renderSources(){
-  const box=$('srcList');box.innerHTML='';
-  if(!SRC.length){box.innerHTML='<p class="hint" style="margin:0">مفيش مصادر لسه.</p>';return}
-  SRC.forEach((s,i)=>{
-    const d=document.createElement('div');d.className='srcrow';
-    d.innerHTML=`<div class="g">
-      <input data-k="name" placeholder="اسم المصدر (مثال: قناة كورة الرسمية)" value="${escAttr(s.name)}">
-      <div class="two">
-        <select data-k="type">
-          <option value="rss" ${s.type==='rss'?'selected':''}>RSS / فيد</option>
-          <option value="json" ${s.type==='json'?'selected':''}>JSON API</option>
-          <option value="links" ${s.type==='links'?'selected':''}>ملف روابط</option>
-        </select>
-        <input data-k="url" dir="ltr" placeholder="https://..." value="${escAttr(s.url)}">
-      </div>
-      <div class="two" style="grid-template-columns:1fr 1fr">
-        <button class="btn small" data-fetch="1">جلب عناصر المصدر</button>
-        <button class="btn ghost small" data-del="1">حذف</button>
-      </div>
-      <div data-msg style="font-size:12px;color:var(--muted)"></div></div>`;
-    d.querySelectorAll('input[data-k],select[data-k]').forEach(el=>{el.oninput=el.onchange=()=>{SRC[i][el.dataset.k]=el.value;setState('فيه تغييرات لسه متنشرتش')}});
-    d.querySelector('[data-del]').onclick=()=>{SRC.splice(i,1);renderSources();setState('فيه تغييرات لسه متنشرتش')};
-    d.querySelector('[data-fetch]').onclick=async()=>{
-      const msg=d.querySelector('[data-msg]');
-      if(!s.url){msg.textContent='اكتب لينك المصدر الأول';return}
-      msg.textContent='بيجيب...';
-      try{
-        const items=await importSource(s);
-        ITEMS=mergeItems(ITEMS,items);
-        msg.textContent='اتجاب '+items.length+' عنصر ('+items.filter(x=>x.videoId).length+' يوتيوب)';
-        renderItems();setState('فيه تغييرات لسه متنشرتش');
-      }catch(e){msg.textContent='مشكلة: '+e.message}
-    };
-    box.appendChild(d);
-  });
-}
-function renderItems(){
-  const box=$('itemList');box.innerHTML='';
-  if(!ITEMS.length){box.innerHTML='<p class="hint" style="margin:0">مفيش عناصر. اضغط "جلب العناصر" في مصدر.</p>';return}
-  ITEMS.forEach((it,i)=>{
-    const d=document.createElement('label');d.className='it';
-    d.innerHTML=`<input type="checkbox" ${it.on?'checked':''} style="width:20px;height:20px;flex:0 0 20px">
-      <div style="flex:1;min-width:0"><b style="font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escAttr(it.title)}</b>
-      <small style="color:var(--muted);font-size:11px">${it.videoId?('يوتيوب: '+escAttr(it.videoId)):'⚠️ مش يوتيوب — مش هتشتغل'}</small></div>`;
-    d.querySelector('input').onchange=e=>{ITEMS[i].on=e.target.checked;setState('فيه تغييرات لسه متنشرتش')};
-    box.appendChild(d);
-  });
-}
-
-async function loadAll(){
-  const [site,remote,ver]=await Promise.all([ghRead('site.json'),ghRead('remote.json'),ghRead('version.json')]);
-  SITE=site||{};REMOTE=remote||{};VER=ver||{};
-  const app=SITE.app||{}, hero=SITE.hero||{}, ads=SITE.ads||{};
-  CH=[];
-  if(REMOTE.channels){
-    CH=String(REMOTE.channels).split('\n').map(l=>l.split('|')).filter(a=>a.length>=4)
-      .map(a=>({name:a[0],cat:a[1],logo:a[2],url:a[3],desc:a[4]||''}));
-  }
-  if(!CH.length&&SITE.channels) CH=(SITE.channels||[]).map(c=>({name:c.name||'',cat:c.cat||'',logo:c.logo||'',url:c.url||'',desc:c.desc||''}));
-  PLATS=(Array.isArray(SITE.platforms)&&SITE.platforms.length)?SITE.platforms.map(p=>Object.assign({},p)):JSON.parse(JSON.stringify(DEF_PLATS));
-  if(!PLATS.find(p=>p.id==='android')) PLATS.unshift({id:'android',name:'أندرويد',sub:'موبايل وتابلت',icon:'🤖',url:app.apkUrl||'',version:app.version||'',size:app.size||'',code:app.versionCode||1,enabled:true});
-  const an0=PLATS.find(p=>p.id==='android');
-  if(VER.versionName)an0.version=VER.versionName;
-  if(VER.url)an0.url=VER.url;
-  if(VER.versionCode)an0.code=VER.versionCode;
-  if(app.size&&!an0.size)an0.size=app.size;
-  renderPlatforms();
-  $('fTitle').value=hero.title||'كينج كورة';
-  $('fSub').value=hero.subtitle||'';
-  $('fCta').value=hero.cta||'تحميل التطبيق';
-  $('fFooter').value=SITE.footer||'';
-  $('fAdTop').value=ads.top||'';
-  $('fAdBottom').value=ads.bottom||'';
-  $('swSiteAds').classList.toggle('on',ads.enabled!==false);
-  $('swAds').classList.toggle('on',REMOTE.adsEnabled!==false);
-  $('swBefore').classList.toggle('on',REMOTE.adBeforePlay!==false);
-  $('fEvery').value=REMOTE.interstitialEvery||4;
-  $('fBeforeEvery').value=REMOTE.adBeforePlayEvery||2;
-  $('verPill').textContent='v'+(VER.versionName||'-');
-  SRC=Array.isArray(SITE.sources)?SITE.sources.map(s=>Object.assign({},s)):[];
-  ITEMS=Array.isArray(SITE.items)?SITE.items.map(i=>Object.assign({},i)):[];
-  if(!ITEMS.length&&REMOTE.videos){
-    ITEMS=String(REMOTE.videos).split('\n').map(l=>l.split('|')).filter(a=>a.length>=2)
-      .map(a=>({title:a[0],videoId:a[1],url:'https://youtu.be/'+a[1],sourceName:a[2]||'',on:true,thumb:''}));
-  }
-  renderSources();renderItems();
-  renderChannels();
-}
-
-async function publish(){
-  const btn=$('publishBtn');btn.disabled=true;setState('جاري النشر...','');
-  try{
-    const an=PLATS.find(p=>p.id==='android')||PLATS[0];
-    const version=(an.version||'').trim()||'1.0';
-    const code=parseInt(an.code,10)||1;
-    const apk=(an.url||'').trim()||'kingkora.apk';
-    const plats=PLATS.map(p=>({id:p.id,name:(p.name||'').trim(),sub:(p.sub||'').trim(),icon:(p.icon||'').trim(),
-      url:(p.url||'').trim(),version:(p.version||'').trim(),size:(p.size||'').trim(),
-      code:p.id==='android'?code:(parseInt(p.code,10)||0),enabled:p.enabled!==false,updated:todayISO()}));
-    const chans=CH.filter(c=>c.name&&c.name.trim()).map(c=>({name:c.name.trim(),cat:(c.cat||'').trim(),logo:(c.logo||'').trim(),url:(c.url||'').trim(),desc:(c.desc||'').trim()}));
-    const site={
-      app:{version,versionCode:code,apkUrl:apk,size:(an.size||'').trim(),updated:todayISO()},
-      platforms:plats,
-      hero:{title:$('fTitle').value.trim(),subtitle:$('fSub').value.trim(),cta:$('fCta').value.trim()},
-      ads:{enabled:$('swSiteAds').classList.contains('on'),top:$('fAdTop').value,bottom:$('fAdBottom').value},
-      footer:$('fFooter').value.trim(),
-      brand:{logo:'assets/logo.png'},
-      sources:SRC.filter(s=>s&&s.url&&s.url.trim()).map(s=>({name:(s.name||'').trim(),type:s.type||'rss',url:s.url.trim()})),
-      items:ITEMS.map(i=>({title:i.title,videoId:i.videoId||'',url:i.url||'',thumb:i.thumb||'',sourceName:i.sourceName||'',on:!!i.on,added:i.added||''}))
-    };
-    const ver=Object.assign({},VER,{versionCode:code,versionName:version,url:apk});
-    const remote=Object.assign({},REMOTE,{
-      adsEnabled:$('swAds').classList.contains('on'),
-      adBeforePlay:$('swBefore').classList.contains('on'),
-      interstitialEvery:parseInt($('fEvery').value,10)||4,
-      adBeforePlayEvery:parseInt($('fBeforeEvery').value,10)||2,
-      channels:chans.map(c=>[c.name,c.cat,c.logo,c.url,c.desc].join('|')).join('\n')
-    });
-    if(ITEMS.length){
-      remote.videos=ITEMS.filter(i=>i.on&&i.videoId)
-        .map(i=>[String(i.title||'').replace(/\|/g,'-'),i.videoId,String(i.sourceName||'').replace(/\|/g,'-')].join('|'))
-        .join('\n');
-    }
-    await ghWrite('site.json',site);setState('تم حفظ الموقع...','');
-    await ghWrite('sources.json',site.sources);setState('تم حفظ المصادر...','');
-    await ghWrite('version.json',ver);setState('تم حفظ إصدار التطبيق...','');
-    await ghWrite('remote.json',remote);
-    SITE=site;VER=ver;REMOTE=remote;
-    $('verPill').textContent='v'+version;
-    setState('تم النشر ✓ الموقع والتطبيق هيتحدثوا خلال دقيقة','ok');
-  }catch(e){setState('مشكلة: '+e.message,'bad')}
-  finally{btn.disabled=false}
-}
-
-$('loginBtn').onclick=async()=>{
-  const pw=$('pw').value;$('loginErr').textContent='';
-  if(!pw){$('loginErr').textContent='اكتب الباسورد';return}
-  $('loginBtn').disabled=true;$('loginBtn').textContent='بيدخل...';
-  try{
-    TOKEN=await unlock(pw);
-    const r=await fetch('https://api.github.com/user',{headers:H()});
-    if(!r.ok) throw new Error('token');
-    sessionStorage.setItem('kk_tok',TOKEN);
-    try{localStorage.setItem('kk_sess',JSON.stringify({tok:TOKEN,exp:Date.now()+2592000000}))}catch(e){}
-    $('login').hidden=true;$('app').hidden=false;
-    setState('بيحمّل البيانات...');await loadAll();setState('جاهز');
-  }catch(e){$('loginErr').textContent=(e&&e.name==='OperationError')?'الباسورد غلط':('مشكلة: '+(e&&e.message||e))}
-  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='دخول'}
+  const kind=(current&&current.kind)||'movies';
+  if(current&&current.i>=0){ media[kind][current.i]=item; } else { media[kind].unshift(item); }
+  media.version=(media.version||1)+1;
+  say('saveMsg','بنشر...',true);
+  try{ await commit('admin: '+(current&&current.i>=0?'update':'add')+' '+title); say('saveMsg','اتنشر ✓ — التطبيق هيجيب التحديث لوحده',true); $('preview').classList.add('hide'); current=null; render(); }
+  catch(e){ say('saveMsg',e.message,false); }
 };
-$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
-$('logoutBtn').onclick=()=>{sessionStorage.removeItem('kk_tok');try{localStorage.removeItem('kk_sess');localStorage.removeItem('kk_dk');localStorage.removeItem('kk_salt')}catch(e){};location.reload()};
-$('publishBtn').onclick=publish;
-$('addCh').onclick=()=>{CH.push({name:'',cat:'',logo:'',url:'',desc:''});renderChannels();setState('فيه تغييرات لسه متنشرتش')};
-$('addSrc').onclick=()=>{SRC.push({name:'',type:'rss',url:''});renderSources();setState('فيه تغييرات لسه متنشرتش')};
-$('fetchAll').onclick=async()=>{
-  const msg=$('srcMsg');msg.textContent='بيجيب...';
-  try{
-    const feed=await loadFeed();
-    const items=(feed.items||[]).map(i=>({title:String(i.title||'').slice(0,90),url:i.url||('https://youtu.be/'+i.videoId),videoId:i.videoId||'',thumb:'',sourceName:i.source||'',on:!!i.videoId,added:todayISO()}));
-    const before=ITEMS.length;ITEMS=mergeItems(ITEMS,items);
-    msg.textContent='الفيد فيه '+items.length+' عنصر، اتضاف '+((ITEMS.length-before))+' جديد';
-    renderItems();setState('فيه تغييرات لسه متنشرتش');
-  }catch(e){msg.textContent='مشكلة: '+e.message}
-};
-$('refreshSrc').onclick=async()=>{
-  try{await refreshFeed()}catch(e){$('srcMsg').textContent='مشكلة: '+e.message}
-};
-$('selAll').onclick=()=>{ITEMS.forEach(i=>i.on=true);renderItems();setState('فيه تغييرات لسه متنشرتش')};
-$('selNone').onclick=()=>{ITEMS.forEach(i=>i.on=false);renderItems();setState('فيه تغييرات لسه متنشرتش')};
-$('tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-tab]');if(!b)return;
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.dataset.tab===b.dataset.tab));
-});
-['swSiteAds','swAds','swBefore'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');setState('فيه تغييرات لسه متنشرتش')});
-document.querySelectorAll('#app input,#app textarea').forEach(el=>el.addEventListener('input',()=>setState('فيه تغييرات لسه متنشرتش')));
+$('cancel').onclick=()=>{ $('preview').classList.add('hide'); current=null; };
+$('q').oninput=render;
+$('reload').onclick=()=>load().then(()=>say('listMsg','اتحدّث ✓',true)).catch(e=>say('listMsg',e.message,false));
 
-function kkBuildApp(remote,ver,site,prev){
-  prev=prev||{};var pa=prev.app||{};var sa=(site&&site.app)||{};
-  var out=Object.assign({},remote||{});
-  var app={schema:2,updatedAt:new Date().toISOString(),
-    app:{versionCode:ver.versionCode,versionName:ver.versionName||'',url:ver.url||'',tvUrl:ver.tvUrl||'',
-      tvVersionCode:ver.tvVersionCode!=null?ver.tvVersionCode:ver.versionCode,pcUrl:ver.pcUrl||'',pcVersion:ver.pcVersion||'',
-      size:sa.size||pa.size||'',forceUpdate:!!pa.forceUpdate,changelog:pa.changelog||''},
-    matches:Array.isArray(prev.matches)?prev.matches:[]};
-  Object.keys(out).forEach(function(k){ if(k!=='schema'&&k!=='app'&&k!=='matches'&&k!=='updatedAt') app[k]=out[k] });
-  if(Array.isArray(remote&&remote.matches)&&!app.matches.length) app.matches=remote.matches;
-  return app;
-}
-function kkSameApp(a,b){
-  if(!a||!b) return false;
-  var x=Object.assign({},a),y=Object.assign({},b);delete x.updatedAt;delete y.updatedAt;
-  return JSON.stringify(x)===JSON.stringify(y);
-}
-
-var __kkTimer=null,__kkBusy=false;
-async function kkSyncApp(retry){
-  if(__kkBusy)return;__kkBusy=true;
-  try{
-    const [r,v,st]=await Promise.all([ghRead('remote.json'),ghRead('version.json'),ghRead('site.json')]);
-    let prev=null;try{prev=await ghRead('app.json')}catch(e){}
-    const a=kkBuildApp(r,v,st,prev);
-    if(!kkSameApp(a,prev)) await __kkRawWrite('app.json',a);
-  }catch(e){ if(!retry){ setTimeout(function(){kkSyncApp(1)},4000) } else { try{setState('app.json: '+e.message,'bad')}catch(_){} } }
-  finally{__kkBusy=false}
-}
-const __kkRawWrite=ghWrite;
-ghWrite=async function(path,obj){
-  await __kkRawWrite(path,obj);
-  if(/^(remote|version|site)\.json$/.test(path)){clearTimeout(__kkTimer);__kkTimer=setTimeout(kkSyncApp,2500);setTimeout(function(){kkSyncApp()},12000)}
+$('enter').onclick=async()=>{
+  token=$('tok').value.trim(); if(!token){ say('gateMsg','الصق التوكن',false); return; }
+  say('gateMsg','بجرب...',true);
+  try{ await load(); localStorage.setItem('kk_tok',token); $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('logout').style.display=''; }
+  catch(e){ say('gateMsg',e.message,false); }
 };
-$('tokBtn').onclick=function(){
-  const m=/github_pat_[A-Za-z0-9_]{20,}/.exec($('tokIn').value||'');
-  if(!m){$('loginErr').textContent='اللينك أو التوكن مش صحيح';return}
-  try{localStorage.setItem('kk_sess',JSON.stringify({tok:m[0],exp:Date.now()+2592000000}))}catch(e){}
-  sessionStorage.setItem('kk_tok',m[0]);location.reload();
-};
-var MATCHES=[],__mLoaded=false;
-function mLocal(iso){ if(!iso)return ''; var d=new Date(iso); if(isNaN(d))return ''; var p=function(n){return String(n).padStart(2,'0')};
-  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()) }
-function mChannels(){ try{ var s=(REMOTE.sections||[]).find(function(x){return x.id==='channels'}); return (s&&s.items||[]).map(function(i){return i.title}).filter(Boolean) }catch(e){return []} }
-function renderMatches(){
-  var box=$('mList');box.innerHTML='';var chs=mChannels();
-  if(!MATCHES.length){box.innerHTML='<p class="hint">مفيش مباريات. اضغط + إضافة مباراة.</p>'}
-  MATCHES.forEach(function(m,i){
-    var d=document.createElement('div');d.className='card';
-    var opts='<option value="">بدون قناة</option>'+chs.map(function(c){return '<option'+(c===m.channelTitle?' selected':'')+'>'+escAttr(c)+'</option>'}).join('');
-    d.innerHTML='<div class="field"><label>الدوري / البطولة</label><input data-k="league" value="'+escAttr(m.league)+'"></div>'+
-      '<div class="field"><label>الفريق الأول</label><input data-k="home" value="'+escAttr(m.home)+'"></div>'+
-      '<div class="field"><label>الفريق التاني</label><input data-k="away" value="'+escAttr(m.away)+'"></div>'+
-      '<div class="field"><label>الميعاد</label><input type="datetime-local" data-k="startsAt" value="'+mLocal(m.startsAt)+'"></div>'+
-      '<div class="field"><label>الحالة</label><select data-k="status"><option value="scheduled"'+(m.status==='scheduled'?' selected':'')+'>قادمة</option><option value="live"'+(m.status==='live'?' selected':'')+'>لايف</option><option value="ended"'+(m.status==='ended'?' selected':'')+'>انتهت</option></select></div>'+
-      '<div class="field"><label>القناة</label><select data-k="channelTitle">'+opts+'</select></div>'+
-      '<button class="btn ghost small" data-del="'+i+'">مسح</button>';
-    d.querySelectorAll('[data-k]').forEach(function(el){ el.addEventListener('input',function(){
-      var k=el.dataset.k;m[k]=(k==='startsAt')?(el.value?new Date(el.value).toISOString():''):el.value; $('mMsg').textContent='فيه تغييرات لسه متحفظتش' }) });
-    d.querySelector('[data-del]').onclick=function(){MATCHES.splice(i,1);renderMatches();$('mMsg').textContent='فيه تغييرات لسه متحفظتش'};
-    box.appendChild(d);
-  });
-}
-async function loadMatches(){
-  try{ var a=await ghRead('app.json'); MATCHES=Array.isArray(a.matches)?a.matches:[]; __mLoaded=true; renderMatches() }
-  catch(e){ $('mMsg').textContent='مشكلة في القراءة: '+e.message }
-}
-$('addMatch').onclick=function(){MATCHES.push({id:'m'+Date.now().toString(36),league:'',home:'',away:'',startsAt:'',status:'scheduled',channelTitle:'',manual:true});renderMatches();$('mMsg').textContent='فيه تغييرات لسه متحفظتش'};
-$('saveMatches').onclick=async function(){
-  var b=$('saveMatches');b.disabled=true;$('mMsg').textContent='بيحفظ...';
-  try{
-    var bad=MATCHES.find(function(m){return !(m.home&&m.away&&m.startsAt)});
-    if(bad) throw new Error('كل مباراة لازم فريقين وميعاد');
-    var a=await ghRead('app.json'); a.matches=MATCHES.map(function(m){return {id:m.id,league:m.league||'',home:m.home,away:m.away,startsAt:m.startsAt,status:m.status||'scheduled',channelTitle:m.channelTitle||'',manual:true}});
-    a.updatedAt=new Date().toISOString();
-    await __kkRawWrite('app.json',a);
-    $('mMsg').textContent='اتحفظ ✓ هيظهر في التطبيق خلال دقيقة';
-  }catch(e){ $('mMsg').textContent='مشكلة: '+e.message }
-  finally{ b.disabled=false }
-};
-(function(){ var t=setInterval(function(){ var app=$('app'); if(app&&!app.hidden&&TOKEN&&!__mLoaded){ clearInterval(t); loadMatches() } },700) })();
-
-(async function(){
-  // magic link: #k=<fine-grained token>. Stored locally, removed from the URL at once.
-  try{
-    const m=/^#k=([A-Za-z0-9_\-]{20,255})$/.exec(location.hash);
-    if(m){
-      localStorage.setItem('kk_sess',JSON.stringify({tok:m[1],exp:Date.now()+2592000000}));
-      history.replaceState(null,'',location.pathname+location.search);
-    }
-  }catch(e){}
-  let tok=sessionStorage.getItem('kk_tok');
-  if(!tok){ try{ const s=JSON.parse(localStorage.getItem('kk_sess')||'null'); if(s&&s.tok&&s.exp>Date.now()) tok=s.tok; else localStorage.removeItem('kk_sess') }catch(e){} }
-  if(!tok)return;TOKEN=tok;
-  try{
-    const r=await fetch('https://api.github.com/user',{headers:H()});if(!r.ok)return;
-    $('login').hidden=true;$('app').hidden=false;await loadAll();setState('جاهز');
-  }catch(e){}
-})();
+$('logout').onclick=()=>{ localStorage.removeItem('kk_tok'); location.reload(); };
+if(token){ load().then(()=>{ $('gate').classList.add('hide'); $('app').classList.remove('hide'); $('logout').style.display=''; }).catch(()=>{}); }
 </script>
-<script src="admin-content.js?v=15"></script>
 </body>
 </html>
