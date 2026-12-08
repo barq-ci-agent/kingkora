@@ -1,20 +1,7 @@
 {
  "updated": "2026-12-08",
- "version": 7,
+ "version": 8,
  "movies": [
-  {
-   "id": "zz_admin_test",
-   "title": "اختبار لوحة التحكم",
-   "year": 2026,
-   "genres": [],
-   "rating": 0,
-   "minutes": 1,
-   "poster": "https://kingkora-app.pages.dev/assets/posters/the_mummy_1969.jpg",
-   "cat": "masri",
-   "src": "لوحة التحكم",
-   "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
-   "yt": "aqz-KE-bpKQ"
-  },
   {
    "id": "the_mummy_1969",
    "title": "المومياء",

@@ -6,5 +6,13 @@
   "title": "اختبار لوحة التحكم",
   "id": "zz_admin_test",
   "msg": "h2lyVFYU1EOe"
+ },
+ {
+  "at": "2026-12-08T22:35:16.494Z",
+  "action": "delete",
+  "kind": "movies",
+  "title": "اختبار لوحة التحكم",
+  "id": "zz_admin_test",
+  "msg": "xTbZaoefY77Q"
  }
 ]
