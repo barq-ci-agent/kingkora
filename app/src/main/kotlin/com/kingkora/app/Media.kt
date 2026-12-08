@@ -161,7 +161,8 @@ fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPic
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("جدول المحتويات", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(when (kind) { "movies" -> "أفلام"; "series" -> "مسلسلات"; "channels" -> "قنوات"; else -> "المكتبة" },
+                color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Text("${shown.size} عنوان", color = MUTED, fontSize = 11.sp)
         }

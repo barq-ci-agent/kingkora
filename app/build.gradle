@@ -11,8 +11,8 @@ android {
         applicationId 'com.kingkora.app'
         minSdk 24
         targetSdk 34
-        versionCode 31
-        versionName '3.3.2'
+        versionCode 32
+        versionName '3.3.3'
         buildConfigField "boolean", "DEMO", project.hasProperty('demo') ? "true" : "false"
         buildConfigField "boolean", "TV", project.hasProperty('tv') ? "true" : "false"
     }
