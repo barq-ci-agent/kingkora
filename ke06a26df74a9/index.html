@@ -73,7 +73,7 @@
         <div><label>الاسم <span id="srcTitle" class="src"></span></label><input id="fTitle"></div>
         <div style="max-width:110px"><label>السنة <span id="srcYear" class="src"></span></label><input id="fYear"></div>
         <div style="max-width:150px"><label>القسم</label>
-          <select id="fCat"><option value="masri">مصري</option><option value="arabi">عربي</option><option value="world">أجنبي</option><option value="classic">كلاسيك</option></select>
+          <select id="fCat"></select>
         </div>
       </div>
       <div class="row">
@@ -86,6 +86,18 @@
       <div style="margin-top:12px"><button id="save">حفظ</button> <button class="ghost" id="cancel">إلغاء</button></div>
     </div>
     <div class="msg" id="saveMsg"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:14px">الأقسام</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:4px">رتّب الأقسام، غيّر أساميها، أو زوّد قسم جديد. أي تغيير بيظهر في التطبيق زي أي تعديل تاني.</div>
+    <div id="secList" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px">
+      <div><input id="secLabel" placeholder="اسم قسم جديد"></div>
+      <div style="max-width:150px"><select id="secKind"><option value="movies">أفلام</option><option value="series">مسلسلات</option></select></div>
+      <div style="flex:0"><button id="secAdd">إضافة قسم</button></div>
+    </div>
+    <div class="msg" id="secMsg"></div>
   </div>
 
   <div class="card">
@@ -199,6 +211,7 @@ function render() {
     tb.appendChild(tr);
   });
   say('listMsg', n + ' عنصر', true);
+  renderSections();
 }
 
 function srcChip(el, label) {
@@ -208,7 +221,9 @@ function srcChip(el, label) {
 }
 
 function fillForm(v, sources) {
-  $('fTitle').value = v.title || ''; $('fYear').value = v.year || ''; $('fCat').value = v.cat || 'masri';
+  const kind = (current && current.kind) || 'movies';
+  fillCatSelect(kind, v.cat || '');
+  $('fTitle').value = v.title || ''; $('fYear').value = v.year || '';
   $('fPoster').value = v.poster || ''; $('fMin').value = v.minutes || ''; $('fPlot').value = v.plot || '';
   $('fPlayers').value = (v.players || []).join('\n');
   $('pvPoster').src = v.poster || ''; $('pvTitle').textContent = v.title || '';
@@ -311,6 +326,59 @@ $('save').onclick = async () => {
     render();
     setTimeout(() => load().catch(() => {}), 8000);
   } catch (e) { say('saveMsg', e.message, false); }
+};
+
+function fillCatSelect(kind, current) {
+  const sel = $('fCat');
+  sel.innerHTML = '';
+  const want = kind === 'series' ? 'series' : 'movies';
+  const list = (media.sections || []).filter(x => x.kind === want);
+  (list.length ? list : [{ key: 'masri', label: 'مصري' }]).forEach(x => {
+    const o = document.createElement('option'); o.value = x.key; o.textContent = x.label; sel.appendChild(o);
+  });
+  if (current) sel.value = current;
+}
+
+function renderSections() {
+  const box = $('secList');
+  box.innerHTML = '';
+  const list = media.sections || [];
+  if (!list.length) { box.innerHTML = '<div style="font-size:12px;color:var(--mut)">مفيش أقسام لسه.</div>'; return; }
+  list.forEach((sec, idx) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap';
+    const count = ((sec.kind === 'series' ? media.series : media.movies) || []).filter(m => m.cat === sec.key).length;
+    row.innerHTML = '<div style="flex:1;min-width:160px"><b>' + sec.label + '</b> <span class="pill">' + (sec.kind === 'series' ? 'مسلسلات' : 'أفلام') + '</span> <span class="pill">' + count + ' عنصر</span></div>';
+    const up = document.createElement('button'); up.className = 'ghost'; up.textContent = '▲'; up.disabled = idx === 0;
+    up.onclick = () => { const a = media.sections; const t = a[idx - 1]; a[idx - 1] = a[idx]; a[idx] = t; saveSections(); };
+    const dn = document.createElement('button'); dn.className = 'ghost'; dn.textContent = '▼'; dn.disabled = idx === list.length - 1;
+    dn.onclick = () => { const a = media.sections; const t = a[idx + 1]; a[idx + 1] = a[idx]; a[idx] = t; saveSections(); };
+    const rn = document.createElement('button'); rn.className = 'ghost'; rn.textContent = 'تسمية';
+    rn.onclick = () => { const v = prompt('الاسم الجديد للقسم', sec.label); if (v && v.trim()) { sec.label = v.trim(); saveSections(); } };
+    const rm = document.createElement('button'); rm.className = 'ghost'; rm.textContent = 'مسح';
+    rm.onclick = () => { if (!confirm('تمسح قسم «' + sec.label + '»؟ العناصر اللي جواه مش هتتمسح، بس مش هتظهر في قسم.')) return; media.sections.splice(idx, 1); saveSections(); };
+    [rm, rn, dn, up].forEach(b => row.appendChild(b));
+    box.appendChild(row);
+  });
+}
+
+async function saveSections() {
+  try {
+    await queue({ action: 'sections', sections: media.sections });
+    say('secMsg', 'اتحفظ ✓ الأقسام هتتطبق في التطبيق على طول', true);
+    renderSections(); render();
+  } catch (e) { say('secMsg', e.message, false); }
+}
+
+$('secAdd').onclick = () => {
+  const label = $('secLabel').value.trim();
+  if (!label) return;
+  const key = slug(label);
+  media.sections = media.sections || [];
+  if (media.sections.some(x => x.key === key)) { say('secMsg', 'القسم ده موجود بالفعل', false); return; }
+  media.sections.push({ key, label, kind: $('secKind').value });
+  $('secLabel').value = '';
+  saveSections();
 };
 
 $('cancel').onclick = () => { $('preview').classList.add('hide'); $('dupBox').classList.add('hide'); current = null; };
