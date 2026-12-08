@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-08",
- "version": 3,
+ "version": 4,
  "movies": [
   {
    "id": "the_mummy_1969",
@@ -1239,6 +1239,40 @@
    "url": "https://archive.org/download/Felix_AllPuzzled_NoAudio/Felix_AllPuzzled_NoAudio_512kb.mp4",
    "src": "أرشيف الإنترنت",
    "cat": "classic"
+  },
+  {
+   "id": "yt_JzbrDWjA7ec",
+   "title": "فيلم \" الفرسان الثلاثة \" بطولة إسماعيل يس ونخبة من الفنانين",
+   "sub": "شركة أفلام النصر",
+   "year": 0,
+   "genres": [
+    "مصري"
+   ],
+   "rating": 0,
+   "minutes": 95,
+   "poster": "https://i.ytimg.com/vi/JzbrDWjA7ec/maxresdefault.jpg",
+   "url": "",
+   "yt": "JzbrDWjA7ec",
+   "src": "يوتيوب",
+   "cat": "masri",
+   "episodes": []
+  },
+  {
+   "id": "yt_wGX6RE_BZw8",
+   "title": "فيلم الدم يحن | بطولة درية أحمد وحسين رياض وإسماعيل يس",
+   "sub": "شركة أفلام النصر",
+   "year": 0,
+   "genres": [
+    "مصري"
+   ],
+   "rating": 0,
+   "minutes": 108,
+   "poster": "https://i.ytimg.com/vi/wGX6RE_BZw8/hqdefault.jpg",
+   "url": "",
+   "yt": "wGX6RE_BZw8",
+   "src": "يوتيوب",
+   "cat": "masri",
+   "episodes": []
   }
  ],
  "series": [
