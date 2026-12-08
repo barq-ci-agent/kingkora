@@ -1068,9 +1068,16 @@ fun AppRoot(act: MainActivity) {
                 .padding(horizontal = 12.dp).padding(bottom = 84.dp).height(50.dp)) {
                 AndroidView(factory = { adBanner }, modifier = Modifier.fillMaxSize())
             }
+            // Floating rounded bar: it sits off the bottom edge with a curve and a soft shadow,
+            // instead of a flat strip glued to the screen edge.
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .height(96.dp)
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 10.dp)
+                .height(74.dp)
+                .shadow(16.dp, RoundedCornerShape(26.dp), clip = false)
+                .clip(RoundedCornerShape(26.dp))
                 .background(Color(0xFF101915))
+                .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(26.dp))
                 .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
@@ -1083,7 +1090,11 @@ fun AppRoot(act: MainActivity) {
             tabs.forEach { t ->
                 val id = t.first
                 val on = tab == id || (id == "home" && (tab == "matches" || tab == "table" || tab == "prayer"))
-                Column(Modifier.weight(1f).clickable { if (tab != id) { hap.performHapticFeedback(HapticFeedbackType.TextHandleMove); tab = id } }.padding(vertical = 3.dp),
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (on) Color(0x1F22C55E) else Color.Transparent)
+                    .clickable { if (tab != id) { hap.performHapticFeedback(HapticFeedbackType.TextHandleMove); tab = id } }
+                    .padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     if (id == "prayer") CrescentIcon(if (on) ACC else IOS_GRAY, 22)
                     else if (id == "channels") TvIcon(if (on) ACC else IOS_GRAY, 22)
