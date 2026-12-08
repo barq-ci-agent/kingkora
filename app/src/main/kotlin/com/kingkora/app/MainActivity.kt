@@ -1054,9 +1054,9 @@ fun AppRoot(act: MainActivity) {
                 .padding(horizontal = 12.dp).padding(bottom = 84.dp).height(50.dp)) {
                 AndroidView(factory = { adBanner }, modifier = Modifier.fillMaxSize())
             }
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
-                .height(62.dp)
-                .background(Color(0xFF0B0E13), androidx.compose.foundation.shape.RoundedCornerShape(30.dp))
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .height(96.dp)
+                .background(Color(0xFF0B0E13))
                 .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(

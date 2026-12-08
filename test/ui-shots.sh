@@ -66,11 +66,11 @@ tapt "اتفرج"; sleep 9; shot 14e-player
 adb shell input keyevent 4; sleep 2; shot 14f-detail-back
 adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
-for i in $(seq 1 24); do adb shell input swipe 540 1500 540 600 90; done; sleep 3; closeifdetail; shot 14c-movies-end
+for i in $(seq 1 40); do adb shell input swipe 540 1500 540 700 400; done; sleep 3; closeifdetail; shot 14c-movies-end
 gototab series; sleep 4; shot 15-series
 for i in $(seq 1 12); do adb shell input swipe 540 1500 540 600 90; done; sleep 3; shot 15b-series-end
 gototab channels; sleep 4; shot 16-channels
-for i in $(seq 1 10); do adb shell input swipe 540 1500 540 600 90; done; sleep 3; closeifdetail; shot 16b-channels-end
+for i in $(seq 1 16); do adb shell input swipe 540 1500 540 700 400; done; sleep 3; closeifdetail; shot 16b-channels-end
 tabtap home; sleep 3; shot 12-home-again
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1500 540 500 120; done; sleep 3; shot 12b-home-end
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 700 540 1500 120; done; sleep 2
