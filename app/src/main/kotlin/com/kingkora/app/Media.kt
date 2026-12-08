@@ -80,10 +80,8 @@ fun PosterCard(item: MediaItem, onOpen: (MediaItem) -> Unit, showSub: Boolean = 
         ) {
             val b = img
             if (b != null) {
-                // YouTube artwork is 16:9: fit it whole instead of cropping faces off a portrait tile.
-                val scale = if (item.yt.isNotEmpty()) ContentScale.Fit else ContentScale.Crop
                 Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
-                    contentScale = scale, modifier = Modifier.fillMaxSize())
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
             if (item.rating > 0) {
                 Row(Modifier.align(Alignment.TopEnd).padding(5.dp)
