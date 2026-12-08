@@ -8,7 +8,8 @@ const LOG = 'admin-log.json';
 
 if (!TOPIC) { console.log('ADMIN_TOPIC is not set; nothing to do'); process.exit(0); }
 
-const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { since: 'all', seen: [] };
+let state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : { since: 'all', seen: [] };
+if (typeof state.since === 'string' && state.since !== 'all' && !/^\d+$/.test(state.since)) state.since = 'all';
 const media = JSON.parse(fs.readFileSync('media.json', 'utf8'));
 const log = fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, 'utf8')) : [];
 
@@ -49,7 +50,7 @@ for (const e of events) {
 }
 
 state.seen = state.seen.slice(-200);
-state.since = new Date(Date.now() - 3600000).toISOString().replace(/\.\d+Z$/, 'Z');
+state.since = Math.floor(Date.now() / 1000) - 3600;
 
 if (applied) {
   media.version = (media.version || 1) + 1;
