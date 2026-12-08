@@ -1109,7 +1109,10 @@ fun AppRoot(act: MainActivity) {
     detail?.let { d ->
         DetailScreen(d, onPlay = { mi, url ->
             if (url.isNotEmpty()) Ads.beforeContent(act) { playing = url to mi.title }
-        }, onBack = { detail = null })
+        }, onBack = { detail = null },
+            siblings = (remote.media.movies + remote.media.series)
+                .filter { it.id != d.id && it.genres.any { g -> d.genres.contains(g) } }.take(12),
+            onOpen = { detail = it })
     }
     playing?.let { (url, title) -> PlayerScreen(url, title) { playing = null } }
     webPlay?.let { (url, title) -> WebPlayerScreen(url, title) { webPlay = null } }

@@ -256,7 +256,8 @@ private fun ChannelTile(m: MediaItem, onOpen: (MediaItem) -> Unit) {
 
 /** Detail page: artwork, the numbers in one row, and the play button. */
 @Composable
-fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: () -> Unit) {
+fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: () -> Unit,
+                 siblings: List<MediaItem> = emptyList(), onOpen: (MediaItem) -> Unit = {}) {
     var img by remember(item.poster) { mutableStateOf(Posters.cached(item.poster)) }
     LaunchedEffect(item.poster) { if (img == null && item.poster.isNotEmpty()) img = Posters.load(item.poster) }
     Column(Modifier.fillMaxSize().background(Color(0xFF05070A))) {
@@ -333,12 +334,49 @@ fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: (
                 }
             }
             item {
-                Spacer(Modifier.height(6.dp))
-                Text("المصدر: ${item.source} · ملكية عامة", color = MUTED, fontSize = 11.sp)
-                Spacer(Modifier.height(4.dp))
-                Text("المشاهدة بث مباشر من المصدر جوّه التطبيق، مفيش تحميل ولا تخزين.", color = Color(0xFF5B6577), fontSize = 10.sp)
+                Column {
+                    Spacer(Modifier.height(4.dp))
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFF0E141C)).padding(13.dp)) {
+                        Column {
+                            Text("ليه متاح مجانًا؟", color = Color(0xFFCBD5E1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(5.dp))
+                            Text("نُشر سنة ${item.year}، يعني قبل 1930، فبقى ملكية عامة في أمريكا. المصدر ${item.source}، والتشغيل بث جوّه التطبيق، مفيش تحميل ولا تخزين.",
+                                color = Color(0xFF7C8798), fontSize = 11.sp, lineHeight = 17.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
+            if (siblings.isNotEmpty()) {
+                item {
+                    Column {
+                        SectionTitle("زي كده")
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            items(siblings) { s -> SmallPoster(s) { onOpen(s) } }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
             }
         }
+    }
+}
+
+/** A compact poster tile for the "like this" row on the detail page. */
+@Composable
+private fun SmallPoster(item: MediaItem, onClick: () -> Unit) {
+    var img by remember(item.poster) { mutableStateOf(Posters.cached(item.poster)) }
+    LaunchedEffect(item.poster) { if (img == null && item.poster.isNotEmpty()) img = Posters.load(item.poster) }
+    Column(Modifier.width(94.dp).clickable { onClick() }) {
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF171D26))) {
+            val b = img
+            if (b != null) Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else Text(item.title, color = MUTED, fontSize = 9.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center).padding(6.dp))
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(item.title, color = Color(0xFFCBD5E1), fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
