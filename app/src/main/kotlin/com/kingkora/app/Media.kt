@@ -459,6 +459,9 @@ private fun sectionRows(all: List<MediaItem>, kind: String): List<Pair<String, L
 @Composable
 fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
     val methods = remember(ytId) {
+        // Test hook: "__plain" loads a normal page in the same WebView, to check whether this
+        // device paints WebView content at all (a control next to the YouTube tests).
+        if (ytId == "__plain") return@remember listOf("https://kingkora-app.pages.dev/")
         listOf(
             "https://kingkora-app.pages.dev/player?yt=" + ytId,
             "https://www.youtube.com/embed/" + ytId +

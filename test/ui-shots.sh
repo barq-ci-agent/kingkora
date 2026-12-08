@@ -68,11 +68,15 @@ adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 # YouTube player, opened directly by intent while the catalog keeps YouTube rows hidden
 adb shell am force-stop $P; sleep 1
-adb shell am start -n $P/.MainActivity --es ytTest Mtc413WusxA; sleep 35; shot 14h-yt-m1-a
+# control: does this device paint WebView content at all? (plain site page, same WebView)
+adb shell am start -n $P/.MainActivity --es ytTest __plain; sleep 30; tapt "تمام"; sleep 2; shot 14g-webview-a
+sleep 6; shot 14g-webview-b
+adb shell am force-stop $P; sleep 1
+adb shell am start -n $P/.MainActivity --es ytTest Mtc413WusxA; sleep 35; tapt "تمام"; sleep 2; shot 14h-yt-m1-a
 sleep 6; shot 14h-yt-m1-b
-adb shell input tap 680 947; sleep 26; shot 14i-yt-m2-a
+tapt "تمام"; adb shell input tap 680 947; sleep 26; shot 14i-yt-m2-a
 sleep 6; shot 14i-yt-m2-b
-adb shell input tap 561 947; sleep 28; shot 14j-yt-m3-a
+tapt "تمام"; adb shell input tap 561 947; sleep 28; shot 14j-yt-m3-a
 sleep 6; shot 14j-yt-m3-b
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
