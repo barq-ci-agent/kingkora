@@ -1,0 +1,36 @@
+name: admin queue
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: admin-queue
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .adminsrc
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Drain the admin queue
+        env:
+          ADMIN_TOPIC: ${{ secrets.ADMIN_TOPIC }}
+        run: node .adminsrc/.github/scripts/admin-apply.mjs
+      - name: Publish
+        run: |
+          git config user.name "king admin queue"
+          git config user.email "admin@kingkora.local"
+          git add media.json admin-log.json admin-state.json
+          git diff --staged --quiet && echo "no changes" && exit 0
+          git commit -m "admin: publish queued edits"
+          git push origin HEAD:gh-pages
