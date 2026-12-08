@@ -1,0 +1,8 @@
+/media.json
+  Cache-Control: no-cache, must-revalidate
+
+/admin-log.json
+  Cache-Control: no-cache
+
+/version.json
+  Cache-Control: no-cache
