@@ -68,11 +68,11 @@ adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 # YouTube player, opened directly by intent while the catalog keeps YouTube rows hidden
 adb shell am force-stop $P; sleep 1
-adb shell am start -n $P/.MainActivity --es ytTest JzbrDWjA7ec; sleep 35; shot 14h-yt-m1-a
+adb shell am start -n $P/.MainActivity --es ytTest Mtc413WusxA; sleep 35; shot 14h-yt-m1-a
 sleep 6; shot 14h-yt-m1-b
-tapt "2"; sleep 24; shot 14i-yt-m2-a
+adb shell input tap 452 677; sleep 26; shot 14i-yt-m2-a
 sleep 6; shot 14i-yt-m2-b
-tapt "3"; sleep 26; shot 14j-yt-m3-a
+adb shell input tap 379 677; sleep 28; shot 14j-yt-m3-a
 sleep 6; shot 14j-yt-m3-b
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
