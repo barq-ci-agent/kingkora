@@ -503,11 +503,14 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
                                 }
                             }
                         }
-                        loadUrl(embed)
+                        // YouTube answers Error 153 (player configuration error) when the embed request
+                        // carries no Referer, which is what a bare loadUrl sends. Hand it our own site as
+                        // the referrer: the player then starts, with YouTube's own ads untouched.
+                        loadUrl(embed, mapOf("Referer" to "https://kingkora-app.pages.dev/"))
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
-                update = { w -> if (w.url != embed) w.loadUrl(embed) }
+                update = { w -> if (w.url != embed) w.loadUrl(embed, mapOf("Referer" to "https://kingkora-app.pages.dev/")) }
             )
         }
         Text(status, color = Color(0xFFCBD5E1), fontSize = 11.sp, modifier = Modifier.padding(14.dp))
