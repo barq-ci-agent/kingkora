@@ -188,7 +188,9 @@ fun loadMedia(): Media = try {
                     eps.add(MediaItem(e.optString("t", "حلقة").trim(), "", eu, minutes = e.optInt("min", 0)))
                 }
             }
-            if (t.isEmpty() || (u.isEmpty() && eps.isEmpty())) continue
+            val yt = o.optString("yt", "").trim()
+            // A YouTube channel has no direct stream of ours: it opens in YouTube's own player.
+            if (t.isEmpty() || (u.isEmpty() && eps.isEmpty() && yt.isEmpty())) continue
             val g = ArrayList<String>()
             o.optJSONArray("genres")?.let { ga -> for (k in 0 until ga.length()) g.add(ga.optString(k, "").trim()) }
             out.add(MediaItem(
@@ -197,7 +199,7 @@ fun loadMedia(): Media = try {
                 genres = g.filter { it.isNotEmpty() },
                 rating = o.optDouble("rating", 0.0).let { if (it.isNaN()) 0.0 else it },
                 minutes = o.optInt("minutes", 0), poster = o.optString("poster", "").trim(),
-                src = o.optString("src", "").trim(), yt = o.optString("yt", "").trim(), episodes = eps
+                src = o.optString("src", "").trim(), yt = yt, episodes = eps
             ))
         }
         return out
