@@ -1074,7 +1074,8 @@ fun AppRoot(act: MainActivity) {
             }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 14.dp)
                 .height(62.dp)
-                .background(Brush.verticalGradient(listOf(Color(0x00000000), Color(0x12000000), Color(0x3A0B0E13))))
+                .then(if (blurOk) Modifier.background(Brush.verticalGradient(listOf(Color(0x00000000), Color(0x12000000), Color(0x3A0B0E13))))
+                      else Modifier.background(Color(0xF70B0E13), androidx.compose.foundation.shape.RoundedCornerShape(30.dp)))
                 .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
