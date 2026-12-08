@@ -81,6 +81,7 @@ async function fromYouTube(id, url) {
   }
   return {
     kind: 'youtube', source: 'YouTube', title, poster, plot: '', year: '',
+    sources: { title: 'YouTube oEmbed', poster: 'صورة يوتيوب', plot: 'مش موجود', year: 'مش موجود', players: 'لينك الفيديو' },
     players: [{ label: 'يوتيوب', url: 'https://www.youtube.com/watch?v=' + id, yt: id }],
     episodes: [], channel: author, note: ''
   };
@@ -112,6 +113,7 @@ async function fromPlaylist(url) {
   }
   return {
     kind: 'playlist', source: 'YouTube', title, poster, plot: '', year: '',
+    sources: { title: 'og:title', poster: 'og:image', plot: 'مش موجود', year: 'مش موجود', episodes: 'صفحة قائمة التشغيل' },
     players: [], episodes,
     channel: '', note: episodes.length ? '' : 'مقدرتش أطلع حلقات من اللينك ده.'
   };
@@ -128,19 +130,42 @@ async function fromPage(url) {
   }
   const ld = jsonLd(html);
   const movie = ld.find(o => /Movie|TVSeries|TVSeason/i.test(String(o['@type']))) || {};
-  const title = clean(movie.name || meta(html, 'og:title') || meta(html, 'twitter:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
-  let poster = meta(html, 'og:image') || meta(html, 'twitter:image') || '';
-  if (!poster && movie.image) poster = typeof movie.image === 'string' ? movie.image : (movie.image.url || '');
+  const src = {};
+
+  let title = clean(movie.name || '');
+  if (title) src.title = 'JSON-LD';
+  if (!title) { title = meta(html, 'og:title'); if (title) src.title = 'og:title'; }
+  if (!title) { title = meta(html, 'twitter:title'); if (title) src.title = 'twitter:title'; }
+  if (!title) {
+    const t = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
+    title = clean(t);
+    if (title) src.title = 'عنوان الصفحة';
+  }
+
+  let poster = meta(html, 'og:image');
+  if (poster) src.poster = 'og:image';
+  if (!poster) { poster = meta(html, 'twitter:image'); if (poster) src.poster = 'twitter:image'; }
+  if (!poster && movie.image) { poster = typeof movie.image === 'string' ? movie.image : (movie.image.url || ''); if (poster) src.poster = 'JSON-LD'; }
   poster = absolute(poster, url);
-  const plot = clean(movie.description || meta(html, 'og:description') || meta(html, 'description') || '');
-  const year = String(movie.datePublished || '').slice(0, 4) || (title.match(/\((\d{4})\)/) || [])[1] || '';
+
+  let plot = clean(movie.description || '');
+  if (plot) src.plot = 'JSON-LD';
+  if (!plot) { plot = clean(meta(html, 'og:description')); if (plot) src.plot = 'og:description'; }
+  if (!plot) { plot = clean(meta(html, 'description')); if (plot) src.plot = 'meta description'; }
+
+  let year = String(movie.datePublished || '').slice(0, 4);
+  if (year) src.year = 'JSON-LD';
+  if (!year) { year = (title.match(/\((\d{4})\)/) || [])[1] || ''; if (year) src.year = 'من العنوان'; }
+
   const players = playersFrom(html, url);
+  if (players.length) src.players = 'الصفحة نفسها (iframe / m3u8 / mp4)';
+
   let note = '';
   if (!title && !players.length) note = 'الموقع ده مش بيرجّع بيانات للقراءة (محتاج جافاسكريبت أو مانع سحب).';
   else if (!players.length) note = 'لقيت الاسم والبوستر بس مفيش مشغل واضح في الصفحة.';
   return {
     kind: 'page', source: new URL(url).hostname.replace(/^www\./, ''),
-    title, poster, plot, year, players, episodes: [], channel: '', note
+    title, poster, plot, year, players, episodes: [], channel: '', note, sources: src
   };
 }
 
@@ -160,7 +185,8 @@ export async function extract(raw) {
   if (/\.(mp4|m3u8|mkv|webm)(\?|$)/i.test(url)) {
     const name = decodeURIComponent(parsed.pathname.split('/').pop() || 'فيديو').replace(/\.[a-z0-9]+$/i, '');
     return { kind: 'file', source: parsed.hostname, title: name.replace(/[-_]+/g, ' '), poster: '', plot: '', year: '',
-      players: [{ label: 'سيرفر مباشر', url }], episodes: [], channel: '', note: '', url };
+      players: [{ label: 'سيرفر مباشر', url }], episodes: [], channel: '', note: '', url,
+      sources: { title: 'اسم الملف', poster: 'مش موجود', plot: 'مش موجود', year: 'مش موجود', players: 'لينك مباشر' } };
   }
   return Object.assign(await fromPage(url), { url });
 }

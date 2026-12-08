@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>كينج — إدارة المحتوى</title>
 <style>
-  :root { --bg:#0b0f14; --card:#131a23; --line:#1f2a36; --txt:#eef2f6; --mut:#8b9aab; --acc:#22c55e; }
+  :root { --bg:#0b0f14; --card:#131a23; --line:#1f2a36; --txt:#eef2f6; --mut:#8b9aab; --acc:#22c55e; --warn:#f59e0b; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
   header { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
@@ -29,12 +29,16 @@
   img.p { width:38px; height:54px; object-fit:cover; border-radius:6px; background:#0e141b; }
   .pill { font-size:11px; background:#1b2531; color:var(--mut); padding:2px 8px; border-radius:999px; }
   .msg { font-size:13px; margin-top:10px; }
-  .ok { color:var(--acc); } .err { color:#f87171; }
+  .ok { color:var(--acc); } .err { color:#f87171; } .warn { color:var(--warn); }
   .prev { display:flex; gap:14px; align-items:flex-start; }
-  .prev img { width:96px; border-radius:10px; }
+  .prev img { width:96px; border-radius:10px; background:#0e141b; }
   .eps { font-size:12px; color:var(--mut); max-height:120px; overflow:auto; }
   .hide { display:none; }
   .banner { font-size:12px; color:var(--mut); background:#0e141b; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:14px; }
+  .src { display:block; font-size:10px; color:var(--acc); margin-top:2px; }
+  .src.miss { color:var(--mut); }
+  .dup { border:1px solid var(--warn); background:#1d1a12; border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13px; }
+  .queued { color:var(--warn); font-size:11px; }
 </style>
 </head>
 <body>
@@ -45,7 +49,7 @@
 </header>
 
 <div class="wrap">
-  <div class="banner">كل تعديل بيتسجل باسمه ووقته في سجل النشر، وبيظهر في التطبيق خلال ٥ دقايق كحد أقصى.</div>
+  <div class="banner">قبل أي حفظ بيتأكد إن العنصر مش موجود. كل تعديل بيتسجل باسمه ووقته في سجل النشر.</div>
 
   <div class="card">
     <div style="font-weight:700;font-size:14px">إضافة بلينك</div>
@@ -66,18 +70,19 @@
         </div>
       </div>
       <div class="row" style="margin-top:12px">
-        <div><label>الاسم</label><input id="fTitle"></div>
-        <div style="max-width:110px"><label>السنة</label><input id="fYear"></div>
+        <div><label>الاسم <span id="srcTitle" class="src"></span></label><input id="fTitle"></div>
+        <div style="max-width:110px"><label>السنة <span id="srcYear" class="src"></span></label><input id="fYear"></div>
         <div style="max-width:150px"><label>القسم</label>
-          <select id="fCat"><option value="masri">مصري</option><option value="arabi">عربي</option><option value="world">أجنبي</option></select>
+          <select id="fCat"><option value="masri">مصري</option><option value="arabi">عربي</option><option value="world">أجنبي</option><option value="classic">كلاسيك</option></select>
         </div>
       </div>
       <div class="row">
-        <div><label>البوستر</label><input id="fPoster"></div>
+        <div><label>البوستر <span id="srcPoster" class="src"></span></label><input id="fPoster"></div>
         <div style="max-width:130px"><label>الدقايق</label><input id="fMin"></div>
       </div>
-      <label>القصة</label><textarea id="fPlot"></textarea>
-      <label>المشغلات (لينك في كل سطر)</label><textarea id="fPlayers"></textarea>
+      <label>القصة <span id="srcPlot" class="src"></span></label><textarea id="fPlot"></textarea>
+      <label>المشغلات (لينك في كل سطر) <span id="srcPlayers" class="src"></span></label><textarea id="fPlayers"></textarea>
+      <div id="dupBox" class="dup hide"></div>
       <div style="margin-top:12px"><button id="save">حفظ</button> <button class="ghost" id="cancel">إلغاء</button></div>
     </div>
     <div class="msg" id="saveMsg"></div>
@@ -94,9 +99,48 @@
 const TOPIC = 'kk-admin-440962ab37d333bb6568309c60fff89ed9378ae4';
 const DATA = 'https://kingkora-app.pages.dev/media.json';
 const $ = id => document.getElementById(id);
-let media = null, current = null;
+let media = null, current = null, pendingIds = new Set();
 
 function say(el, txt, ok) { const e = $(el); e.textContent = txt; e.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+// ---------- Arabic-aware normalisation: diacritics, hamza forms, ta marbuta, alef maqsura ----------
+function norm(s) {
+  return (s || '').toString()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')      // tashkeel + tatweel
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىئي]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ة/g, 'ه')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim().toLowerCase();
+}
+
+function ytOf(u) { const m = (u || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; }
+
+function allItems() {
+  const out = [];
+  (media.movies || []).forEach((m, i) => out.push({ kind: 'movies', i, m }));
+  (media.series || []).forEach((m, i) => out.push({ kind: 'series', i, m }));
+  return out;
+}
+
+function findDuplicate(cand) {
+  const nt = norm(cand.title);
+  const candYt = new Set();
+  (cand.players || []).forEach(u => { const y = ytOf(u); if (y) candYt.add(y); });
+  if (cand.yt) candYt.add(cand.yt);
+  const candUrls = new Set((cand.players || []).filter(Boolean));
+  for (const it of allItems()) {
+    const m = it.m;
+    if (cand.id && m.id === cand.id) return { ...it, why: 'نفس الـid' };
+    const ys = [m.yt, ytOf(m.url)].filter(Boolean);
+    (m.episodes || []).forEach(e => { if (e.yt) ys.push(e.yt); if (e.url) ys.push(ytOf(e.url)); });
+    for (const y of ys) if (y && candYt.has(y)) return { ...it, why: 'نفس لينك يوتيوب' };
+    for (const u of candUrls) if (m.url === u || (m.episodes || []).some(e => e.url === u)) return { ...it, why: 'نفس لينك المصدر' };
+    if (nt && norm(m.title) === nt) return { ...it, why: 'نفس الاسم' };
+  }
+  return null;
+}
 
 async function load() {
   const r = await fetch(DATA + '?t=' + Date.now(), { cache: 'no-store' });
@@ -122,25 +166,24 @@ function slug(s) {
 
 function render() {
   const q = ($('q').value || '').trim();
-  const rows = [];
-  (media.movies || []).forEach((m, i) => rows.push(['movies', i, m]));
-  (media.series || []).forEach((m, i) => rows.push(['series', i, m]));
+  const nq = norm(q);
   const tb = $('tbl').querySelector('tbody');
   tb.innerHTML = '';
   let n = 0;
-  rows.forEach(([kind, i, m]) => {
-    if (q && !(m.title || '').includes(q)) return;
+  allItems().forEach(({ kind, i, m }) => {
+    if (nq && !norm(m.title).includes(nq)) return;
     n++;
     const tr = document.createElement('tr');
-    tr.innerHTML = '<td><img class="p" src="' + (m.poster || '') + '"></td><td>' + m.title + '</td><td>' + (m.cat || '') + '</td><td>' + (m.year || '') + '</td><td>' + ((m.episodes || []).length) + '</td>';
+    tr.innerHTML = '<td><img class="p" src="' + (m.poster || '') + '"></td><td>' + m.title + (pendingIds.has(m.id) ? ' <span class="queued">· في الطابور</span>' : '') + '</td><td>' + (m.cat || '') + '</td><td>' + (m.year || '') + '</td><td>' + ((m.episodes || []).length) + '</td>';
     const td = document.createElement('td');
     const ed = document.createElement('button');
     ed.className = 'ghost'; ed.textContent = 'تعديل';
     ed.onclick = () => {
-      current = { kind, i, m };
+      current = { kind, i, m, episodes: [] };
       fillForm({ title: m.title, year: m.year, cat: m.cat, poster: m.poster, plot: m.plot || '', minutes: m.minutes,
-        players: (m.episodes && m.episodes.length ? m.episodes.map(e => e.url) : [m.url || ('https://www.youtube.com/watch?v=' + (m.yt || ''))]).filter(Boolean) });
+        players: (m.episodes && m.episodes.length ? m.episodes.map(e => e.url) : [m.url || ('https://www.youtube.com/watch?v=' + (m.yt || ''))]).filter(Boolean) }, null);
       $('preview').classList.remove('hide');
+      $('dupBox').classList.add('hide');
     };
     const del = document.createElement('button');
     del.className = 'ghost'; del.textContent = 'مسح'; del.style.marginRight = '6px';
@@ -158,13 +201,53 @@ function render() {
   say('listMsg', n + ' عنصر', true);
 }
 
-function fillForm(v) {
+function srcChip(el, label) {
+  const e = $(el);
+  if (label && label !== 'مش موجود') { e.textContent = '· ' + label; e.className = 'src'; }
+  else { e.textContent = label ? '· ' + label : ''; e.className = 'src miss'; }
+}
+
+function fillForm(v, sources) {
   $('fTitle').value = v.title || ''; $('fYear').value = v.year || ''; $('fCat').value = v.cat || 'masri';
   $('fPoster').value = v.poster || ''; $('fMin').value = v.minutes || ''; $('fPlot').value = v.plot || '';
   $('fPlayers').value = (v.players || []).join('\n');
   $('pvPoster').src = v.poster || ''; $('pvTitle').textContent = v.title || '';
   $('pvMeta').textContent = [v.year, v.cat].filter(Boolean).join(' · ');
   $('pvPlot').textContent = v.plot || '';
+  const s = sources || {};
+  srcChip('srcTitle', s.title); srcChip('srcYear', s.year); srcChip('srcPoster', s.poster);
+  srcChip('srcPlot', s.plot); srcChip('srcPlayers', s.players || s.episodes);
+}
+
+function candidateFromForm() {
+  const title = $('fTitle').value.trim();
+  const players = $('fPlayers').value.split('\n').map(s => s.trim()).filter(Boolean);
+  return { id: (current && current.m && current.m.id) || slug(title), title, players,
+           yt: players.map(ytOf).filter(Boolean)[0] || '' };
+}
+
+function checkDup() {
+  const cand = candidateFromForm();
+  const dup = findDuplicate(cand);
+  const box = $('dupBox');
+  if (dup && !(current && current.m && current.m.id === dup.m.id)) {
+    box.className = 'dup';
+    box.innerHTML = 'موجود بالفعل — ' + dup.why + ': <b>' + dup.m.title + '</b> (' + (dup.m.year || '؟') + ')' +
+      '<div style="margin-top:8px"><button class="ghost" id="openDup">افتحه للتعديل</button></div>';
+    box.classList.remove('hide');
+    setTimeout(() => {
+      const b = $('openDup');
+      if (b) b.onclick = () => {
+        current = { kind: dup.kind, i: dup.i, m: dup.m, episodes: [] };
+        fillForm({ title: dup.m.title, year: dup.m.year, cat: dup.m.cat, poster: dup.m.poster, plot: dup.m.plot || '', minutes: dup.m.minutes,
+          players: (dup.m.episodes && dup.m.episodes.length ? dup.m.episodes.map(e => e.url) : [dup.m.url || ('https://www.youtube.com/watch?v=' + (dup.m.yt || ''))]).filter(Boolean) }, null);
+        box.classList.add('hide');
+      };
+    }, 0);
+    return dup;
+  }
+  box.classList.add('hide');
+  return null;
 }
 
 $('pull').onclick = async () => {
@@ -177,19 +260,24 @@ $('pull').onclick = async () => {
     if (j.error) { say('pullMsg', j.note || 'مقدرتش أسحب من اللينك ده', false); return; }
     const players = (j.players || []).map(p => p.url).concat((j.episodes || []).map(e => 'https://www.youtube.com/watch?v=' + e.yt));
     current = { kind: (j.episodes || []).length ? 'series' : 'movies', i: -1, m: null, episodes: j.episodes || [], src: j.source || '' };
-    fillForm({ title: j.title, year: j.year, cat: 'masri', poster: j.poster, plot: j.plot, minutes: '', players });
+    fillForm({ title: j.title, year: j.year, cat: 'masri', poster: j.poster, plot: j.plot, minutes: '', players }, j.sources);
     $('pvEps').textContent = (j.episodes || []).length ? ('حلقات: ' + j.episodes.length + ' — ' + j.episodes.slice(0, 6).map(e => e.title).join(' · ')) : '';
     $('preview').classList.remove('hide');
-    say('pullMsg', j.note || 'اتسحب ✓ راجعه وعدّل قبل الحفظ', !j.note);
+    say('pullMsg', j.note || ('اتسحب من ' + (j.source || 'اللينك') + ' ✓ راجعه قبل الحفظ'), !j.note);
+    checkDup();
   } catch (e) { say('pullMsg', 'السحب فشل: ' + e.message, false); }
 };
+
+$('fTitle').oninput = checkDup;
+$('fPlayers').oninput = checkDup;
 
 $('save').onclick = async () => {
   const title = $('fTitle').value.trim();
   if (!title) { say('saveMsg', 'اكتب الاسم', false); return; }
+  const dup = checkDup();
+  if (dup) { say('saveMsg', 'موجود بالفعل — مش هيتضاف تاني. تقدر تفتحه وتعدّله من فوق.', false); return; }
   const players = $('fPlayers').value.split('\n').map(s => s.trim()).filter(Boolean);
   const isYT = u => /youtube\.com|youtu\.be/.test(u);
-  const ytId = u => { const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; };
   const epSrc = current && current.episodes && current.episodes.length ? current.episodes : [];
   const item = {
     id: (current && current.m && current.m.id) || slug(title),
@@ -208,21 +296,24 @@ $('save').onclick = async () => {
     item.url = 'https://www.youtube.com/watch?v=' + epSrc[0].yt;
     item.yt = epSrc[0].yt;
   } else if (players.length) {
-    if (players.length === 1 && isYT(players[0])) { item.yt = ytId(players[0]); item.url = players[0]; }
+    if (players.length === 1 && isYT(players[0])) { item.yt = ytOf(players[0]); item.url = players[0]; }
     else if (players.length === 1) { item.url = players[0]; }
-    else { item.episodes = players.map((u, i) => ({ title: 'سيرفر ' + (i + 1), url: u, minutes: 0, year: item.year, rating: 0 })); item.url = players[0]; if (isYT(players[0])) item.yt = ytId(players[0]); }
+    else { item.episodes = players.map((u, i) => ({ title: 'سيرفر ' + (i + 1), url: u, minutes: 0, year: item.year, rating: 0 })); item.url = players[0]; if (isYT(players[0])) item.yt = ytOf(players[0]); }
   }
   const kind = (current && current.kind) || 'movies';
   say('saveMsg', 'بنحفظ...', true);
   try {
     await queue({ action: 'upsert', kind, item });
-    say('saveMsg', 'اتحفظ في الطابور ✓ هيظهر في التطبيق خلال ٥ دقايق كحد أقصى', true);
-    $('preview').classList.add('hide'); current = null;
-    setTimeout(() => load().catch(() => {}), 6000);
+    pendingIds.add(item.id);
+    say('saveMsg', 'اتحفظ ✓ هيظهر في التطبيق على طول، والـworkflow بيثبته في الملف خلال دقايق', true);
+    $('preview').classList.add('hide');
+    current = null;
+    render();
+    setTimeout(() => load().catch(() => {}), 8000);
   } catch (e) { say('saveMsg', e.message, false); }
 };
 
-$('cancel').onclick = () => { $('preview').classList.add('hide'); current = null; };
+$('cancel').onclick = () => { $('preview').classList.add('hide'); $('dupBox').classList.add('hide'); current = null; };
 $('q').oninput = render;
 $('reload').onclick = () => load().then(() => say('listMsg', 'اتحدّث ✓', true)).catch(e => say('listMsg', e.message, false));
 load().catch(e => say('listMsg', e.message, false));
