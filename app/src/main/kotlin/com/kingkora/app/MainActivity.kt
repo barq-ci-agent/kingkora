@@ -952,7 +952,6 @@ fun AppRoot(act: MainActivity) {
     var newsOpen by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<MediaItem?>(null) }
     var playing by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var webPlay by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     LaunchedEffect(reload, RELOAD, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
@@ -995,7 +994,6 @@ fun AppRoot(act: MainActivity) {
     BackHandler(enabled = true) {
         when {
             playing != null -> playing = null
-            webPlay != null -> webPlay = null
             detail != null -> detail = null
             newsOpen -> newsOpen = false
             openFx != null -> openFx = null
@@ -1020,15 +1018,8 @@ fun AppRoot(act: MainActivity) {
         }
     }
     val hap = LocalHapticFeedback.current
-    val glassLayer = rememberGraphicsLayer()
-    val blurOk = Build.VERSION.SDK_INT >= 31
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().then(
-            if (blurOk) Modifier.drawWithContent {
-                glassLayer.record(this, layoutDirection, size.toIntSize()) { this@drawWithContent.drawContent() }
-                drawLayer(glassLayer)
-            } else Modifier
-        )) {
+        Column(Modifier.fillMaxSize()) {
             if (!Net.online || err) Text(if (!Net.online) "لا يوجد اتصال. بنعرض آخر بيانات محفوظة" else "تعذر تحديث البيانات، بنعيد المحاولة",
                 color = Color.White, fontSize = 12.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().background(Color(0xFFB45309)).padding(vertical = 5.dp))
@@ -1050,23 +1041,14 @@ fun AppRoot(act: MainActivity) {
                         "table" -> TableScreen(ball) { openTeam = it }
                         "prayer" -> PrayerScreen(act, now)
                         "movies", "series", "channels" -> CatalogScreen(t, remote.media, { mi ->
-                            if (mi.yt.isNotEmpty()) webPlay = mi.yt to mi.title else detail = mi
+                            detail = mi
                         }) { tab = it }
                         else -> MoreScreen(act, remote, now) { newsOpen = true }
                     }
                 }
             }
         }
-        Box(Modifier.fillMaxSize().drawBehind {
-                if (blurOk) {
-                    val m = 12.dp.toPx(); val b = 14.dp.toPx(); val h = 62.dp.toPx(); val r = 30.dp.toPx()
-                    glassLayer.renderEffect = BlurEffect(14f, 14f, TileMode.Clamp)
-                    clipPath(Path().apply { addRoundRect(RoundRect(m, size.height - b - h, size.width - m, size.height - b, CornerRadius(r))) }) {
-                        drawLayer(glassLayer)
-                    }
-                    glassLayer.renderEffect = null
-                }
-            }) {
+        Box(Modifier.fillMaxSize()) {
             val adBanner = remember { Ads.bannerView(act) }
             if (adBanner != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .padding(horizontal = 12.dp).padding(bottom = 84.dp).height(50.dp)) {
@@ -1117,7 +1099,6 @@ fun AppRoot(act: MainActivity) {
             onOpen = { detail = it })
     }
     playing?.let { (url, title) -> PlayerScreen(url, title) { playing = null } }
-    webPlay?.let { (url, title) -> WebPlayerScreen(url, title) { webPlay = null } }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
         SplashScreen()

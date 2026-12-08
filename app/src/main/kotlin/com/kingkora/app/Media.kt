@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -424,24 +422,3 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit) {
     }
 }
 
-/** YouTube-only channels: the official player runs inside the app, never in an outside browser. */
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-fun WebPlayerScreen(url: String, title: String, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Color.Black)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("✕", color = Color.White, fontSize = 18.sp, modifier = Modifier.clickable { onBack() }.padding(6.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        AndroidView(factory = { c ->
-            WebView(c).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.mediaPlaybackRequiresUserGesture = false
-                webViewClient = WebViewClient()
-                loadUrl(url)
-            }
-        }, modifier = Modifier.fillMaxWidth().weight(1f))
-    }
-}
