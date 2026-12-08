@@ -22,6 +22,12 @@ let applied = 0;
 for (const e of events) {
   let p;
   try { p = JSON.parse(e.message); } catch { continue; }
+  if (p.action === 'sections' && Array.isArray(p.sections)) {
+    media.sections = p.sections.filter(x => x && x.key).map(x => ({ key: String(x.key), label: String(x.label || x.key), kind: x.kind === 'series' ? 'series' : 'movies' }));
+    log.push({ at: new Date().toISOString(), action: 'sections', kind: 'sections', title: media.sections.map(x => x.label).join(' · '), id: 'sections', msg: e.id });
+    applied++;
+    continue;
+  }
   const kind = p.kind === 'series' ? 'series' : p.kind === 'channels' ? 'channels' : 'movies';
   const list = media[kind] || (media[kind] = []);
   const item = p.item || {};
