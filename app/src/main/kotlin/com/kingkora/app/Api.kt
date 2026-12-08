@@ -85,4 +85,21 @@ object Api {
         prefs(c).edit().putLong("adfree", j.optLong("adFreeUntil", 0L)).putInt("balance", j.optInt("balance", 0)).apply()
         return true
     }
+
+    /** True once this install has used its free trial of the ad blocker switch. */
+    fun trialUsed(c: Context): Boolean = prefs(c).getBoolean("adtrial", false)
+
+    /** The blocker switch itself: free for [days] days, once per install. Points plans cover longer. */
+    fun startTrial(c: Context, days: Int = 7): Boolean {
+        if (trialUsed(c)) return false
+        prefs(c).edit()
+            .putLong("adfree", System.currentTimeMillis() + days.toLong() * 86_400_000L)
+            .putBoolean("adtrial", true)
+            .apply()
+        return true
+    }
+
+    fun stopAdFree(c: Context) {
+        prefs(c).edit().putLong("adfree", 0L).apply()
+    }
 }

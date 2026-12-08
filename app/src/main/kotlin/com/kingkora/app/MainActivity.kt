@@ -873,17 +873,41 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
                 val scope = rememberCoroutineScope()
                 var bal by remember { mutableStateOf(Api.balance(ctx)) }
                 var freeUntil by remember { mutableStateOf(Api.adFreeUntil(ctx)) }
+                var trial by remember { mutableStateOf(Api.trialUsed(ctx)) }
+                var note by remember { mutableStateOf("") }
                 LaunchedEffect(Unit) {
                     withContext(Dispatchers.IO) { runCatching { Api.ensureUser(ctx); Api.credit(ctx, "daily_open", Api.cairoDay()); Api.refresh(ctx) } }
-                    bal = Api.balance(ctx); freeUntil = Api.adFreeUntil(ctx)
+                    bal = Api.balance(ctx); freeUntil = Api.adFreeUntil(ctx); trial = Api.trialUsed(ctx)
                 }
                 val nowMs = System.currentTimeMillis()
+                val blocking = freeUntil > nowMs
                 CardBox {
-                    Text("النقاط", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text(if (bal < 0) "بنحسب رصيدك..." else "$bal نقطة", color = ACC, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(if (freeUntil > nowMs) "بدون إعلانات لحد " + dayLabel(freeUntil) else "الإعلانات شغالة. النقاط بتشيلها.",
-                        color = MUTED, fontSize = 11.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("مانع الإعلانات", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                if (blocking) "الإعلانات مقفولة لحد " + dayLabel(freeUntil)
+                                else if (trial) "الإعلانات شغالة. النقاط بتشيلها."
+                                else "اقفله مجانًا ٧ أيام.",
+                                color = if (blocking) ACC else MUTED, fontSize = 11.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        IosSwitch(checked = blocking, onChange = { want ->
+                            if (!want) { Api.stopAdFree(ctx); freeUntil = 0L; note = "" }
+                            else if (!trial) { Api.startTrial(ctx); freeUntil = Api.adFreeUntil(ctx); trial = true; note = "" }
+                            else if (bal >= 1000) {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) { runCatching { Api.redeem(ctx, "7") } }
+                                    bal = Api.balance(ctx); freeUntil = Api.adFreeUntil(ctx)
+                                    if (freeUntil <= System.currentTimeMillis()) note = "مش عارف أشحنه دلوقتي، جرّب تاني."
+                                }
+                            } else note = "التجربة المجانية خلصت. محتاج ١٠٠٠ نقطة."
+                        })
+                    }
+                    if (note.isNotEmpty()) Text(note, color = ACC, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                     Spacer(Modifier.height(10.dp))
+                    Text(if (bal < 0) "بنحسب رصيدك..." else "$bal نقطة", color = ACC, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("7" to "١٠٠٠ نقطة = ٧ أيام", "30" to "٣٠٠٠ نقطة = ٣٠ يوم").forEach { pair ->
                             val cost = if (pair.first == "7") 1000 else 3000
