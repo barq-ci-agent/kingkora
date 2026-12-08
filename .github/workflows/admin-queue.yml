@@ -1,7 +1,7 @@
 name: admin queue
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 concurrency:
   group: admin-queue
@@ -11,6 +11,7 @@ permissions:
 jobs:
   drain:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,15 +23,21 @@ jobs:
           path: .adminsrc
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - name: Drain the admin queue
+      - name: Drain the admin queue in a tight loop
         env:
           ADMIN_TOPIC: ${{ secrets.ADMIN_TOPIC }}
-        run: node .adminsrc/.github/scripts/admin-apply.mjs
-      - name: Publish
         run: |
           git config user.name "king admin queue"
           git config user.email "admin@kingkora.local"
-          git add media.json admin-log.json admin-state.json
-          git diff --staged --quiet && echo "no changes" && exit 0
-          git commit -m "admin: publish queued edits"
-          git push origin HEAD:gh-pages
+          end=$((SECONDS+560))
+          while [ $SECONDS -lt $end ]; do
+            node .adminsrc/.github/scripts/admin-apply.mjs || true
+            if ! git diff --quiet media.json admin-log.json; then
+              git add media.json admin-log.json
+              git commit -m "admin: publish queued edits"
+              git pull --rebase -q origin gh-pages || true
+              git push origin HEAD:gh-pages
+              echo "published at $(date -u +%H:%M:%S)"
+            fi
+            sleep 15
+          done

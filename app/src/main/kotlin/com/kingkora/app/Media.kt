@@ -15,6 +15,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -137,6 +142,7 @@ fun MediaTabs(kind: String, onPick: (String) -> Unit) {
 /** Films / series / channels: the same screen shape, driven by media.json. */
 @Composable
 fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPickTab: (String) -> Unit) {
+    var searching by remember(kind) { mutableStateOf(false) }
     var genre by remember(kind) { mutableStateOf("الكل") }
     var year by remember(kind) { mutableStateOf(0) }
     var sort by remember(kind) { mutableStateOf("الأحدث") }
@@ -153,12 +159,19 @@ fun CatalogScreen(kind: String, media: Media, onOpen: (MediaItem) -> Unit, onPic
         (if (rated.isNotEmpty()) rated else all.sortedByDescending { it.year }).take(12)
     }
 
+    if (searching) {
+        SearchScreen(media, onOpen) { searching = false }
+        return
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(when (kind) { "movies" -> "أفلام"; "series" -> "مسلسلات"; "channels" -> "قنوات"; else -> "المكتبة" },
                 color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Text("${shown.size} عنوان", color = MUTED, fontSize = 11.sp)
+            Spacer(Modifier.width(10.dp))
+            Icon(Icons.Filled.Search, contentDescription = "بحث", tint = Color.White,
+                modifier = Modifier.size(21.dp).clickable { searching = true })
         }
         MediaTabs(kind, onPickTab)
         if (all.isEmpty()) {
@@ -592,5 +605,88 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
         Text(status, color = Color(0xFFCBD5E1), fontSize = 11.sp, modifier = Modifier.padding(14.dp))
         Text("بيتشغّل على مشغل يوتيوب الرسمي. الإعلانات اللي بتظهر إعلانات يوتيوب نفسها.",
             color = Color(0xFF5B6577), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp))
+    }
+}
+
+
+/**
+ * Arabic-friendly search: ignores tashkeel and tatweel, treats أ إ آ as ا, ى/ئ/ي as one letter,
+ * ة as ه, and drops a leading "ال" from every word so "مومياء" finds "المومياء".
+ */
+fun arNorm(raw: String): String {
+    val sb = StringBuilder()
+    for (ch in raw) {
+        if (ch in '\u064B'..'\u0652' || ch == '\u0670' || ch == '\u0640') continue
+        val c = when (ch) {
+            'أ', 'إ', 'آ', 'ٱ' -> 'ا'
+            'ى', 'ئ', 'ي' -> 'ي'
+            'ؤ' -> 'و'
+            'ة' -> 'ه'
+            else -> ch
+        }
+        sb.append(if (c.isLetterOrDigit()) c.lowercaseChar() else ' ')
+    }
+    return sb.toString().split(' ').filter { it.isNotEmpty() }
+        .map { if (it.length > 3 && it.startsWith("ال")) it.substring(2) else it }
+        .joinToString(" ")
+}
+
+@Composable
+fun SearchScreen(media: Media, onOpen: (MediaItem) -> Unit, onClose: () -> Unit) {
+    var q by remember { mutableStateOf("") }
+    val nq = remember(q) { arNorm(q) }
+    val results = remember(nq, media) {
+        if (nq.isEmpty()) emptyList() else {
+            val pool = media.movies.map { "movie" to it } + media.series.map { "series" to it } + media.channels.map { "channel" to it }
+            pool.filter { (_, m) ->
+                val n = arNorm(m.title)
+                n.contains(nq) || arNorm(m.sub).contains(nq) || nq.split(' ').all { n.contains(it) }
+            }.map { it.second }
+        }
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("بحث", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Filled.Close, contentDescription = "إغلاق", tint = MUTED,
+                modifier = Modifier.size(22.dp).clickable { onClose() })
+        }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x1FFFFFFF))
+            .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Search, contentDescription = null, tint = MUTED, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(9.dp))
+            Box(Modifier.weight(1f)) {
+                if (q.isEmpty()) Text("اكتب اسم فيلم أو مسلسل أو قناة", color = MUTED, fontSize = 13.sp)
+                BasicTextField(
+                    value = q, onValueChange = { q = it }, singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(ACC),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        if (nq.isEmpty()) {
+            Box(Modifier.fillMaxWidth().padding(top = 30.dp), contentAlignment = Alignment.Center) {
+                Text("دوّر بالعربي أو الإنجليزي، من غير ما تقلق من الهمزات والتشكيل.", color = MUTED, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+        } else if (results.isEmpty()) {
+            Box(Modifier.fillMaxWidth().padding(top = 30.dp), contentAlignment = Alignment.Center) {
+                Text("مفيش حاجة اسمها «" + q + "».", color = MUTED, fontSize = 13.sp)
+            }
+        } else {
+            Text("${results.size} نتيجة", color = MUTED, fontSize = 11.sp, modifier = Modifier.padding(bottom = 6.dp))
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                contentPadding = PaddingValues(bottom = 215.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(results, key = { "q" + it.id.ifEmpty { it.title } }) { m ->
+                    PosterCard(m, onOpen, showSub = false)
+                }
+            }
+        }
     }
 }
