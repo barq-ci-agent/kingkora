@@ -89,6 +89,25 @@
   </div>
 
   <div class="card">
+    <div style="font-weight:700;font-size:14px">الإعلانات</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:4px">الأماكن اللي إعلاناتنا بتظهر فيها: بانر فوق البار السفلي، وإعلان بين المحتوى (قبل ما يفتح فيلم).</div>
+    <div id="adsList" style="margin-top:10px"></div>
+    <div class="msg" id="adsMsg"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;font-size:14px">بانر خاص بينا</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:4px">صورة بتظهر في الرئيسية جوه التطبيق، ولما حد يدوس عليها بيفتح اللينك جوه التطبيق. دي حاجة زيادة عن إعلانات الشبكة، مش بديل عنها.</div>
+    <div id="bannerNow" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px">
+      <div><label>الصورة (PNG أو JPG)</label><input id="bannerFile" type="file" accept="image/*"></div>
+      <div><label>لينك عند الضغط</label><input id="bannerLink" placeholder="https://..."></div>
+    </div>
+    <div style="margin-top:12px"><button id="bannerSend">ارفع البانر</button> <button class="ghost" id="bannerOff">اقفله</button></div>
+    <div class="msg" id="bannerMsg"></div>
+  </div>
+
+  <div class="card">
     <div style="font-weight:700;font-size:14px">الأقسام</div>
     <div style="font-size:12px;color:var(--mut);margin-top:4px">رتّب الأقسام، غيّر أساميها، أو زوّد قسم جديد. أي تغيير بيظهر في التطبيق زي أي تعديل تاني.</div>
     <div id="secList" style="margin-top:10px"></div>
@@ -212,6 +231,8 @@ function render() {
   });
   say('listMsg', n + ' عنصر', true);
   renderSections();
+  renderAds();
+  renderBanner();
 }
 
 function srcChip(el, label) {
@@ -379,6 +400,76 @@ $('secAdd').onclick = () => {
   media.sections.push({ key, label, kind: $('secKind').value });
   $('secLabel').value = '';
   saveSections();
+};
+
+function renderAds() {
+  const a = media.ads || { enabled: true, banner: true, interstitial: true };
+  const box = $('adsList');
+  box.innerHTML = '';
+  const rows = [
+    ['enabled', 'كل الإعلانات (المفتاح الكبير)'],
+    ['banner', 'البانر فوق البار السفلي'],
+    ['interstitial', 'الإعلان بين المحتوى']
+  ];
+  rows.forEach(([key, label]) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)';
+    row.innerHTML = '<div style="flex:1;font-size:13px">' + label + '</div>';
+    const btn = document.createElement('button');
+    btn.className = a[key] ? '' : 'ghost';
+    btn.textContent = a[key] ? 'شغال' : 'مقفول';
+    btn.onclick = () => {
+      const next = { enabled: a.enabled !== false, banner: a.banner !== false, interstitial: a.interstitial !== false };
+      next[key] = !(a[key] !== false);
+      media.ads = next;
+      saveAds(next);
+    };
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
+async function saveAds(next) {
+  try { await queue({ action: 'ads', ads: next }); say('adsMsg', 'اتحفظ ✓ هيطبق في التطبيق خلال أقل من دقيقة', true); renderAds(); }
+  catch (e) { say('adsMsg', e.message, false); }
+}
+
+function renderBanner() {
+  const b = media.banner;
+  const box = $('bannerNow');
+  if (!b || !b.image) { box.innerHTML = '<div style="font-size:12px;color:var(--mut)">مفيش بانر مرفوع دلوقتي.</div>'; return; }
+  box.innerHTML = '<img src="' + b.image + '?t=' + Date.now() + '" style="max-width:260px;border-radius:10px;display:block">' +
+    '<div style="font-size:11px;color:var(--mut);margin-top:6px">' + (b.enabled === false ? 'مقفول' : 'ظاهر') + ' · ' + (b.link || 'بدون لينك') + '</div>';
+}
+
+$('bannerSend').onclick = async () => {
+  const f = $('bannerFile').files[0];
+  if (!f) { say('bannerMsg', 'اختار صورة الأول', false); return; }
+  if (f.size > 8 * 1024 * 1024) { say('bannerMsg', 'الصورة كبيرة (أقصى ٨ ميجا)', false); return; }
+  say('bannerMsg', 'بنرفع...', true);
+  try {
+    const r = await fetch('https://ntfy.sh/' + TOPIC, {
+      method: 'PUT',
+      headers: { 'Filename': f.name || 'banner.png', 'X-Message': JSON.stringify({ action: 'banner', link: $('bannerLink').value.trim(), enabled: true }) },
+      body: f
+    });
+    if (!r.ok) throw new Error('الرفع فشل (' + r.status + ')');
+    say('bannerMsg', 'اترفع ✓ هيظهر في التطبيق خلال أقل من دقيقة', true);
+    setTimeout(() => load().catch(() => {}), 60000);
+  } catch (e) { say('bannerMsg', e.message, false); }
+};
+
+$('bannerOff').onclick = async () => {
+  const b = media.banner || {};
+  try {
+    const r = await fetch('https://ntfy.sh/' + TOPIC, {
+      method: 'PUT',
+      headers: { 'Filename': 'off.png', 'X-Message': JSON.stringify({ action: 'banner', link: b.link || '', enabled: false }) },
+      body: new Blob([new Uint8Array([0])], { type: 'image/png' })
+    });
+    if (!r.ok) throw new Error('فشل (' + r.status + ')');
+    say('bannerMsg', 'اتقفل ✓', true);
+  } catch (e) { say('bannerMsg', e.message, false); }
 };
 
 $('cancel').onclick = () => { $('preview').classList.add('hide'); $('dupBox').classList.add('hide'); current = null; };
