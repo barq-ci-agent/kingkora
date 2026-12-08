@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity() {
                         dlProgress?.let { pr ->
                             AlertDialog(
                                 onDismissRequest = {},
-                                title = { Text("تحديث كينج") },
+                                title = { Text("تحديث King TV") },
                                 text = { Column {
                                     Text(dlMsg)
                                     Spacer(Modifier.height(12.dp))
@@ -249,7 +249,7 @@ class MainActivity : ComponentActivity() {
                             AlertDialog(
                                 onDismissRequest = { update = null },
                                 title = { Text("تحديث جديد") },
-                                text = { Text(if (dlMsg.startsWith("تعذر")) dlMsg else "يتوفر إصدار جديد من كينج. سيتم تحميله وتثبيته داخل التطبيق.") },
+                                text = { Text(if (dlMsg.startsWith("تعذر")) dlMsg else "يتوفر إصدار جديد من King TV. سيتم تحميله وتثبيته داخل التطبيق.") },
                                 confirmButton = { TextButton(onClick = { download(u.second); update = null }) { Text("تحميل وتثبيت") } },
                                 dismissButton = { TextButton(onClick = { update = null }) { Text("لاحقًا") } }
                             )
@@ -364,7 +364,7 @@ class MainActivity : ComponentActivity() {
 
     fun share(text: String) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, "كينج").putExtra(Intent.EXTRA_TEXT, text)
+            .putExtra(Intent.EXTRA_SUBJECT, "King TV").putExtra(Intent.EXTRA_TEXT, text)
         startActivity(Intent.createChooser(i, "مشاركة عبر"))
     }
 }
@@ -581,7 +581,7 @@ fun HomeScreen(b: Ball?, now: Long, next: Pair<String, Long>?, remote: Remote, g
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text("كينج", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text("King TV", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text("الدوري المصري الممتاز" + if (b != null && b.season.isNotEmpty()) " · ${b.season}" else "", color = ACC, fontSize = 11.sp)
             }
             if (b != null && b.at > 0) Text(timeLabel(b.at), color = MUTED, fontSize = 10.sp, modifier = Modifier.padding(bottom = 2.dp))
@@ -914,7 +914,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
             item {
                 CardBox {
                     Text("مشاركة التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
-                        .clickable { act.share("كينج - كورة وأفلام ومسلسلات وقنوات: https://kingkora-app.pages.dev") }.padding(vertical = 6.dp))
+                        .clickable { act.share("King TV - كورة وأفلام ومسلسلات وقنوات: https://kingkora-app.pages.dev") }.padding(vertical = 6.dp))
                     Text("الموقع", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
                         .clickable { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kingkora-app.pages.dev"))) }.padding(vertical = 6.dp))
                     Text("إشعار تجريبي", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth()
@@ -925,7 +925,7 @@ fun MoreScreen(act: MainActivity, remote: Remote, now: Long, openNews: () -> Uni
                 CardBox {
                     Text("عن التطبيق", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
-                    Text("كينج: كورة وأفلام ومسلسلات وقنوات. قسم الكورة غير رسمي وغير تابع للاتحاد المصري لكرة القدم أو لأي نادي، والأفلام والمسلسلات والقنوات بتتفتح من مصادرها الرسمية.",
+                    Text("King TV: كورة وأفلام ومسلسلات وقنوات. قسم الكورة غير رسمي وغير تابع للاتحاد المصري لكرة القدم أو لأي نادي، والأفلام والمسلسلات والقنوات بتتفتح من مصادرها الرسمية.",
                         color = MUTED, fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
                     Text("بيانات المباريات: TheSportsDB · مواقيت الصلاة: Aladhan", color = MUTED, fontSize = 11.sp)
@@ -953,6 +953,13 @@ fun AppRoot(act: MainActivity) {
     var detail by remember { mutableStateOf<MediaItem?>(null) }
     var playing by remember { mutableStateOf<Pair<String, String>?>(null) }
     var ytPlay by remember { mutableStateOf<MediaItem?>(null) }
+    // Test hook: `adb shell am start ... --es ytTest <videoId>` opens the YouTube player directly, so
+    // the player can be checked on the emulator without putting a YouTube row in the public catalog.
+    LaunchedEffect(Unit) {
+        act.intent?.getStringExtra("ytTest")?.takeIf { it.isNotBlank() }?.let { id ->
+            ytPlay = MediaItem(title = "اختبار مشغل يوتيوب", yt = id)
+        }
+    }
 
     LaunchedEffect(reload, RELOAD, Net.online) {
         if (!Net.online) { err = ball == null; return@LaunchedEffect }
@@ -1058,7 +1065,7 @@ fun AppRoot(act: MainActivity) {
             }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .height(96.dp)
-                .background(Color(0xFF0B0E13))
+                .background(Color(0xFF101915))
                 .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             val tabs = listOf(
@@ -1142,7 +1149,7 @@ fun AppRoot(act: MainActivity) {
     if (confirmExit) {
         AlertDialog(
             onDismissRequest = { confirmExit = false },
-            title = { Text("تقفل كينج؟") },
+            title = { Text("تقفل King TV؟") },
             text = { Text("اضغط خروج عشان تقفل التطبيق.") },
             confirmButton = { TextButton(onClick = { confirmExit = false; act.finish() }) { Text("خروج", color = ACC) } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("خليك", color = MUTED) } }
@@ -1274,7 +1281,7 @@ fun SplashScreen() {
                         start = Offset(sweep.value * 320f, 0f), end = Offset(sweep.value * 320f + 140f, 140f))))
             }
         }
-        Text("كينج", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+        Text("King TV", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = a.value; translationY = 96f * sc.value })
     }
 }

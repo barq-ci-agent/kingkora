@@ -446,19 +446,20 @@ private fun sectionRows(all: List<MediaItem>, kind: String): List<Pair<String, L
 }
 
 /**
- * YouTube titles play in YouTube's own player inside the app.
- * No ad gate of ours runs here and nothing links out to a browser: the iframe IS the player,
- * so YouTube's own ads and rules stay exactly as they are.
+ * YouTube titles play in YouTube's own player inside the app. The embed page is loaded straight
+ * into the WebView (no wrapper page), with a plain Chrome user agent, an origin parameter and the
+ * player settings YouTube needs. The line under the video reports what the page actually did, so a
+ * black screen is never mistaken for a working player.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
-    val html = remember(ytId) {
-        val src = "https://www.youtube.com/embed/" + ytId + "?autoplay=1&playsinline=1&rel=0&modestbranding=1"
-        "<html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-            "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style></head>" +
-            "<body><iframe src=\"" + src + "\" frameborder=\"0\" allow=\"autoplay; encrypted-media; picture-in-picture\" " +
-            "allowfullscreen style=\"position:absolute;top:0;left:0;width:100%;height:100%\"></iframe></body></html>"
+    var status by remember(ytId) { mutableStateOf("بنجهّز المشغل...") }
+    var nocookie by remember(ytId) { mutableStateOf(false) }
+    val embed = remember(ytId, nocookie) {
+        val host = if (nocookie) "https://www.youtube-nocookie.com" else "https://www.youtube.com"
+        host + "/embed/" + ytId +
+            "?autoplay=1&playsinline=1&rel=0&modestbranding=1&origin=https://kingkora-app.pages.dev"
     }
     Column(Modifier.fillMaxSize().background(Color.Black)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -468,23 +469,49 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit) {
                 modifier = Modifier.weight(1f))
         }
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-            AndroidView(factory = { c ->
-                android.webkit.WebView(c).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.mediaPlaybackRequiresUserGesture = false
-                    settings.userAgentString =
-                        "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                            "Chrome/120.0.0.0 Mobile Safari/537.36"
-                    webChromeClient = android.webkit.WebChromeClient()
-                    webViewClient = android.webkit.WebViewClient()
-                    setBackgroundColor(android.graphics.Color.BLACK)
-                    loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null)
-                }
-            }, modifier = Modifier.fillMaxSize())
+            AndroidView(
+                factory = { c ->
+                    android.webkit.WebView(c).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.databaseEnabled = true
+                        settings.mediaPlaybackRequiresUserGesture = false
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                        settings.useWideViewPort = true
+                        settings.loadWithOverviewMode = true
+                        settings.userAgentString =
+                            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) " +
+                                "Chrome/121.0.0.0 Mobile Safari/537.36"
+                        webChromeClient = android.webkit.WebChromeClient()
+                        webViewClient = object : android.webkit.WebViewClient() {
+                            override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
+                                status = "الصفحة فتحت"
+                            }
+
+                            override fun onReceivedError(
+                                view: android.webkit.WebView?,
+                                req: android.webkit.WebResourceRequest?,
+                                err: android.webkit.WebResourceError?
+                            ) {
+                                if (!nocookie) {
+                                    status = "جرّبنا youtube.com وجرّبنا nocookie..."
+                                    nocookie = true
+                                } else {
+                                    status = "تعذر تحميل المشغل: " + (err?.description?.toString() ?: "")
+                                }
+                            }
+                        }
+                        loadUrl(embed)
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+                update = { w -> if (w.url != embed) w.loadUrl(embed) }
+            )
         }
+        Text(status, color = Color(0xFFCBD5E1), fontSize = 11.sp, modifier = Modifier.padding(14.dp))
         Text("بيتشغّل على مشغل يوتيوب الرسمي. الإعلانات اللي بتظهر إعلانات يوتيوب نفسها.",
-            color = Color(0xFF5B6577), fontSize = 10.sp, modifier = Modifier.padding(14.dp))
+            color = Color(0xFF5B6577), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp))
     }
 }
-
