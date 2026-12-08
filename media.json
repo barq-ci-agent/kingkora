@@ -3,6 +3,19 @@
  "version": 11,
  "movies": [
   {
+   "id": "zz_latency_test",
+   "title": "اختبار السرعة",
+   "year": 2026,
+   "genres": [],
+   "rating": 0,
+   "minutes": 1,
+   "poster": "https://kingkora-app.pages.dev/assets/posters/the_mummy_1969.jpg",
+   "cat": "masri",
+   "src": "اختبار",
+   "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+   "yt": "aqz-KE-bpKQ"
+  },
+  {
    "id": "مسلسل_زينهم_الحلقة_1_الاولى",
    "title": "مسلسل زينهم الحلقة 1 الاولى",
    "year": 0,
