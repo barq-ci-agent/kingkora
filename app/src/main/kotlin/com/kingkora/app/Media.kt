@@ -40,9 +40,8 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val DARK = Color(0xFF0B0E13)
-private val CARD = Color(0xFF151A23)
-private val GOLD = Color(0xFFE2BE60)
+private val MDARK = Color(0xFF0B0E13)
+private val MCARD = Color(0xFF151A23)
 
 /** Small memory cache for posters: the grid re-uses the same 150 images while scrolling. */
 object Posters {
@@ -317,9 +316,8 @@ fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: (
             }
             if (item.episodes.size > 1) {
                 item { SectionTitle("الحلقات") }
-                items(item.episodes.size) { i ->
-                    val ep = item.episodes[i]
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CARD)
+                items(item.episodes) { ep ->
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MCARD)
                         .clickable { onPlay(item, ep.url) }.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(ep.title, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
