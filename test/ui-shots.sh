@@ -68,8 +68,9 @@ adb shell input keyevent 4; sleep 2
 adb shell input swipe 540 1400 540 700 300; sleep 2; shot 14b-movies-scrolled
 # YouTube title: tap the third card of the «مصري» row by position, then play it
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 700 540 1600 250; done; sleep 2
-adb shell input tap 427 950; sleep 4; shot 14g-yt-detail
+tapt "الفرسان الثلاثة"; sleep 4; shot 14g-yt-detail
 tapt "اتفرج"; sleep 18; shot 14h-yt-player
+dump; if grep -q "مشغل يوتيوب" /tmp/u.xml 2>/dev/null; then echo "yt player: ok (youtube screen)" >> shots-ui/tap-misses.txt; else echo "yt player: NOT the youtube screen" >> shots-ui/tap-misses.txt; fi
 adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
 for i in $(seq 1 40); do adb shell input swipe 540 1500 540 700 400; done; sleep 3; closeifdetail; shot 14c-movies-end
 gototab series; sleep 4; shot 15-series
