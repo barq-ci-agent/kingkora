@@ -77,5 +77,21 @@
   "title": "مسلسل زينهم الحلقة 1 الاولى يوتيوب",
   "id": "مسلسل_زينهم_الحلقة_1_الاولى_يوتيوب",
   "msg": "yjvAPoxvk3Sa"
+ },
+ {
+  "at": "2026-12-08T23:13:12.971Z",
+  "action": "banner",
+  "kind": "banner",
+  "title": "https://example.com",
+  "id": "banner",
+  "msg": "0gslFKZv67XM"
+ },
+ {
+  "at": "2026-12-08T23:13:13.016Z",
+  "action": "banner",
+  "kind": "banner",
+  "title": "https://kingkora-app.pages.dev",
+  "id": "banner",
+  "msg": "I4Ap2fGgLncw"
  }
 ]

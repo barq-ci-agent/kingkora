@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-08",
- "version": 13,
+ "version": 14,
  "movies": [
   {
    "id": "مسلسل_زينهم_الحلقة_1_الاولى",
@@ -2398,5 +2398,11 @@
    "label": "مسلسلات كلاسيكية",
    "kind": "series"
   }
- ]
+ ],
+ "banner": {
+  "image": "https://kingkora-app.pages.dev/assets/banners/banner.png",
+  "link": "https://kingkora-app.pages.dev",
+  "enabled": true,
+  "at": "2026-12-08T23:13:13.016Z"
+ }
 }
