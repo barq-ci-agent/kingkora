@@ -50,6 +50,10 @@ data class MediaItem(
 data class MediaSection(val key: String, val label: String, val kind: String = "movies")
 
 /** What the panel decides about ads and its own banner; Ads reads this instead of a hard-coded switch. */
+/** The banner image, mirrored into compose state so a late media.json still repaints the home list. */
+object BannerState {
+    val url = androidx.compose.runtime.mutableStateOf("")
+}
 object MediaGate {
     @Volatile var adsEnabled = true
     @Volatile var adsBanner = true
@@ -240,5 +244,7 @@ fun loadMedia(): Media = try {
         MediaGate.bannerImage = ""
         MediaGate.bannerLink = ""
     }
+    BannerState.url.value = MediaGate.bannerImage
+    android.util.Log.i("KKBanner", "media.json banner=" + MediaGate.bannerImage + " link=" + MediaGate.bannerLink)
     Media(rows("movies"), rows("series"), rows("channels"), secs)
 } catch (e: Throwable) { Media() }

@@ -62,6 +62,7 @@ adb shell input swipe 540 800 540 1800 300; sleep 1
 gototab movies; sleep 4; shot 14-movies
 # search: open the catalog search from the header, type a Latin query, shoot results
 tapt "بحث"; sleep 3; shot 14s-search-open
+adb shell input tap 540 386; sleep 1
 adb shell input text "great"; sleep 4; shot 14s-search-results
 adb shell input keyevent 4; sleep 2; shot 14s-search-closed
 # the reported failure: a saved source that is an embed page, not a video file.
@@ -120,6 +121,6 @@ gototab channels; sleep 3
 for i in $(seq 1 12); do adb shell input swipe 540 1500 540 700 200; done; sleep 3; shot 16z-channels-end
 adb logcat -d -s AndroidRuntime:E > shots-ui/crash.txt
 ls -la shots-ui
-adb logcat -d -v time 2>/dev/null | grep -iE "KKAds|System.err" > shots-ui/logcat-ads.txt 2>/dev/null || true
+adb logcat -d -v time 2>/dev/null | grep -iE "KKAds|KKBanner|System.err" > shots-ui/logcat-ads.txt 2>/dev/null || true
 
 # verification run: named rows + YouTube player (no release)

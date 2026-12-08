@@ -87,6 +87,11 @@ fun PosterCard(item: MediaItem, onOpen: (MediaItem) -> Unit, showSub: Boolean = 
             if (b != null) {
                 Image(bitmap = b.asImageBitmap(), contentDescription = item.title,
                     contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(item.title, color = Color(0xB3FFFFFF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(8.dp))
             }
             if (item.rating > 0) {
                 Row(Modifier.align(Alignment.TopEnd).padding(5.dp)
@@ -709,11 +714,15 @@ fun SearchScreen(media: Media, onOpen: (MediaItem) -> Unit, onClose: () -> Unit)
 /** The panel's own banner: an image the owner uploads, with a link that opens inside the app. */
 @Composable
 fun PromoBanner(onOpen: (String) -> Unit) {
-    val url = MediaGate.bannerImage
+    val url = BannerState.url.value
+    LaunchedEffect(url) { android.util.Log.i("KKBanner", "promo url='" + url + "'") }
     if (url.isEmpty()) return
     val bmp = remember(url) { Posters.cached(url) }
     var img by remember(url) { mutableStateOf(bmp) }
-    LaunchedEffect(url) { if (img == null) img = Posters.load(url) }
+    LaunchedEffect(url) {
+        if (img == null) img = Posters.load(url)
+        android.util.Log.i("KKBanner", "promo image " + (if (img != null) "loaded" else "FAILED") + " " + url)
+    }
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(18.dp)).background(Color(0x14FFFFFF))
