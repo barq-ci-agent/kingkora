@@ -1160,7 +1160,7 @@ fun AppRoot(act: MainActivity) {
             onClose = { mini = null; runCatching { exo.pause() } })
     }
     if (bannerUrl.isNotEmpty()) WebPlayerScreen("", "إعلان", { bannerUrl = "" }, directUrl = bannerUrl)
-    ytPlay?.let { m -> WebPlayerScreen(m.yt, m.title) { ytPlay = null } }
+    ytPlay?.let { m -> WebPlayerScreen(m.yt, m.title, onBack = { ytPlay = null }) }
 
     AnimatedVisibility(visible = splash, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
         SplashScreen()
