@@ -1,61 +1,61 @@
 {
-  "app": {
-    "version": "3.3.0",
-    "versionCode": 29,
-    "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.0/kingkora-29.apk",
-    "size": "5.7 ميجا",
-    "updated": "2026-12-08"
+ "app": {
+  "version": "3.3.9",
+  "versionCode": 38,
+  "apkUrl": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.9/kingkora-38.apk",
+  "size": "5.7 ميجا",
+  "updated": "2026-12-08"
+ },
+ "platforms": [
+  {
+   "id": "android",
+   "name": "أندرويد",
+   "sub": "موبايل وتابلت",
+   "icon": "🤖",
+   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.9/kingkora-38.apk",
+   "version": "3.3.9",
+   "size": "5.7 ميجا",
+   "code": 38,
+   "enabled": true,
+   "updated": "2026-12-08"
   },
-  "platforms": [
-    {
-      "id": "android",
-      "name": "أندرويد",
-      "sub": "موبايل وتابلت",
-      "icon": "🤖",
-      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.0/kingkora-29.apk",
-      "version": "3.3.0",
-      "size": "5.7 ميجا",
-      "code": 29,
-      "enabled": true,
-      "updated": "2026-12-08"
-    },
-    {
-      "id": "tv",
-      "name": "شاشات",
-      "sub": "Android TV",
-      "icon": "📺",
-      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.0/kingkora-tv-29.apk",
-      "version": "3.3.0",
-      "size": "5.7 ميجا",
-      "code": 29,
-      "enabled": true,
-      "updated": "2026-12-08"
-    },
-    {
-      "id": "pc",
-      "name": "كمبيوتر",
-      "sub": "ويندوز",
-      "icon": "💻",
-      "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.5.2/kingkora-setup.exe",
-      "version": "2.5.0",
-      "size": "1.2 ميجا",
-      "code": 7,
-      "enabled": true,
-      "updated": "2026-12-06"
-    }
-  ],
-  "hero": {
-    "title": "كينج كورة",
-    "subtitle": "حمّل التطبيق واتفرج على مبارياتك",
-    "cta": "تحميل التطبيق"
+  {
+   "id": "tv",
+   "name": "شاشات",
+   "sub": "Android TV",
+   "icon": "📺",
+   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v3.3.0/kingkora-tv-29.apk",
+   "version": "3.3.0",
+   "size": "5.7 ميجا",
+   "code": 29,
+   "enabled": true,
+   "updated": "2026-12-08"
   },
-  "ads": {
-    "enabled": true,
-    "top": "<style>#adTop{display:none!important}</style><script>(function(s){s.dataset.zone='12441134',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>",
-    "bottom": ""
-  },
-  "footer": "كينج كورة © 2026",
-  "brand": {
-    "logo": "assets/logo.png"
+  {
+   "id": "pc",
+   "name": "كمبيوتر",
+   "sub": "ويندوز",
+   "icon": "💻",
+   "url": "https://github.com/barq-ci-agent/kingkora/releases/download/v2.5.2/kingkora-setup.exe",
+   "version": "2.5.0",
+   "size": "1.2 ميجا",
+   "code": 7,
+   "enabled": true,
+   "updated": "2026-12-06"
   }
+ ],
+ "hero": {
+  "title": "كينج كورة",
+  "subtitle": "حمّل التطبيق واتفرج على مبارياتك",
+  "cta": "تحميل التطبيق"
+ },
+ "ads": {
+  "enabled": true,
+  "top": "<style>#adTop{display:none!important}</style><script>(function(s){s.dataset.zone='12441134',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>",
+  "bottom": ""
+ },
+ "footer": "كينج كورة © 2026",
+ "brand": {
+  "logo": "assets/logo.png"
+ }
 }
