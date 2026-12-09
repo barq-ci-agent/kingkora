@@ -67,6 +67,9 @@ adb shell input text "great"; sleep 4; shot 14s-search-results
 adb shell input keyevent 4; sleep 2; shot 14s-search-closed
 # the reported failure: a saved source that is an embed page, not a video file.
 # The player must hand it to the web player instead of parking on an error card.
+adb shell input keyevent 4; sleep 1
+adb shell am force-stop $P; sleep 1
+adb shell am start -n $P/.MainActivity >/dev/null 2>&1; sleep 12
 gototab movies; sleep 3
 tapt "زينهم"; sleep 3; shot 14w-zinem-detail
 tapt "اتفرج"; sleep 22; shot 14w-zinem-player-a

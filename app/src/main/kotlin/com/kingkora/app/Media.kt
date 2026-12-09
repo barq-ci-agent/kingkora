@@ -736,9 +736,9 @@ fun PromoBanner(onOpen: (String) -> Unit) {
         val b = img
         if (b != null) {
             Image(bitmap = b.asImageBitmap(), contentDescription = "إعلان", contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp))
+                modifier = Modifier.fillMaxWidth().height(132.dp))
         } else {
-            Box(Modifier.fillMaxWidth().height(88.dp))
+            Box(Modifier.fillMaxWidth().height(132.dp))
         }
     }
 }
