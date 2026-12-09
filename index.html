@@ -257,7 +257,9 @@ function applyAds(){
     el.innerHTML='';
     if(s.html) runSnippet(el, s.html);
     if(s.script) runSnippet(el, s.script);
-    el.classList.add('on');
+    /* overlay slots (e.g. a Monetag vignette) draw their own full-screen unit, so the slot must stay
+       invisible and reserve no height - otherwise the page shows an empty dashed "إعلان" box. */
+    if(s.overlay===true){ el.classList.remove('on') } else { el.classList.add('on') }
   });
 }
 async function loadAds(){

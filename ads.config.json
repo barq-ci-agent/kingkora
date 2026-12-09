@@ -1,5 +1,5 @@
 {
- "_doc": "Ad slots for the King Kora web app. A slot stays empty and invisible until it has either html (a ready banner snippet) or zoneId + script (the network's tag). height is the reserved space in px, so the page never shifts when an ad loads. Slot ids: ad-top (under the header), ad-feed-1 (after the 3rd news card), ad-feed-2 (after the 8th news card), ad-bottom (above the bottom bar).",
+ "_doc": "Ad slots for the King Kora web app. A slot stays empty and invisible until it has either html (a ready banner snippet) or zoneId + script (the network's tag). height is the reserved space in px, so the page never shifts when an ad loads. overlay:true means the network tag draws its own full-screen unit, so the slot itself stays hidden and reserves no space. Slot ids: ad-top (under the header), ad-feed-1 (after the 3rd news card), ad-feed-2 (after the 8th news card), ad-bottom (above the bottom bar).",
  "enabled": true,
  "slots": {
   "ad-top": {
@@ -28,7 +28,8 @@
    "zoneId": "12441144",
    "html": "",
    "script": "<script>(function(s){s.dataset.zone='12441144',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>",
-   "height": 90
+   "height": 90,
+   "overlay": true
   }
  }
 }
