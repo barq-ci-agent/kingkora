@@ -233,15 +233,30 @@ function newsCard(n){
 
 /* ads: every slot stays empty and hidden until ads.config.json gives it html or zoneId+script */
 let ADCFG=null;
+/* A <script> written through innerHTML never runs, so every snippet is rebuilt node by node. */
+function runSnippet(host, html){
+  const t=document.createElement('template'); t.innerHTML=html;
+  [...t.content.childNodes].forEach(n=>{
+    if(n.nodeType===1 && n.tagName==='SCRIPT'){
+      const sc=document.createElement('script');
+      [...n.attributes].forEach(a=>sc.setAttribute(a.name,a.value));
+      sc.text=n.textContent||'';
+      host.appendChild(sc);
+    } else host.appendChild(document.importNode(n,true));
+  });
+}
 function applyAds(){
-  if(!ADCFG||!ADCFG.slots) return;
+  if(!ADCFG||!ADCFG.slots||ADCFG.enabled===false) return;
   document.querySelectorAll('[data-ad-slot]').forEach(el=>{
     const s=ADCFG.slots[el.dataset.adSlot]; if(!s) return;
     const ready=!!(s.html||(s.zoneId&&s.script)); if(!ready) return;
+    const stamp=String(s.script||'')+'|'+String(s.html||'');
+    if(el.dataset.done===stamp) return;
+    el.dataset.done=stamp;
     if(s.height) el.style.setProperty('--h',s.height+'px');
     el.innerHTML='';
-    if(s.html){ const w=document.createElement('div'); w.innerHTML=s.html; el.appendChild(w); }
-    if(s.script){ const w=document.createElement('div'); w.innerHTML=s.script; el.appendChild(w); }
+    if(s.html) runSnippet(el, s.html);
+    if(s.script) runSnippet(el, s.script);
     el.classList.add('on');
   });
 }
