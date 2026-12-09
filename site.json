@@ -51,7 +51,7 @@
  },
  "ads": {
   "enabled": true,
-  "top": "<style>#adTop{display:none!important}</style><script>(function(s){s.dataset.zone='12441134',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>",
+  "top": "",
   "bottom": ""
  },
  "footer": "كينج كورة © 2026",
