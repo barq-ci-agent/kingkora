@@ -369,7 +369,9 @@ fun DetailScreen(item: MediaItem, onPlay: (MediaItem, String) -> Unit, onBack: (
                         Column {
                             Text("ليه متاح مجانًا؟", color = Color(0xFFCBD5E1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(5.dp))
-                            Text("نُشر سنة ${item.year}، يعني قبل 1930، فبقى ملكية عامة في أمريكا. المصدر ${item.source}، والتشغيل بث جوّه التطبيق، مفيش تحميل ولا تخزين.",
+                            Text(
+                                if (item.year in 1..1929) "نُشر سنة ${item.year}، يعني قبل 1930، فبقى ملكية عامة في أمريكا. المصدر ${item.source}، والتشغيل بث جوّه التطبيق، مفيش تحميل ولا تخزين."
+                                else "المصدر ${item.source}، والتشغيل بث جوّه التطبيق، مفيش تحميل ولا تخزين.",
                                 color = Color(0xFF7C8798), fontSize = 11.sp, lineHeight = 17.sp)
                         }
                     }
@@ -622,8 +624,10 @@ fun WebPlayerScreen(ytId: String, title: String, onBack: () -> Unit, directUrl: 
             }
         }
         Text(status, color = Color(0xFFCBD5E1), fontSize = 11.sp, modifier = Modifier.padding(14.dp))
-        Text("بيتشغّل على مشغل يوتيوب الرسمي. الإعلانات اللي بتظهر إعلانات يوتيوب نفسها.",
-            color = Color(0xFF5B6577), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp))
+        if (ytId.isNotEmpty()) {
+            Text("بيتشغّل على مشغل يوتيوب الرسمي. الإعلانات اللي بتظهر إعلانات يوتيوب نفسها.",
+                color = Color(0xFF5B6577), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 14.dp))
+        }
     }
 }
 
