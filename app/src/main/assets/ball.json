@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T17:15:03.826Z",
+ "generatedAt": "2026-12-09T18:35:27.642Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -131,22 +131,6 @@
   }
  ],
  "fixtures": [
-  {
-   "id": "2561165",
-   "round": 10,
-   "ts": "2026-12-09T18:00:00",
-   "home": "Zamalek",
-   "away": "Al Masry",
-   "venue": "Cairo International Stadium"
-  },
-  {
-   "id": "2561166",
-   "round": 10,
-   "ts": "2026-12-09T18:00:00",
-   "home": "Modern Sport",
-   "away": "El Qanah",
-   "venue": "Al Salam Stadium"
-  },
   {
    "id": "2561164",
    "round": 10,
@@ -661,6 +645,24 @@
   }
  ],
  "results": [
+  {
+   "id": "2561165",
+   "round": 10,
+   "ts": "2026-12-09T18:00:00",
+   "home": "Zamalek",
+   "away": "Al Masry",
+   "hs": 1,
+   "as": 1
+  },
+  {
+   "id": "2561166",
+   "round": 10,
+   "ts": "2026-12-09T18:00:00",
+   "home": "Modern Sport",
+   "away": "El Qanah",
+   "hs": 0,
+   "as": 0
+  },
   {
    "id": "2561162",
    "round": 10,
@@ -1524,13 +1526,13 @@
   {
    "rank": 2,
    "team": "Zamalek",
-   "played": 9,
+   "played": 10,
    "win": 7,
-   "draw": 1,
+   "draw": 2,
    "loss": 1,
-   "gf": 13,
-   "ga": 5,
-   "points": 22,
+   "gf": 14,
+   "ga": 6,
+   "points": 23,
    "gd": 8
   },
   {
@@ -1596,25 +1598,25 @@
   {
    "rank": 8,
    "team": "Modern Sport",
-   "played": 9,
+   "played": 10,
    "win": 4,
-   "draw": 2,
+   "draw": 3,
    "loss": 3,
    "gf": 12,
    "ga": 10,
-   "points": 14,
+   "points": 15,
    "gd": 2
   },
   {
    "rank": 9,
    "team": "Al Masry",
-   "played": 9,
+   "played": 10,
    "win": 3,
-   "draw": 3,
+   "draw": 4,
    "loss": 3,
-   "gf": 10,
-   "ga": 10,
-   "points": 12,
+   "gf": 11,
+   "ga": 11,
+   "points": 13,
    "gd": 0
   },
   {
@@ -1691,6 +1693,18 @@
   },
   {
    "rank": 16,
+   "team": "El Qanah",
+   "played": 10,
+   "win": 1,
+   "draw": 6,
+   "loss": 3,
+   "gf": 11,
+   "ga": 14,
+   "points": 9,
+   "gd": -3
+  },
+  {
+   "rank": 17,
    "team": "Petrojet",
    "played": 9,
    "win": 2,
@@ -1700,18 +1714,6 @@
    "ga": 15,
    "points": 9,
    "gd": -4
-  },
-  {
-   "rank": 17,
-   "team": "El Qanah",
-   "played": 9,
-   "win": 1,
-   "draw": 5,
-   "loss": 3,
-   "gf": 11,
-   "ga": 14,
-   "points": 8,
-   "gd": -3
   },
   {
    "rank": 18,
@@ -2032,10 +2034,10 @@
    "ts": "2026-12-09T18:00:00",
    "home": "Zamalek",
    "away": "Al Masry",
-   "hs": null,
-   "as": null,
+   "hs": 1,
+   "as": 1,
    "venue": "Cairo International Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561166",
@@ -2043,10 +2045,10 @@
    "ts": "2026-12-09T18:00:00",
    "home": "Modern Sport",
    "away": "El Qanah",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 0,
    "venue": "Al Salam Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561167",
@@ -2310,7 +2312,7 @@
    "hs": null,
    "as": null,
    "venue": "Khaled Bichara Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561191",
@@ -2321,7 +2323,7 @@
    "hs": null,
    "as": null,
    "venue": "Petrosport Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561192",
@@ -2332,7 +2334,7 @@
    "hs": null,
    "as": null,
    "venue": "Al Salam Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561193",
@@ -2343,7 +2345,7 @@
    "hs": null,
    "as": null,
    "venue": "Al-Mokawloon al-Arab Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561194",
@@ -2354,7 +2356,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561195",
@@ -2365,7 +2367,7 @@
    "hs": null,
    "as": null,
    "venue": "30 June Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561196",
@@ -2376,7 +2378,7 @@
    "hs": null,
    "as": null,
    "venue": "Petrosport Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561197",
@@ -2387,7 +2389,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561198",
@@ -2398,7 +2400,7 @@
    "hs": null,
    "as": null,
    "venue": "Gehaz El Reyada Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561199",
@@ -2409,7 +2411,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561200",
@@ -2420,7 +2422,7 @@
    "hs": null,
    "as": null,
    "venue": "30 June Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561201",
@@ -2431,7 +2433,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561202",
@@ -2442,7 +2444,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561203",
@@ -2453,7 +2455,7 @@
    "hs": null,
    "as": null,
    "venue": "Khaled Bichara Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561204",
@@ -2464,7 +2466,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561205",
@@ -2475,7 +2477,7 @@
    "hs": null,
    "as": null,
    "venue": "El Mahalla Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561206",
@@ -2486,7 +2488,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561207",
@@ -2497,7 +2499,7 @@
    "hs": null,
    "as": null,
    "venue": "Asyut Petroleum Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561208",
@@ -2508,7 +2510,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561209",
@@ -2519,7 +2521,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561070",
@@ -3410,7 +3412,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561221",
@@ -3421,7 +3423,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561222",
@@ -3432,7 +3434,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561223",
@@ -3443,7 +3445,7 @@
    "hs": null,
    "as": null,
    "venue": "Khaled Bichara Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561224",
@@ -3454,7 +3456,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561225",
@@ -3465,7 +3467,7 @@
    "hs": null,
    "as": null,
    "venue": "30 June Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561226",
@@ -3476,7 +3478,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561227",
@@ -3487,7 +3489,7 @@
    "hs": null,
    "as": null,
    "venue": "Asyut Petroleum Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561228",
@@ -3498,7 +3500,7 @@
    "hs": null,
    "as": null,
    "venue": "El Mahalla Stadium",
-   "status": "NS"
+   "status": ""
   },
   {
    "id": "2561229",
@@ -3509,7 +3511,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": "NS"
+   "status": ""
   }
  ],
  "report": [
@@ -3551,11 +3553,11 @@
   },
   {
    "round": 13,
-   "error": "HTTP 429 (not json)"
+   "count": 10
   },
   {
    "round": 14,
-   "error": "HTTP 429 (not json)"
+   "count": 10
   },
   {
    "round": 15,
@@ -3563,7 +3565,7 @@
   },
   {
    "round": 16,
-   "count": 10
+   "error": "HTTP 429 (not json)"
   }
  ]
 }
