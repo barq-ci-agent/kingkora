@@ -1,7 +1,20 @@
 {
- "updated": "2026-12-08",
- "version": 14,
+ "updated": "2026-12-09",
+ "version": 15,
  "movies": [
+  {
+   "id": "فيلم_بحر_2026_كامل",
+   "title": "فيلم بحر 2026 كامل",
+   "year": 0,
+   "genres": [],
+   "rating": 0,
+   "minutes": 0,
+   "poster": "https://e.mycima.news/social-thumb.php?vid=892525472",
+   "cat": "masri",
+   "src": "e.mycima.news",
+   "plot": "مشاهدة وتحميل فيلم بحر 2026 اون لاين كامل بجودة عالية HD، بطولة عصام عمر، جيهان الشماشرجي، آية سماحة، باسم سمرة، تدور أحداث الفيلم في إطار درامي يواجه......",
+   "url": "https://player.abyssplayer.com/Y1-7ECXqR"
+  },
   {
    "id": "مسلسل_زينهم_الحلقة_1_الاولى",
    "title": "مسلسل زينهم الحلقة 1 الاولى",
