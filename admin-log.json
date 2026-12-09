@@ -117,5 +117,29 @@
   "title": "مصري · عربي · كلاسيكي وأفلام زمان · وثائقي · أفلام عالمية · مسرحيات · مسلسلات كلاسيكية",
   "id": "sections",
   "msg": "1Uc2ubWgHU6c"
+ },
+ {
+  "at": "2026-12-09T05:34:10.289Z",
+  "action": "rejected",
+  "kind": "security",
+  "title": "رسالة من غير توقيع صحيح — اترفضت",
+  "id": "",
+  "msg": "M3VCmQDGM2JA"
+ },
+ {
+  "at": "2026-12-09T05:34:10.289Z",
+  "action": "add",
+  "kind": "movies",
+  "title": "اختبار التوقيع",
+  "id": "zz_sig_probe",
+  "msg": "IZ5YeWlHmYUC"
+ },
+ {
+  "at": "2026-12-09T05:34:10.289Z",
+  "action": "delete",
+  "kind": "movies",
+  "title": "اختبار التوقيع",
+  "id": "zz_sig_probe",
+  "msg": "4CNye1UjLAWp"
  }
 ]
