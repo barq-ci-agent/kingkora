@@ -2,10 +2,13 @@
 // Idempotent: a message already recorded in admin-log.json is never applied twice,
 // so this can run in a tight loop without a cursor file.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 
 const TOPIC = process.env.ADMIN_TOPIC || '';
+const SECRET = process.env.ADMIN_SECRET || '';
 const LOG = 'admin-log.json';
 if (!TOPIC) { console.log('ADMIN_TOPIC is not set; nothing to do'); process.exit(0); }
+if (!SECRET) { console.log('ADMIN_SECRET is not set; refusing to apply anything'); process.exit(0); }
 
 const media = JSON.parse(fs.readFileSync('media.json', 'utf8'));
 const log = fs.existsSync(LOG) ? JSON.parse(fs.readFileSync(LOG, 'utf8')) : [];
@@ -19,9 +22,29 @@ const events = raw.split('\n').filter(Boolean)
   .sort((a, b) => (a.time || 0) - (b.time || 0));
 
 let applied = 0;
+let rejected = 0;
 for (const e of events) {
-  let p;
-  try { p = JSON.parse(e.message); } catch { continue; }
+  // The queue id is public, so it proves nothing. Every edit must carry an HMAC-SHA256 of its own
+  // body, made with ADMIN_SECRET; anything else is recorded and never applied.
+  let p = null;
+  try {
+    const outer = JSON.parse(e.message);
+    const body = Buffer.from(String(outer.d || ''), 'base64').toString('utf8');
+    const want = crypto.createHmac('sha256', SECRET).update(body).digest('hex');
+    const got = String(outer.sig || '');
+    const okSig = body.length > 0 && got.length === want.length &&
+      crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+    if (!okSig) {
+      rejected++;
+      log.push({ at: new Date().toISOString(), action: 'rejected', kind: 'security', title: 'رسالة من غير توقيع صحيح — اترفضت', id: '', msg: e.id });
+      continue;
+    }
+    p = JSON.parse(body);
+  } catch {
+    rejected++;
+    log.push({ at: new Date().toISOString(), action: 'rejected', kind: 'security', title: 'رسالة مش مقروءة — اترفضت', id: '', msg: e.id });
+    continue;
+  }
   if (p.action === 'banner' && e.attachment && e.attachment.url) {
     const img = await fetch(e.attachment.url);
     const buf = Buffer.from(await img.arrayBuffer());
@@ -80,8 +103,9 @@ if (applied) {
   media.version = (media.version || 1) + 1;
   media.updated = new Date().toISOString().slice(0, 10);
   fs.writeFileSync('media.json', JSON.stringify(media, null, 1));
-  fs.writeFileSync(LOG, JSON.stringify(log.slice(-500), null, 1));
   console.log('applied ' + applied + ' edit(s); media.json version ' + media.version);
-} else {
-  console.log('nothing queued');
 }
+if (applied || rejected) {
+  fs.writeFileSync(LOG, JSON.stringify(log.slice(-500), null, 1));
+}
+if (!applied) console.log('nothing applied' + (rejected ? '; rejected ' + rejected : ''));
