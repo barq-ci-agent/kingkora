@@ -49,6 +49,15 @@
 </header>
 
 <div class="wrap">
+  <div class="banner" id="gate" style="display:none;border-color:#7a3b3b">
+    <b>مفتاح الإدارة مطلوب</b>
+    <div style="font-size:11px;color:var(--mut);margin-top:4px">الصق المفتاح مرة واحدة على الجهاز ده. من غيره مفيش أي تعديل بيوصل للتطبيق.</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="gateKey" type="password" placeholder="مفتاح الإدارة" style="flex:1">
+      <button id="gateSave">دخول</button>
+    </div>
+    <div class="msg" id="gateMsg"></div>
+  </div>
   <div class="banner">قبل أي حفظ بيتأكد إن العنصر مش موجود. كل تعديل بيتسجل باسمه ووقته في سجل النشر.</div>
 
   <div class="card">
@@ -127,7 +136,24 @@
 </div>
 
 <script>
-const TOPIC = 'kk-admin-440962ab37d333bb6568309c60fff89ed9378ae4';
+const TOPIC = 'kk-admin-noXq07v0CqIdPPA1NrDmdodUYozX8D';
+
+// كل تعديل بيتوقّع بمفتاح الإدارة (HMAC-SHA256) والـworkflow بيرفض أي رسالة من غير توقيع صحيح،
+// لأن معرّف الطابور نفسه مش سر. المفتاح بيتخزن في المتصفح بس، ومش موجود في الصفحة.
+let KEY = localStorage.getItem('kk_admin_key') || '';
+async function signedMsg(payload) {
+  if (!KEY) throw new Error('مفتاح الإدارة مش متسجل — اكتبه في الشريط اللي فوق');
+  const raw = JSON.stringify(payload);
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', enc.encode(KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const buf = await crypto.subtle.sign('HMAC', k, enc.encode(raw));
+  const sig = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  let bin = '';
+  const bytes = enc.encode(raw);
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return JSON.stringify({ d: btoa(bin), sig });
+}
+
 const DATA = 'https://kingkora-app.pages.dev/media.json';
 const $ = id => document.getElementById(id);
 let media = null, current = null, pendingIds = new Set();
@@ -182,10 +208,11 @@ async function load() {
 }
 
 async function queue(payload) {
+  const body = await signedMsg(payload);
   const r = await fetch('https://ntfy.sh/' + TOPIC, {
     method: 'POST',
     headers: { 'content-type': 'text/plain', 'X-Title': 'kk-admin' },
-    body: JSON.stringify(payload)
+    body
   });
   if (!r.ok) throw new Error('الطابور رفض (' + r.status + ')');
   return r.json().catch(() => ({}));
@@ -466,7 +493,7 @@ $('bannerSend').onclick = async () => {
   try {
     const r = await fetch('https://ntfy.sh/' + TOPIC, {
       method: 'PUT',
-      headers: { 'Filename': f.name || 'banner.png', 'X-Message': JSON.stringify({ action: 'banner', link: $('bannerLink').value.trim(), enabled: true }) },
+      headers: { 'Filename': f.name || 'banner.png', 'X-Message': await signedMsg({ action: 'banner', link: $('bannerLink').value.trim(), enabled: true }) },
       body: f
     });
     if (!r.ok) throw new Error('الرفع فشل (' + r.status + ')');
@@ -480,13 +507,23 @@ $('bannerOff').onclick = async () => {
   try {
     const r = await fetch('https://ntfy.sh/' + TOPIC, {
       method: 'PUT',
-      headers: { 'Filename': 'off.png', 'X-Message': JSON.stringify({ action: 'banner', link: b.link || '', enabled: false }) },
+      headers: { 'Filename': 'off.png', 'X-Message': await signedMsg({ action: 'banner', link: b.link || '', enabled: false }) },
       body: new Blob([new Uint8Array([0])], { type: 'image/png' })
     });
     if (!r.ok) throw new Error('فشل (' + r.status + ')');
     say('bannerMsg', 'اتقفل ✓', true);
   } catch (e) { say('bannerMsg', e.message, false); }
 };
+
+
+function gate() { $('gate').style.display = KEY ? 'none' : 'block'; }
+$('gateSave').onclick = () => {
+  const v = $('gateKey').value.trim();
+  if (v.length < 20) { say('gateMsg', 'المفتاح قصير أوه', false); return; }
+  KEY = v; localStorage.setItem('kk_admin_key', v); gate();
+  say('gateMsg', 'تم ✓ دلوقتي أي تعديل بيتوقّع بمفتاحك', true);
+};
+gate();
 
 $('cancel').onclick = () => { $('preview').classList.add('hide'); $('dupBox').classList.add('hide'); current = null; };
 $('q').oninput = render;
