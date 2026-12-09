@@ -26,6 +26,7 @@ jobs:
       - name: Drain the admin queue in a tight loop
         env:
           ADMIN_TOPIC: ${{ secrets.ADMIN_TOPIC }}
+          ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
         run: |
           git config user.name "king admin queue"
           git config user.email "admin@kingkora.local"
