@@ -735,10 +735,11 @@ fun PromoBanner(onOpen: (String) -> Unit) {
     ) {
         val b = img
         if (b != null) {
-            Image(bitmap = b.asImageBitmap(), contentDescription = "إعلان", contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(132.dp))
+            // Fit, not Crop: a square upload must show whole inside the strip instead of a cut band.
+            Image(bitmap = b.asImageBitmap(), contentDescription = "إعلان", contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(150.dp))
         } else {
-            Box(Modifier.fillMaxWidth().height(132.dp))
+            Box(Modifier.fillMaxWidth().height(150.dp))
         }
     }
 }
