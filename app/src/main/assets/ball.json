@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T13:38:02.575Z",
+ "generatedAt": "2026-12-10T15:27:09.560Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -131,22 +131,6 @@
   }
  ],
  "fixtures": [
-  {
-   "id": "2561164",
-   "round": 10,
-   "ts": "2026-12-10T15:00:00",
-   "home": "Petrojet",
-   "away": "Pyramids",
-   "venue": "Suez Stadium"
-  },
-  {
-   "id": "2561167",
-   "round": 10,
-   "ts": "2026-12-10T15:00:00",
-   "home": "Asyut Petroleum",
-   "away": "ZED",
-   "venue": "Asyut Petroleum Stadium"
-  },
   {
    "id": "2561168",
    "round": 10,
@@ -645,6 +629,24 @@
   }
  ],
  "results": [
+  {
+   "id": "2561164",
+   "round": 10,
+   "ts": "2026-12-10T15:00:00",
+   "home": "Petrojet",
+   "away": "Pyramids",
+   "hs": 0,
+   "as": 1
+  },
+  {
+   "id": "2561167",
+   "round": 10,
+   "ts": "2026-12-10T15:00:00",
+   "home": "Asyut Petroleum",
+   "away": "ZED",
+   "hs": 0,
+   "as": 1
+  },
   {
    "id": "2561165",
    "round": 10,
@@ -1514,14 +1516,14 @@
   {
    "rank": 1,
    "team": "Pyramids",
-   "played": 9,
-   "win": 9,
+   "played": 10,
+   "win": 10,
    "draw": 0,
    "loss": 0,
-   "gf": 21,
+   "gf": 22,
    "ga": 4,
-   "points": 27,
-   "gd": 17
+   "points": 30,
+   "gd": 18
   },
   {
    "rank": 2,
@@ -1609,6 +1611,18 @@
   },
   {
    "rank": 9,
+   "team": "ZED",
+   "played": 10,
+   "win": 4,
+   "draw": 3,
+   "loss": 3,
+   "gf": 10,
+   "ga": 10,
+   "points": 15,
+   "gd": 0
+  },
+  {
+   "rank": 10,
    "team": "Al Masry",
    "played": 10,
    "win": 3,
@@ -1620,7 +1634,7 @@
    "gd": 0
   },
   {
-   "rank": 10,
+   "rank": 11,
    "team": "Smouha",
    "played": 9,
    "win": 3,
@@ -1630,18 +1644,6 @@
    "ga": 6,
    "points": 12,
    "gd": 0
-  },
-  {
-   "rank": 11,
-   "team": "ZED",
-   "played": 9,
-   "win": 3,
-   "draw": 3,
-   "loss": 3,
-   "gf": 9,
-   "ga": 10,
-   "points": 12,
-   "gd": -1
   },
   {
    "rank": 12,
@@ -1706,26 +1708,26 @@
   {
    "rank": 17,
    "team": "Petrojet",
-   "played": 9,
+   "played": 10,
    "win": 2,
    "draw": 3,
-   "loss": 4,
+   "loss": 5,
    "gf": 11,
-   "ga": 15,
+   "ga": 16,
    "points": 9,
-   "gd": -4
+   "gd": -5
   },
   {
    "rank": 18,
    "team": "Asyut Petroleum",
-   "played": 9,
+   "played": 10,
    "win": 1,
    "draw": 3,
-   "loss": 5,
+   "loss": 6,
    "gf": 4,
-   "ga": 10,
+   "ga": 11,
    "points": 6,
-   "gd": -6
+   "gd": -7
   },
   {
    "rank": 19,
@@ -2023,10 +2025,10 @@
    "ts": "2026-12-10T15:00:00",
    "home": "Petrojet",
    "away": "Pyramids",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 1,
    "venue": "Suez Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561165",
@@ -2056,10 +2058,10 @@
    "ts": "2026-12-10T15:00:00",
    "home": "Asyut Petroleum",
    "away": "ZED",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 1,
    "venue": "Asyut Petroleum Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561168",
@@ -2422,7 +2424,7 @@
    "hs": null,
    "as": null,
    "venue": "30 June Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561201",
@@ -2433,7 +2435,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561202",
@@ -2444,7 +2446,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561203",
@@ -2455,7 +2457,7 @@
    "hs": null,
    "as": null,
    "venue": "Khaled Bichara Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561204",
@@ -2466,7 +2468,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561205",
@@ -2477,7 +2479,7 @@
    "hs": null,
    "as": null,
    "venue": "El Mahalla Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561206",
@@ -2488,7 +2490,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561207",
@@ -2499,7 +2501,7 @@
    "hs": null,
    "as": null,
    "venue": "Asyut Petroleum Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561208",
@@ -2510,7 +2512,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561209",
@@ -2521,7 +2523,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561070",
@@ -3557,7 +3559,7 @@
   },
   {
    "round": 14,
-   "error": "HTTP 429 (not json)"
+   "count": 10
   },
   {
    "round": 15,
