@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T14:07:12.895Z",
+ "generatedAt": "2026-12-12T15:15:47.679Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -1845,8 +1845,8 @@
    "away": "Al Masry",
    "hs": 1,
    "as": 1,
-   "venue": "Cairo International Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561141",
@@ -1856,8 +1856,8 @@
    "away": "Al-Mokawloon al-Arab",
    "hs": 2,
    "as": 1,
-   "venue": "Cairo International Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561142",
@@ -1867,8 +1867,8 @@
    "away": "Al Ahly",
    "hs": 0,
    "as": 1,
-   "venue": "Al Salam Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561143",
@@ -1878,8 +1878,8 @@
    "away": "Wadi Degla",
    "hs": 2,
    "as": 1,
-   "venue": "30 June Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561144",
@@ -1889,8 +1889,8 @@
    "away": "El Gouna",
    "hs": 1,
    "as": 1,
-   "venue": "Asyut Petroleum Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561145",
@@ -1900,8 +1900,8 @@
    "away": "Tala'ea El Gaish",
    "hs": 0,
    "as": 0,
-   "venue": "Alexandria Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561146",
@@ -1911,8 +1911,8 @@
    "away": "ENPPI",
    "hs": 1,
    "as": 3,
-   "venue": "Suez Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561147",
@@ -1922,8 +1922,8 @@
    "away": "Ghazl El Mahalla",
    "hs": 0,
    "as": 1,
-   "venue": "Alexandria Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561148",
@@ -1933,8 +1933,8 @@
    "away": "Smouha",
    "hs": 1,
    "as": 1,
-   "venue": "Suez Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561149",
@@ -1944,8 +1944,8 @@
    "away": "ZED",
    "hs": 2,
    "as": 1,
-   "venue": "Suez Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561150",
@@ -3275,8 +3275,8 @@
    "away": "Smouha",
    "hs": 0,
    "as": 2,
-   "venue": "Khaled Bichara Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561131",
@@ -3286,8 +3286,8 @@
    "away": "Abou Qir Fertilizers",
    "hs": 1,
    "as": 1,
-   "venue": "Suez Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561132",
@@ -3297,8 +3297,8 @@
    "away": "Al-Mokawloon al-Arab",
    "hs": 0,
    "as": 3,
-   "venue": "Petrosport Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561133",
@@ -3308,8 +3308,8 @@
    "away": "National Bank of Egypt",
    "hs": 1,
    "as": 1,
-   "venue": "Petrosport Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561134",
@@ -3319,8 +3319,8 @@
    "away": "Zamalek",
    "hs": 0,
    "as": 1,
-   "venue": "Asyut Petroleum Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561135",
@@ -3330,8 +3330,8 @@
    "away": "Pyramids",
    "hs": 1,
    "as": 4,
-   "venue": "Gehaz El Reyada Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561137",
@@ -3341,8 +3341,8 @@
    "away": "Modern Sport",
    "hs": 3,
    "as": 2,
-   "venue": "Cairo International Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561136",
@@ -3352,8 +3352,8 @@
    "away": "Al Ittihad Alexandria",
    "hs": 2,
    "as": 1,
-   "venue": "El Mahalla Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561138",
@@ -3363,8 +3363,8 @@
    "away": "El Qanah",
    "hs": 3,
    "as": 3,
-   "venue": "Cairo International Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561139",
@@ -3374,8 +3374,8 @@
    "away": "Petrojet",
    "hs": 2,
    "as": 0,
-   "venue": "Suez Stadium",
-   "status": "FT"
+   "venue": "",
+   "status": ""
   },
   {
    "id": "2561210",
@@ -3719,11 +3719,11 @@
   },
   {
    "round": 7,
-   "count": 10
+   "error": "HTTP 429 (not json)"
   },
   {
    "round": 8,
-   "count": 10
+   "error": "HTTP 429 (not json)"
   },
   {
    "round": 9,
