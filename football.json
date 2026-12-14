@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T18:50:39.004Z",
+ "generatedAt": "2026-12-14T20:05:13.820Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -667,7 +667,7 @@
    "ts": "2026-12-14T18:00:00",
    "home": "Pyramids",
    "away": "National Bank of Egypt",
-   "hs": 1,
+   "hs": 2,
    "as": 0
   },
   {
@@ -676,8 +676,8 @@
    "ts": "2026-12-14T18:00:00",
    "home": "Al Ahly",
    "away": "Asyut Petroleum",
-   "hs": 1,
-   "as": 0
+   "hs": 4,
+   "as": 1
   },
   {
    "id": "2561170",
@@ -1606,10 +1606,10 @@
    "win": 11,
    "draw": 0,
    "loss": 0,
-   "gf": 24,
+   "gf": 25,
    "ga": 4,
    "points": 33,
-   "gd": 20
+   "gd": 21
   },
   {
    "rank": 2,
@@ -1618,10 +1618,10 @@
    "win": 8,
    "draw": 2,
    "loss": 1,
-   "gf": 18,
-   "ga": 9,
+   "gf": 21,
+   "ga": 10,
    "points": 26,
-   "gd": 9
+   "gd": 11
   },
   {
    "rank": 3,
@@ -1685,18 +1685,6 @@
   },
   {
    "rank": 8,
-   "team": "National Bank of Egypt",
-   "played": 11,
-   "win": 4,
-   "draw": 3,
-   "loss": 4,
-   "gf": 13,
-   "ga": 11,
-   "points": 15,
-   "gd": 2
-  },
-  {
-   "rank": 9,
    "team": "Modern Sport",
    "played": 10,
    "win": 4,
@@ -1706,6 +1694,18 @@
    "ga": 10,
    "points": 15,
    "gd": 2
+  },
+  {
+   "rank": 9,
+   "team": "National Bank of Egypt",
+   "played": 11,
+   "win": 4,
+   "draw": 3,
+   "loss": 4,
+   "gf": 13,
+   "ga": 12,
+   "points": 15,
+   "gd": 1
   },
   {
    "rank": 10,
@@ -1822,10 +1822,10 @@
    "win": 1,
    "draw": 3,
    "loss": 7,
-   "gf": 4,
-   "ga": 13,
+   "gf": 5,
+   "ga": 16,
    "points": 6,
-   "gd": -9
+   "gd": -11
   },
   {
    "rank": 20,
@@ -2188,10 +2188,10 @@
    "ts": "2026-12-14T18:00:00",
    "home": "Pyramids",
    "away": "National Bank of Egypt",
-   "hs": 1,
+   "hs": 2,
    "as": 0,
    "venue": "30 June Stadium",
-   "status": "1H"
+   "status": "2H"
   },
   {
    "id": "2561172",
@@ -2221,10 +2221,10 @@
    "ts": "2026-12-14T18:00:00",
    "home": "Al Ahly",
    "away": "Asyut Petroleum",
-   "hs": 1,
-   "as": 0,
+   "hs": 4,
+   "as": 1,
    "venue": "Cairo International Stadium",
-   "status": "1H"
+   "status": "2H"
   },
   {
    "id": "2561175",
