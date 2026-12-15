@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T13:56:09.735Z",
+ "generatedAt": "2026-12-15T15:34:53.609Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -131,14 +131,6 @@
   }
  ],
  "fixtures": [
-  {
-   "id": "2561173",
-   "round": 11,
-   "ts": "2026-12-15T15:00:00",
-   "home": "El Gouna",
-   "away": "Abou Qir Fertilizers",
-   "venue": "Khaled Bichara Stadium"
-  },
   {
    "id": "2561175",
    "round": 11,
@@ -661,6 +653,15 @@
   }
  ],
  "results": [
+  {
+   "id": "2561173",
+   "round": 11,
+   "ts": "2026-12-15T15:00:00",
+   "home": "El Gouna",
+   "away": "Abou Qir Fertilizers",
+   "hs": 1,
+   "as": 0
+  },
   {
    "id": "2561171",
    "round": 11,
@@ -1806,17 +1807,29 @@
   {
    "rank": 18,
    "team": "Abou Qir Fertilizers",
-   "played": 10,
+   "played": 11,
    "win": 2,
    "draw": 2,
-   "loss": 6,
+   "loss": 7,
    "gf": 4,
-   "ga": 12,
+   "ga": 13,
    "points": 8,
-   "gd": -8
+   "gd": -9
   },
   {
    "rank": 19,
+   "team": "El Gouna",
+   "played": 11,
+   "win": 1,
+   "draw": 3,
+   "loss": 7,
+   "gf": 7,
+   "ga": 16,
+   "points": 6,
+   "gd": -9
+  },
+  {
+   "rank": 20,
    "team": "Asyut Petroleum",
    "played": 11,
    "win": 1,
@@ -1826,18 +1839,6 @@
    "ga": 16,
    "points": 6,
    "gd": -11
-  },
-  {
-   "rank": 20,
-   "team": "El Gouna",
-   "played": 10,
-   "win": 0,
-   "draw": 3,
-   "loss": 7,
-   "gf": 6,
-   "ga": 16,
-   "points": 3,
-   "gd": -10
   }
  ],
  "matches": [
@@ -2210,10 +2211,10 @@
    "ts": "2026-12-15T15:00:00",
    "home": "El Gouna",
    "away": "Abou Qir Fertilizers",
-   "hs": null,
-   "as": null,
+   "hs": 1,
+   "as": 0,
    "venue": "Khaled Bichara Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561174",
