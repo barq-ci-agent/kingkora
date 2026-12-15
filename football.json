@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T18:27:27.996Z",
+ "generatedAt": "2026-12-15T19:56:50.367Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -643,8 +643,8 @@
    "ts": "2026-12-15T18:00:00",
    "home": "Wadi Degla",
    "away": "Ceramica Cleopatra",
-   "hs": 0,
-   "as": 0
+   "hs": 1,
+   "as": 1
   },
   {
    "id": "2561176",
@@ -1645,8 +1645,8 @@
    "win": 6,
    "draw": 2,
    "loss": 3,
-   "gf": 15,
-   "ga": 9,
+   "gf": 16,
+   "ga": 10,
    "points": 20,
    "gd": 6
   },
@@ -1753,8 +1753,8 @@
    "win": 1,
    "draw": 7,
    "loss": 3,
-   "gf": 10,
-   "ga": 12,
+   "gf": 11,
+   "ga": 13,
    "points": 10,
    "gd": -2
   },
@@ -2235,10 +2235,10 @@
    "ts": "2026-12-15T18:00:00",
    "home": "Wadi Degla",
    "away": "Ceramica Cleopatra",
-   "hs": 0,
-   "as": 0,
+   "hs": 1,
+   "as": 1,
    "venue": "Petrosport Stadium",
-   "status": "1H"
+   "status": "2H"
   },
   {
    "id": "2561176",
@@ -2249,7 +2249,7 @@
    "hs": 0,
    "as": 1,
    "venue": "Suez Stadium",
-   "status": "1H"
+   "status": "2H"
   },
   {
    "id": "2561177",
