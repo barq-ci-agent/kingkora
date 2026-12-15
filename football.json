@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T17:04:32.508Z",
+ "generatedAt": "2026-12-15T18:27:27.996Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -131,22 +131,6 @@
   }
  ],
  "fixtures": [
-  {
-   "id": "2561175",
-   "round": 11,
-   "ts": "2026-12-15T18:00:00",
-   "home": "Wadi Degla",
-   "away": "Ceramica Cleopatra",
-   "venue": "Petrosport Stadium"
-  },
-  {
-   "id": "2561176",
-   "round": 11,
-   "ts": "2026-12-15T18:00:00",
-   "home": "El Qanah",
-   "away": "Al Ittihad Alexandria",
-   "venue": "Suez Stadium"
-  },
   {
    "id": "2561177",
    "round": 11,
@@ -654,13 +638,31 @@
  ],
  "results": [
   {
+   "id": "2561175",
+   "round": 11,
+   "ts": "2026-12-15T18:00:00",
+   "home": "Wadi Degla",
+   "away": "Ceramica Cleopatra",
+   "hs": 0,
+   "as": 0
+  },
+  {
+   "id": "2561176",
+   "round": 11,
+   "ts": "2026-12-15T18:00:00",
+   "home": "El Qanah",
+   "away": "Al Ittihad Alexandria",
+   "hs": 0,
+   "as": 1
+  },
+  {
    "id": "2561173",
    "round": 11,
    "ts": "2026-12-15T15:00:00",
    "home": "El Gouna",
    "away": "Abou Qir Fertilizers",
    "hs": 1,
-   "as": 0
+   "as": 1
   },
   {
    "id": "2561171",
@@ -1639,17 +1641,29 @@
   {
    "rank": 4,
    "team": "Ceramica Cleopatra",
-   "played": 10,
+   "played": 11,
    "win": 6,
-   "draw": 1,
+   "draw": 2,
    "loss": 3,
    "gf": 15,
    "ga": 9,
-   "points": 19,
+   "points": 20,
    "gd": 6
   },
   {
    "rank": 5,
+   "team": "Al Ittihad Alexandria",
+   "played": 11,
+   "win": 5,
+   "draw": 4,
+   "loss": 2,
+   "gf": 13,
+   "ga": 9,
+   "points": 19,
+   "gd": 4
+  },
+  {
+   "rank": 6,
    "team": "ZED",
    "played": 11,
    "win": 5,
@@ -1659,18 +1673,6 @@
    "ga": 12,
    "points": 18,
    "gd": 4
-  },
-  {
-   "rank": 6,
-   "team": "Al Ittihad Alexandria",
-   "played": 10,
-   "win": 4,
-   "draw": 4,
-   "loss": 2,
-   "gf": 12,
-   "ga": 9,
-   "points": 16,
-   "gd": 3
   },
   {
    "rank": 7,
@@ -1746,6 +1748,18 @@
   },
   {
    "rank": 13,
+   "team": "Wadi Degla",
+   "played": 11,
+   "win": 1,
+   "draw": 7,
+   "loss": 3,
+   "gf": 10,
+   "ga": 12,
+   "points": 10,
+   "gd": -2
+  },
+  {
+   "rank": 14,
    "team": "Ghazl El Mahalla",
    "played": 10,
    "win": 3,
@@ -1757,7 +1771,7 @@
    "gd": -6
   },
   {
-   "rank": 14,
+   "rank": 15,
    "team": "Tala'ea El Gaish",
    "played": 10,
    "win": 2,
@@ -1769,31 +1783,31 @@
    "gd": -6
   },
   {
-   "rank": 15,
-   "team": "Wadi Degla",
-   "played": 10,
-   "win": 1,
-   "draw": 6,
-   "loss": 3,
-   "gf": 10,
-   "ga": 12,
-   "points": 9,
-   "gd": -2
-  },
-  {
    "rank": 16,
    "team": "El Qanah",
-   "played": 10,
+   "played": 11,
    "win": 1,
    "draw": 6,
-   "loss": 3,
+   "loss": 4,
    "gf": 11,
-   "ga": 14,
+   "ga": 15,
    "points": 9,
-   "gd": -3
+   "gd": -4
   },
   {
    "rank": 17,
+   "team": "Abou Qir Fertilizers",
+   "played": 11,
+   "win": 2,
+   "draw": 3,
+   "loss": 6,
+   "gf": 5,
+   "ga": 13,
+   "points": 9,
+   "gd": -8
+  },
+  {
+   "rank": 18,
    "team": "Petrojet",
    "played": 11,
    "win": 2,
@@ -1805,31 +1819,7 @@
    "gd": -9
   },
   {
-   "rank": 18,
-   "team": "Abou Qir Fertilizers",
-   "played": 11,
-   "win": 2,
-   "draw": 2,
-   "loss": 7,
-   "gf": 4,
-   "ga": 13,
-   "points": 8,
-   "gd": -9
-  },
-  {
    "rank": 19,
-   "team": "El Gouna",
-   "played": 11,
-   "win": 1,
-   "draw": 3,
-   "loss": 7,
-   "gf": 7,
-   "ga": 16,
-   "points": 6,
-   "gd": -9
-  },
-  {
-   "rank": 20,
    "team": "Asyut Petroleum",
    "played": 11,
    "win": 1,
@@ -1839,6 +1829,18 @@
    "ga": 16,
    "points": 6,
    "gd": -11
+  },
+  {
+   "rank": 20,
+   "team": "El Gouna",
+   "played": 11,
+   "win": 0,
+   "draw": 4,
+   "loss": 7,
+   "gf": 7,
+   "ga": 17,
+   "points": 4,
+   "gd": -10
   }
  ],
  "matches": [
@@ -2212,9 +2214,9 @@
    "home": "El Gouna",
    "away": "Abou Qir Fertilizers",
    "hs": 1,
-   "as": 0,
+   "as": 1,
    "venue": "Khaled Bichara Stadium",
-   "status": "2H"
+   "status": "FT"
   },
   {
    "id": "2561174",
@@ -2233,10 +2235,10 @@
    "ts": "2026-12-15T18:00:00",
    "home": "Wadi Degla",
    "away": "Ceramica Cleopatra",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 0,
    "venue": "Petrosport Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561176",
@@ -2244,10 +2246,10 @@
    "ts": "2026-12-15T18:00:00",
    "home": "El Qanah",
    "away": "Al Ittihad Alexandria",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 1,
    "venue": "Suez Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561177",
