@@ -1,19 +1,67 @@
 {
- "generatedAt": "2026-12-16T07:00:19.317Z",
+ "generatedAt": "2026-12-16T08:01:45.576Z",
  "source": "Google News RSS",
  "categories": {
   "egypt": [
+   {
+    "title": "المقاولون العرب يلتقي مودرن سبورت في مواجهة متكافئة بالدوري المصري",
+    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE41M3dwTDFmX0JJT3hWOGF2UGc3c1NKWU9Oenc4SzFmaDVNUXNlZVUyVEFmeng2V3FjX0VTbEl6Q3hUaVczZjVrZ2tramtxVVJ3OVpN?oc=5",
+    "source": "شبكة تواصل الإخبارية",
+    "ts": "2026-12-16T07:51:27.000Z"
+   },
+   {
+    "title": "مواعيد مباريات اليوم.. 3 مواجهات في الدوري المصري ومواجهة تاريخية لصن داونز",
+    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQdThYTmdfVWstbFFwdG1PQTFBZzI3VTY0X1MxckF1TkdtWER5cXRna1BJbVdZR3F1TF9uMklSN2NuOFUtUzR5RlY1Vk1CaWJaR1JoQndQZ25CRlowUXhNSUFlR2xBMkxUUzN0VWo3WTJoaHlhWUhsazhtZ0dGVnBkMm5hLUprUVZVblhxem5zcmY1a2dGdUJ3RndzUzRvbW03SDJsdXdzYw?oc=5",
+    "source": "بوابة الشروق",
+    "ts": "2026-12-16T07:31:09.000Z"
+   },
+   {
+    "title": "عامر حسين: استحدثنا فكرة الكارت الذهبي في السوبر بسبب الزمالك...",
+    "url": "https://news.google.com/rss/articles/CBMioARBVV95cUxNWHo1d2FsSEhkODlIRmFuVFpOb3psOUJqSFpMNkRlVDl1cDFhUUpWdFllelpuZWRIMWphQUxuOFA4VVp5ckMwMDJzT3RnbEtVN2RjZV9VR2VJNjhXRk1JOEhaQS1na1J3SkhOZWJpVG5yVFNmM1ZnbnJrVzdxMGtoT2QxZEhqOVR5cDhQcExlN0JzOUNiczlQcURicTFSYWZWaWpzVG9WN2dhOWg1eWEzX0hNUWhPN05mUlVtT1B6d09PbjdCN21rczA1WTFMM2NXeDhsVWRlaVc4STBYbkhvTHVxMTlxcXVXWS1RTzA4NTE4NG1FeHRrZE5sWWtYU0RXakJhREYwMXM4MGFyOHplVUVJQUxNcDZJUHBmOGNzSnpLRGhTXzYxb1VxYVUxbTdfM0JMTkd3TDZhNFdMeS1EY01YZEIxUDg5UmlFNjNiX0NDaTB4OC00ZUF5azlDQ3BUSW92NGxnbF91c2lReGktbldYOWdfMUhIWmhBemhURXVYdWdiaDBUWS14YkJyRVU3dmJpU1diUE11MTJqSEdvY3prY3R6bnBiVFRNLXU5QUc3VHhUU3Fwa3FjalBnT3ptRnRTR3lBS0pPQWJPbTJidEV3NHAtcHhCcWoyOHZxdjg5MkU3eUZEdkpFX1phOEZpUTdSemtXYUxjWXRoeVVIYTRrOUc1UGtJMlQ3eUFQRUxHcnMyd29BUF96MVNPQ2tD?oc=5",
+    "source": "نجم الجماهير",
+    "ts": "2026-12-16T07:29:28.000Z"
+   },
+   {
+    "title": "إنبي وطلائع الجيش يبحثان عن تصحيح المسار في الدوري الممتاز",
+    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5WZm50YnhlZFVCbnY3bTY5cEFxNFFUZVJLTVktR3B6ejk1d1hxRmdudS0wVi1CT0x5dWE0cnZGVGhOakhfdTI2NFRvYzJBNmhtRnNQeDFn?oc=5",
+    "source": "بوابة الأهرام",
+    "ts": "2026-12-16T07:15:00.000Z"
+   },
+   {
+    "title": "المقاولون العرب يواجه مودرن سبورت في صدام متكافئ بالدوري الممتاز",
+    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBHUG9XTy1fNWNNUm9SS3plRmt5eFZtaGZvd2VlZmFoT243YXBXTllma1JXUkhLcUs0Sm95bGhUTXg2dDh2cWlSUHJlaEFBNkczR1FqTHl3?oc=5",
+    "source": "بوابة الأهرام",
+    "ts": "2026-12-16T07:11:00.000Z"
+   },
+   {
+    "title": "المصري يواجه غزل المحلة اليوم بحثًا عن استعادة الانتصارات في الدوري الممتاز",
+    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE94MFU0ZWkyOUQxMmJIdm1zMlJPSHM4TDZlOVpGM1RRVGdBb1RLQmR3c21VZXFRdktoRDNuY0dBaWMweDdZdWYwN3Izdm9FNGtGQlhQVFR3?oc=5",
+    "source": "بوابة الأهرام",
+    "ts": "2026-12-16T07:06:00.000Z"
+   },
+   {
+    "title": "ترتيب الدورى المصرى قبل مباريات اليوم.. الأهلى يلاحق بيراميدز المتصدر",
+    "url": "https://news.google.com/rss/articles/CBMitwRBVV95cUxQM09UWHlVeWE4RmVUSTZjUWF4VmVmZ2ZDaENyR2ZLcGJnMWhvWkxQcHZLcTM1am5McHlkUml6cjdpa2lKT1JOZkNKcUpFZ20tS0RwUG1KVmlpUlVjeTNuYlpPNzJaZ3lRcFM5MUpDX044c3RJamRrMEJpQzNmX3lZamdMcDRiM1R4NnVIM2VJcUtOR3ZpR0VPNll1bUsxek9KUnBrdjVwUkx1ZjllTDlyN1FTTDRmOGI3VFl4OEF6MXdmM0hlal9YQVJGRlRQdkhaTklzbWJONTQwcHcxNHhKQnZRSUlDNnJvdDJUcHNBSEhwSGFqOG53M1VicjJyOGpyNUhlaFJfWjE0QVVNZnRCR1Q4SVp2X0h1UHZiZ2hMV2c4Q3lhMkVuLXRsQWdMTm1oMG41c1lRWkg3N3pnVjJlbE82amVRZGdjaDVIMVhCVnR4NnRseVRfY2o0WHF1WWpwU2tDS0k3ZERQakNLS0lVTU01Q243S0p2ZTVWWnhPNlV0S2J5eXc4alBFQWVQcEsxOThwTFVTWUd5cDJWdHQ1eGVRVHpjMDhYbmRibTA4YU9ja2U0blVab0VpQ3pzempRaFJWLVZlM2RxN3VkR1AtWi1HYTRjVm5iSVEyRlhqS3dhOS1lN1pHV3JDY1Q1UExhdDVnM2NKX2hRd0dqc0VDcDFnbWlIM012TVNCdXdabVhkNXJXVU9IeHNwaUJFNk9nN2pjSlVPQlp0Z1lqYldmU0NXMTc1d3fSAbIEQVVfeXFMTXoxRlVMMkhrRkEtb1Fua0xPdk5OT3FLR0tHVy1YSTlvdnBmNnB1UTB2d0E3VHNMQWtKeXVhM3paanp1b1RLNDUtbzN4QUdjQTNWX3pZLUFDZVRfaEpZZmZ6MV9QR2QzcEhrU3VHVGxEZTQ5Qkh3TTRVVkpoQ0pla09zRXQxa2c1T2pSZXU0SDJNcVF4aFBSQWc4LTJUMTlhLV9LLUpDbDdkSjFDMlBMMTNWbGNLcWgxcVJQRDhSQ0RucFFHdzdreDRubllFOTh6VUFVUmFjUjl6MzlrQUM3akFJQWV5OWZtLWtIaXRLQ2MtYUE0VnRIbHRaVURoMzV2eVAxaGk0eUFNVTkyN09NX09YbWZEaE5FVjZNMEVIVi1kUjVSUXJzSkdWbGdXblVsS1h1c2FkN21KaEdwRDF0YTB0cjVNcVdENWFpQjA3TnVyNUVMS0cwZWNhNVVmT1pQQnprcVJiYVJ2TGdLNHl2OGNpMFVpYkdKR3FHRHpfR09OMVRDTVBpUUxCd3lRa1FtYWVBRkdod2twMEdCVTM3OC1kTFM1RUttRkJEYU16UXdFbEJTLVFjVzd1UWpBYklYU2lOQXpvS3ZqY1d0cVdmRTRZOVJuR0NGbXY1SzlpTzRvdFYwWTZlckdURU5hYnhYZEV4ZEhOaXNaOEdDUEJkdFlTNW9mdkl5RXlIOW00YVBZUlV0VkFleDhEMGVMQ1RfaDZWbVBtWlVqRm1EcWpsTGdvQQ?oc=5",
+    "source": "اليوم السابع",
+    "ts": "2026-12-16T07:00:00.000Z"
+   },
+   {
+    "title": "أبرزها المحلة والمصري.. مواعيد مباريات الدوري المصري اليوم الأربعاء",
+    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5LN2hVdVFMRFNob2gwcDJkU1F5bFF5QnRiWkpScDB2VERneEVHYWppNUR0X0xnQ0R1Q1VIMGtvNVp2OFktR1JFUG1iR3V2RDk0SFVKc1pqbWFjclJHVjJV?oc=5",
+    "source": "المصري اليوم",
+    "ts": "2026-12-16T06:59:00.000Z"
+   },
+   {
+    "title": "المصري في مهمة صعبة أمام غزل المحلة في الدوري الممتاز",
+    "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBmRkZ5eEFJQTJSQlRCOXpGU1VjTHBjTzE5REdKaFNLZkpERG9JT0N3UnB0ZUZIczlwTExJRm5ZU2tIVHRjZEYw?oc=5",
+    "source": "فيتو",
+    "ts": "2026-12-16T06:56:00.000Z"
+   },
    {
     "title": "مواعيد مباريات اليوم الأربعاء في الدوري المصري.. والقنوات الناقلة",
     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFB6Qi1JOXhDUEhBQnF6c1B0Ym04c2RBLVIzaTkyaFV2clhIVXhiQTRTNFluT29zb1dSM1VMTEVlbWNQZkRWMlVVNl9CWTFLdTZFaVd3NUFR?oc=5",
     "source": "بوابة الأهرام",
     "ts": "2026-12-16T06:05:00.000Z"
-   },
-   {
-    "title": "عامر حسين: استحدثنا فكرة الكارت الذهبي في السوبر بسبب الزمالك",
-    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE83elo2NFNneTI1N3d3b3Rxbl82QjJ1NGZtOFJVMVpHaktBUE1kSTZBdXFucVNsX2haZlFnTDdvbF9tYXJaWGozX0M1MXlfeEdTLWtrVlpjaVRmLWp3?oc=5",
-    "source": "الوطن",
-    "ts": "2026-12-16T05:55:13.000Z"
    },
    {
     "title": "ياسر ريان يكشف موقفه من استمرار سامي قمصان مع الأهلي.. ويتحدّث عن حظوظ الزمالك في الدوري",
@@ -34,46 +82,22 @@
     "ts": "2026-12-16T04:00:00.000Z"
    },
    {
-    "title": "الزمالك يبدأ الاستعداد لمواجهة يانج أفريكانز بعد خسارة سموحة",
-    "url": "https://news.google.com/rss/articles/CBMihgRBVV95cUxOYmtQZ2hxdjlBU2otaDE1SWczMGlrLWZUR3V4YTBRMzhWLWFLQnN1NmZvWWoxc3NPRlgzblRPUXV0ZnVBcDN4REdxcnUydTJSUXo4ZFYyTjhsMk9Iak1mX3kzZS1DcWxVXzVYRWk1eHByY0dTam4zNWxUbWVJNmdpdms5SHo0UkRwVVo2UmpaSzI2UmV2X0JMVWhuTlFUNUdubU9WS3VsSG8wYkg1azhCUlhfUFVNTDdxQmZXTGtJY05hejdYTk5wWWRHSGdTY0pCZ0JWa01meDFwUm1VM2NGSm9DYkpyZ04wY050NThqZHBZdGNwejJaLWlZTzVHWlFLX0llZ1l6UDlaZFU1a2FyWXlQc2dQQkRyM3hPa2FkZmw5OFlQV01ycWxLei03MnhrMEp6anRLY0NrMXJhRTBnTkRKMEkwVWstbjc0SzNCd184OGc5Zm4wOHpqZE9NcmtsRkV0OGlqM0RMNUUwajJwV3pOV2pSVXhXUkNSWHIyMWI2QUVMVERWMm8wXzdkNWFiUEo5RF9tX2owNzYwWE9QZkZuZlMzc3N4TFFLZEgwSTd5TGQtcXV0TzFGc2NIVk1zS0Qyc2FoYllSbFZhbU1lR3RJOFRIdk5mQU5ZemFNMk9RSHYyVno4eXJBRklnaWlMRG9pcU1TNWlvSFYtYXA0X0VMSnRyZ9IBgARBVV95cUxQUVpqdmlaSFIxX2FXSUpxbTQ4ZmZWdjZwaGRYSU05Rnl2M2RBZHlGTFdIVzhTSlJWbW1LZUI2ZFJtWC1KNm1rbGY4NkxuSXduby1OSG5kUy1nVXJPekRJWUdRcWhUYzRTZFNzTFYxSUhNVGhnWTRSOVFPQzdmLU9sVnIzdmFrdVZmZ0lwMTVwVWxkSll5QjB0RjkweVVtMHUxY3JQd1dnX09NWml6ZF9Jc2VFMXlydEZYY29naWdXRjRlRlVuVHpsSElrM284d2k4eXNGcWVjMG9RbEhhZU1zdjBIcmUtNXZmbEhBbHViTFV4SGFqSG0tdGY0MWJJUTZobTd4aElNYlhtdXJyV2J5d2hpNF9yNVpQVFAyb0pTbTNrOXQwTnN5NDhrdDFjbkxndTl1RVloeHZTY3FsWS1lcE1EcnNVLTVma2Nib0pPaHNoT3l2MG5UVlZISFg2V0d1dHZwSmdFSmVrcEhTWUtuQVJ4bkFTWTE1TS13b3dvMll3bEJBQXpRSlFGdktQVjhEc2hkeWVXVnZiT2lWNzJKdkNSZm9WNnZtc1FRMUtfSUVrQjc0Q0F1TXFVcnZzZ2ppMlN1ZHhqUE56SFBWdk5yTE1zMmhsbnNueWRRNXQyYkcyYWd4OXZJbE9rYnF4cmwxTUhMWVYwRUpCTl9CdE0tMQ?oc=5",
-    "source": "اليوم السابع",
-    "ts": "2026-12-16T03:30:00.000Z"
-   },
-   {
     "title": "أفضل 5 محترفين في الدوري المصري 2026",
     "url": "https://news.google.com/rss/articles/CBMipgJBVV95cUxOdVV0UklheEFWSHFNWkZpSXJzOXRjclNBek5YY1REMUNNZzZUMHdIcGZYbm85eW43Tkd3UGpqb1l1SGNoekdXNlVGQlRmV2M0VFNJQ28xdGhlREJKaUpHQnZYWHRCaVhTeVQ1YVBYOXdMODVMZlhkZGZRdXdyRjI3TWF2Z1ViYUx4VFdEblhUWVUtRDFOUDZYdVRhNGhFRUhneTFIM3hfZFhXLVZhYTl4S1Y0SEhmamdxR0JaaFJIMjV5c0RicFhFUHZRTlEwWDhXYVZyQVJmSU1zY3g2SEhJQ1dvbXByc0MzQ1h5RmhHRTF4eWxOYWZCb2xpN3ZSS21SMUFOei03T283dVdBdkJBQ3pRbThhTlljLVhCbFFjRlZJRG45bFE?oc=5",
     "source": "annahar.com",
     "ts": "2026-12-16T03:15:00.000Z"
    },
    {
-    "title": "مصطفى شبيطة: التعادل أمام سيراميكا نتيجة جيدة.. وأداء وادي دجلة يتطور باستمرار",
-    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE92TjlNb3pFd2J4NGpGNmtfQ2ZlVXo5djRHX2Nsb3hoSDgxczd6clJrVjVSOHd6eUNTd0NXOUdVdWxtNVdyb3ZGbW1SMU5qRndGZVB3RDF3MGltczQ0S19N?oc=5",
-    "source": "المصري اليوم",
-    "ts": "2026-12-16T02:29:00.000Z"
-   },
-   {
     "title": "أسامة كمال للمشككين في مرض الخطيب: «ارتقوا شوية»",
     "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQeWJGOXB1cWtlSVFfX2d0ZTBWZUpKNVo1dG9UVzl3bm9iVWtsclpVdlpnZ3RLVkpNcEJqOE9hMnlxMXVTMUxoU19QendMeEVrYlRBYnBjSXR1Rk1lLUpVYTM4YnU1RE1iMExGbkVwSFJuS0dLY3F0M1l3d201c09kQ0I4cU82RnJYS2RwZ2VpaGZra1ZvTkoySkYxZ0Y0WjlVNzVjaXRtaw?oc=5",
     "source": "بوابة الشروق",
-    "ts": "2026-12-16T02:26:47.000Z"
-   },
-   {
-    "title": "إبراهيم نور الدين يُطالب بوجود حكم في مجلس إدارة اتحاد الكرة .. ويُعلّق على أزمة أمين عمر مع الزمالك",
-    "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBsX2Z1YTFZN0VTQ0lIUTdIcWJ0X2tyRUFFaDZ4bXFTaU5CSFF2cUVUX054Y1pQc3p4VXNISmNnNXZTTlREWkhJ?oc=5",
-    "source": "صدى البلد",
-    "ts": "2026-12-16T02:25:00.000Z"
+    "ts": "2026-12-16T02:27:31.000Z"
    },
    {
     "title": "محمد طارق: الفوز على الأهلي يعطي الزمالك «متعة أعلى».. ولا أحد يخاف مواجهة فريق بعينه",
     "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5oejNDQlJPNDVMYzJYWDZPOS1xWjhocFRmSklfazlrcDJEY3M0bVFUZ3lNN2VjWG01bzFxSWkyMURRNHJLdFBJ?oc=5",
     "source": "صدى البلد",
     "ts": "2026-12-16T02:20:00.000Z"
-   },
-   {
-    "title": "الاتحاد السكندري: الفوز على القناة جاء في توقيت مثالي.. وعانينا من سوء التوفيق",
-    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1LX1J6UmtDbWw4eHplUHgwZmVuZ0FLa2F6Yy1za1NUVS1EQy04NTVfaVhBeWxTRFpfVjI1NWRJWHEyMW9OM2tDckpFdnQySEpaRnZna3hzS1FRWkN4VU1n?oc=5",
-    "source": "المصري اليوم",
-    "ts": "2026-12-16T02:19:00.000Z"
    },
    {
     "title": "عضو مجلس الزمالك: «اتمنى شفاء محمود الخطيب.. وكان دائم التواصل معي وقت تعرضي لحادث»",
@@ -118,48 +142,24 @@
     "ts": "2026-12-15T23:54:56.000Z"
    },
    {
-    "title": "طارق مصطفى: لا يوجد مدربون في الدوري المصري يصلحون لتدريب المنتخب الوطني",
-    "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE84LTJpelA1Mnc3bnkwcUswMGdGWmZJUXRLSk1SLXlZT1NCSjRtQzJCNzQzclFaOF9IUFZwLWF6NVRwbHJMdFY0?oc=5",
-    "source": "صدى البلد",
-    "ts": "2026-12-15T23:20:00.000Z"
-   },
-   {
-    "title": "«الدوري المصري»: الأهلي يقفز للوصافة بفوز عصيب في المحلة",
-    "url": "https://news.google.com/rss/articles/CBMivwRBVV95cUxNUkRrMFN5OFJZMnFjRXd3UEJDQ1dHVExtRjA0am5DSHNyWnpaaDBlaF8tNmE4R2EtSUxyMU1JZHpkenhFT3F5cmNwWEFGMmhiQ1JpdUNQQkVrcUlZTFYzeVhycXVEMk5FMTNzLV9DWTRsY3YyYTdVaDZHS3gxaG5VOFVheXdFTXNzUHdNbl8zRWtDQTV6dFF1WUs5QjVLenlUZWdKYjNjTFd4WEQ1NHl4UVBEYzZYQUZhalJock1YRzlfMWdDRmpacldVSi1xako5c1Qtb1RITnFNc3RvX0ZaWlhVVmhQbkUxa1VxYjRKWVA4Zy1uelE1YUoxT2dBd2tCbFZMazhUWUNPamR0dW1UUm83VjYxb2RaN2ZEUkdQR0lTU1lWX3FwdDNiSjhwaFhKVmwwcV9RWnZlTUVyVGE5NWJDUmxFSW1uN1NST2pYUmYtQTNGZm1FYzBDM0t3X3ZZb1JOWGNwcnFoQkVla2hnYnZGc1N5QXRySXJfOXBUTF82MWtfVm5YUTZzMHFxc1U3LUVWeThSbTJURnRwYlhqcy1GNnZfM3FJWHpKc3RkVkNEemptNVgyUWp5UzdyYlU2UFo2WUE3WnJuY2tEZjZkQlZwWWhJb3ZzT2hjRTlKMmJyaW0zUmdBR0ZyWjhmWDlPZnNONnRFMUgybU9yS3RYTS1UY0tZcm5qVjllTmxTYjVReEM0N0E1SWVJVlZlRW9UajB5MC0zbFA1cjhOcGhvdERGaUJ3dGtOM0toLW5rdw?oc=5",
-    "source": "الشرق الأوسط",
-    "ts": "2026-12-15T23:19:08.000Z"
-   },
-   {
-    "title": "\"يجب احترام بطل الدوري\".. الزمالك يوضح موقفه من تغيير نظام كأس السوبر",
-    "url": "https://news.google.com/rss/articles/CBMisARBVV95cUxNczBGZGJseXJqaDR1UVJ2X0wzTEF0QUNfRUp5bTlMZHI3aHQ1bGtBQlppZzItcURoUHVQYTZIVHBINDFKclQyNlJBOE1SZFZuLW5VNnFxOFVLVjhDQTVHR29IMUJVbFVTZXBpbjUtVXFGS0d4NXNURktTRVRtcFlyLXFNdGRkSk5KT1hieDM5cU1kUEl4MnJmMlpBb2ZuYV8zbjBKYTdhVDBoX1haMGdUWHgwWGJsZU9jYWEyQkVRaUJwNHR6ZUE3NzYtemNrYnFsZExTZ0tVSnRYSmE0QmQtLWdEQTB2bmo3N3RDM2gtNm51NFQtNW9OVUlodjJhQ05yXzRlR1o3TFBQUHpsOHlNbDhWN3gtSE1xdExKMEloVGxFQzlYaGNXOTdRaEZJT1k4bkZYLTJ5bTZWUTNYS2RiS2tZWUpoYTlzQ3JiZ2R1MTgyNzREbzFid1gyMlU1VDk1TWFUNDdDdGduVThGNWpMYW9NT2wwY0pUeENvbUxqNHl1NDdCVWxRRUxvY2tmSzdfNEFPRXNDUWJzTGNuVGhQY0JTWElVU2h0d1lHeFlSbE4tbTNXbjhnajdYWGFHZDdjYlFrcVAyT1AtQ3dEeTJvN1ZUaTF3UVNNLU1aTUVMZnMzaV9oS3ZUSUlBdXVFRVpWX1d3dkdzcWtYanZiRjBUMUItcjZSNXB6RnFjNFM3U0Z2bXRobjdqVzhPX0V5Mk1CNVB6ODJKaHJORTFhOFJ0UdIBtgRBVV95cUxPQnc0aHVFVTB5UEZrVXl2Y0pTYWU0SUFTREdwMkZDM3F2bG9MM2FBSWtSRDFIS3Zvc2YteEFQVXF6TEY2S3dXYUhQSUNGZFY4UmE1Rl83S3VKa2l4YXFTeGVPaWxLb3IzcEVPQk9ZdjNuU2ZGQ2lMSHRCMENxVnBZdl9qd25HcWxuLXdzVzlZbEZCNDlsTHJ1Q0taOWVPN3d0UmVxVXNaQ3FEb2RKam1nVl9KYUZaZFdIYnFjNW1aQmtHTENQYWtOYkRUNVdITFVCNzBqbkdGbGpCU1k0d1Y0MUJtbUtIUlYtdWNSN2ZIM2RHc2FPdy1HcktpQUlQWkluTmRtaFhoOFZ5U194Y1pFQmdZaTdxQ0EzRnFWa1BVanFwU3g0V3Vfc3ByQTgyOUJxS2NsZm4tRUR3NGJCTVR1SW9CaUxmRTBITVlSeVhNUzdoYTdtSmNyeTZvQ0tYSWNMWUZ5UENXUGFqWFV2WTAwbFVobk9CY3JEYjhLakRkbm5RZmZXdDJNWi1uaF9NaW9CS3JPd3ptaUdHOFNNVmsyNEVuQW1yM0dRUUJxODhvUWl4akNidGFOWGlhbE9nMExITHVHR2pxWjE1WVQ0VEwtU2twc0pKSVVlc1JrZjRrMzVOMjVUVDlpNGpWWExQRWJNaHhMWFBpMS1ickNEU29CYWVpTFoyemo3QndoV2s1UTBQdkdJZTNUUFdhc3FNOGxOV25BYW13Sjhzd2Z1WHc2b3UwOGYxQQ?oc=5",
-    "source": "يلاكورة",
-    "ts": "2026-12-15T22:58:00.000Z"
-   },
-   {
-    "title": "طارق مصطفى : لايوجد مدربين في الدوري المصري يصلحوا لتدريب المنتخب الوطني - www.akherkhabr.news",
-    "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE1YNHlwbEV4cmNFTjFGcExRX2dpTWt3Vm13dEhJWGhJRlF4eHlTYWRqdDNYM2pyRFJqdUhkREhra25BMUZMOEpwSA?oc=5",
-    "source": "akherkhabr.news",
-    "ts": "2026-12-15T22:38:59.000Z"
-   },
-   {
-    "title": "أول رد رسمي من الزمالك على إمكانية تغيير نظام السوبر بسبب الأهلي",
-    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE04Z2wxdWlrUzQ4ckVlYkJvSzIyV1ViYXk5LTB6bENCdllLT1lWTXhDU0FZNi1lRmllZ0NfckhvX2hOZVo1YnVjdHF3SGQzYkVZRzFVUWl4Q1B4Mlgt?oc=5",
-    "source": "الوطن",
-    "ts": "2026-12-15T22:30:49.000Z"
+    "title": "محمد طارق: ما يحدث بشأن السوبر مسرحية هزلية.. والأهلي أكبر مما يقال",
+    "url": "https://news.google.com/rss/articles/CBMiiARBVV95cUxQRUx2em1tNUlWTTVfNDlDS2ZFVW9RT3RQYnZtYll5V3ZaMlF5RGJEQ2J0X1pyVkhzLUJ1aHRobVZkVHU2ZVIwYTVIMktxalRaSHltbUhieTRQOVl3eEZzUXdZaHJERkdaSXVUWjRWU2JaQ3RLeWNxazNZTENUdFA3R2Rqb1ZLWlVLQmppMkZPazJSN3dGd3lKWk9URHJXdkFJUEtBUkJiSU9FYy1FSURYNERfYTNISmV4MUNPWmhmRHFzOURRd3RCX0dDb1VNMW5KblprMHRTMWNmZjg2a3VWd0xfdGFSeUFseFFxT0t6a2ltak1kRllid1lwZzVtQld5aGRaWWhoVmhJX3JVbjNRejlsZnphS2tUYy1lal9Hc0x2cVl5RzF0MUFEd1RHeld2dDFwQWdoOER5Nk1NR2RXeFFjd3E1ZUhNZjFTMi1Sd3RmUjlJcEUwV1hha3RaLTBQajdKSWN1cW9mYjF0M1hmMk9reVpBZUpNcnBPMDd1c0tQQmszRTRsUmRTcjlseFd1OGpaalFsUGNsWGdsNTBSRDVScklXSkI5QXNNMFJLN3F3alZDaXh4M0ZMTVVXbm5YbDZYdHV6Q3hGLV9QMDlJM1JoVjVpSks1UUc0aGRQVlRCVnNHVkoyTTFRalRlRjNaRjRINnFFSVA4cmRPcGtDUndVRWtDRnp60gGOBEFVX3lxTE5JMWRmMjA2MDBtZ0JZMzlLb2FKVG1OYUZQVmswUVFxZXB1cWpodzltcTBKWlFKZDBOME1pWXp2VU9XSDFCRmV4UXlVMDBnX3Vsc1FrY2U2cjdhc3pyaERIWnBFX0dLODhhT3RuR1dSdTVkTXgxNWdXdlVIZnVULVloRmVUbzdSUlBhblNRRG13aFh5U1Q1UDdoVVlSUnlkek9fSGhWVWhGQXNWeGluQnRMdkU3RVgxV2xac2l2QzlqdmVjWW13azBoYnp4dlkwMW1VMTVhbV9ZN2hhdHB4VjRLbmJUZzdoTDBRYVp5V3RGTGJFTHZxOUpXaTRVd1diR1dsWkJWR1VFbFMxZzE4Szd5cGhZZXV2Ul92aFBOV2Z1LWQ4Yk96UEdjMmZmam9jcXNZZWpQVlpmbS1ydW1XSWVVelFVUmtWUWcyRUhNZS00QjN0bFc4MEdCYjRCcDJsWGZOVnduZk5MdVhPVjUyTVRpVVBUQ1Y3bVVpTDZzZ3RkTXNVdmQ4SmQ3Z2V3TGNxdERuZXpnQmhnYWp0eHBBT2l0VmJZR00yODRiLThQMGlKdlh5ZjlwQ3puV0Etc1BsMUlrNkUwVGpTbVpod2NYcHRybVo0LU45UWlFakJSTXNnSVN6ZUdCOThuZ0V6ck43bl9RQ0UxN19lcm5iSjA5RTA1VUVsQ05iTGpjUWtQd0E?oc=5",
+    "source": "FilGoal",
+    "ts": "2026-12-15T23:27:00.000Z"
    }
   ],
   "arab": [
    {
-    "title": "بثلاثية كينيونيس.. القادسية يكتسح الحزم ويزاحم الهلال والنصر على صدارة الدوري السعودي",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9jcnRiZzVTTHhoRC1mTGJrRzBmTXl4Ujc0Z25Dd3JZaDI4NFp6OGs0alpHUDJGVEl1MXM4UHMyNEdOYjJGTTFQWHlHVDhPSWp2N3I4?oc=5",
-    "source": "شبكة تواصل الإخبارية",
-    "ts": "2026-12-16T06:40:54.000Z"
+    "title": "الموعد والقناة الناقلة لمباراة النصر والفيحاء بالدوري السعودي",
+    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBjNnFZdUp1MjlnWHQxU19LMFlQUlItMlNYZDRUR0QxSFNUQUhadGFENVpNcEEyQ29LTVJmcXNFMVFibFNOajlYWjRaZWM4QTc0c09sYndqb2ZtYjc3S08w?oc=5",
+    "source": "المصري اليوم",
+    "ts": "2026-12-16T07:58:00.000Z"
    },
    {
-    "title": "القادسية يقتحم صراع الصدارة في الدوري السعودي بعد اكتساح الحزم",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1FejNIODFvdDVHSVgyNFJpNXBJcmJqcW9zTVd4UHNHdEFBNXNFTDVpdnJtcnhYU2VZeFdDQ2tGek5oRVdFN2Q0SHFfNDh2S0xfRXg0?oc=5",
-    "source": "شبكة تواصل الإخبارية",
-    "ts": "2026-12-16T05:35:35.000Z"
+    "title": "الأهلي يفوز على الاتفاق بثلاثية في الدوري السعودي - https://www.sabanew.net/",
+    "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE81elQtaS1TR0gyc216R0hBbnM1bE9yejJ5U3dpYmlUWDA1ei1ocmFYV3ZEVVpDa0RvaWxKSVhVTG9PLW03dEdZM0FoOVdfUmhq?oc=5",
+    "source": "sabanew.net",
+    "ts": "2026-12-16T07:40:08.000Z"
    },
    {
     "title": "صراع القمة وحلم الألفية.. رونالدو في مهمة جديدة مع النصر السعودي",
@@ -168,28 +168,10 @@
     "ts": "2026-12-16T05:06:00.000Z"
    },
    {
-    "title": "الأمير ويليام: قواعد التمويل في كرة القدم غير صالحة للغرض",
-    "url": "https://news.google.com/rss/articles/CBMiwgJBVV95cUxPMHVueU9iYThYenNBZWUtaGZRemtha0l3Z0VhdzlTRnZMbkNUZnVuZE1VVHd6TWZ0alcwd1RPWVBUb3A0dFRJSFRJOUw5R1dGRVdURkJmVDJLcW9UQU9iNFRaclo1Ymk0S3Nra2ktSm9rd2l1Smk3cm9rcWRpMnZxMlZGdlZVZWptMkd4Rm5sdm4xOVRHNnBseGplZjdwZkxlNjh2X2UzT2pWZ0FYby1IT1Z1VndFVVFTbF9xVTZQQzFhbmlaOEdGZDloUTRHTnNRaFRaeWhSNUlSXzhIVGVEM3NBQnBrMTduRU00Sm9TeFFTN1Zsb2plNXR6bGJVZGR6VzB2T2tiS0xybFVSdUlTckVMaE5Kb0ppMnJPdnA4dExLU0NOd0lnekpkX29ZRXJ1U2pPWGpWSzZIcC0xY2IwN1VR?oc=5",
-    "source": "Oz Arab Media",
-    "ts": "2026-12-16T05:00:38.000Z"
-   },
-   {
     "title": "انتصارات صعبة وثلاث نقاط ثمينة.. تشكيل الجولة الثامنة من الدوري السعودي للسيدات",
     "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxPWnhEU21IQk1xR3FCVE1QX0dQdkpMb3hMdDFFSnNyX3BQNlFLWXVnaFlsckR6ekk5TENmMHM1aXJxcVhoVDF2OEZaU0lseDVqWnJ1SDlnWkpNTnk2ZmphS2F0cTdfdU9IQ1Q1MzNkYU5hVzUzRVF5M3JSLU1oUmxsMDVReEJlTDlEdHRCRDhrTkprOVl2YUlMT1JLQk9PaHBkVWhkNTVzN2pISW9EZlAyLWpxNFVQTWpQU3Jza0R2a1VWMy1UV1RzNGlJZTdQakZBRDF5aGFhV0o5QVR3Z0VjUzRsck95eFE2aXlFRmMySE93N0ZtRDNyRXJwbWhnREhjOEstanIxNEstdw?oc=5",
     "source": "Goal.com",
     "ts": "2026-12-16T04:07:42.000Z"
-   },
-   {
-    "title": "تشكيل النصر ضد الفيحاء بالجولة 16 من الدوري السعودي 2026-27",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9aY0JVamVBUGRoOXZIYklkRmQxNzZuZDZiY2E2QndtZHhuU1hzUmVhYlh3NVRqMWhkMDBzLUZlVFpSYXp6RXJEX3RrNlRVZ3duREdn?oc=5",
-    "source": "شبكة تواصل الإخبارية",
-    "ts": "2026-12-16T01:54:13.000Z"
-   },
-   {
-    "title": "توني يحطم رقم رونالدو القياسي في الدوري السعودي",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1aOW9oZTNtQ0RHVFg2T2M0S3o0YkNCSTE4ckpIR1N4Qjl3ejhBelhXN3ZWUnlTNUZGSm9sYzFiRXc5NUxTU3JrWnB1UmtZaGo3N0hJ?oc=5",
-    "source": "شبكة تواصل الإخبارية",
-    "ts": "2026-12-16T00:03:09.000Z"
    },
    {
     "title": "قدم.. الأهلي يهزم الاتفاق بثلاثية ويطارد صدارة الدوري السعودي",
@@ -222,6 +204,12 @@
     "ts": "2026-12-15T23:24:34.000Z"
    },
    {
+    "title": "وزارة الرياضة: الاتحاد بالعلامة الكاملة في «الحوكمة»... والأهلي والدرعية خارج الاستحقاق",
+    "url": "https://news.google.com/rss/articles/CBMirwVBVV95cUxNNDVRMDlTdGtLVGVaOS1mQmFkd2lLQkpEcmF1Q1Y3YWNEOTlCcjVFWk5wSmU1UzVOa2NyUEVaNHBkV2Jfa2xZdk92MXllU3dzck81cF9yVkFqb0dvdzlBb1RBS3F3RmlEd0pMbjA2MjZ0MWt5dm1MTEttNlFha0E1Y2pTcy1SSE1Uc0R3RlhQYUxNdzBaOVppX2xrc3FNdU1mazR6TWMzSktRZVU5V0JYQk5CM3VndDRZbWZ1ZXh4UzhKVWdtc1NwSEZMdUJqM0FUNFRwQTU4YVdSOFlMQWZiS3dtc0pwbVVTVnJhQnlXajhWV1NrWERqQk1PWnFpVXdwZnFsZ3l5cFdxc29RTnpzXzdRbFFiLW40YzE3Z2hrUDNNSWVUS1BRTHJRTVhDVFUwSWZJV0M2NHNab3lCcWRUZHE3eVJ4Umw0clZxdTJRdGtScWNpY1cyRk5YelZIQkdxZEJBc2RyZFc4TFF3MWtiWlhJNldYazl0RnRWdTA3UHYzeUw2RzVRQVlfWXhpUzRTZlh6SFVYMU1ZUmN0ZnB3Yjh0c2hlbXJzU2JKQXRFcjQtQ1p2MVBJLXo1bmZ1LXNib1RxUE9mUWFsOTBYSXp6QkpLNU1lWWpJTV9McmlnWWlOTTdET1dSWW1xRVRaSUJQQ1F6bF90M0FEU2ZQTjc2dTNKYUhlQW9OOFVkQS0zZHlFY0tVejRfci1US2JIbWdaY0liemxYajRLSlU3bnVXT0VnV3RtaWExc09zdUhPMFY4enkxdld2ZldXalZOTjVraHNqTHl6VmtsRVpxLUJQUm42ZDhyWjJ5b0o5eDdRMl9oZGhWbHdkbk1FZ180YmNfSGhhZ2NkaEZEeTBwM21BSjNpb1ZpUkV0Z2hRZHIzTW9TUVNXQWxRYXQ0TGYxMlk?oc=5",
+    "source": "الشرق الأوسط",
+    "ts": "2026-12-15T23:06:14.000Z"
+   },
+   {
     "title": "«الرابطة» تمدد مهلة «الكفاءة المالية» للأندية حتى 28 ديسمبر",
     "url": "https://news.google.com/rss/articles/CBMiygRBVV95cUxOMVYzTTA0VktQS18xYTgxdEttRk5KeEtmeGI0czhSSU1lRnpab2YwQmpEX2V0dy1JejRmWUhQcjBDQzJoa3ZjM1A1LTVNLXNvemVJWTNrb19hekF5bm5INThOU0p5bEV2RVM4Nm9PcDV1NnNXcWVWTEZKQ0FCWElnUTVmaEF0dFVRVlI4YlFDZHZ5a285NDZZM25xZXdvbUlHN2FiMTVxUTlDeHh1UVU2M19jbFl3Zk9oY09BcjhLc3JUMENSV2Q4N3ktR01kc0YyZldmWEdwQ3lzS2luQmw0dHZlcmQyX3plbHBuWW81VGdfeFRqa3RQN2FXRC0wTXhhdHQ0NGQ0RTJDaENHSHVkUl9zUzRBNmNqYV9ybkRTMWN1SG80LV83eVYxRzlQWEc0SDNtVU42YmhidjZQbnpEOXBhcndHanFDZTJGQTAtWE1UcW05NkFFTy1ERXhHM09oN2hhaElPQ09VS2d5M2tvVTc5b01lZkFjUElGNEpjbjJFNHRPRGp4dTNTT0ZmbFFoM1VrcHB5SVVYWDg3ZVR5SUhCOXJSa2g0SFpNeTBqR0FKd0lNbURLWm10Z3ZoVVh0ZUVnVGpDUFV3a3hZWVgyMzJsY0JVVVhKRFZWVmVxZk5DRi1YU2M4b2NwYXgwR09BY1NCZ21NZWkxY2I0Q0RTa2tYYjIteGIxMFRSVTllTEdUSDBWM1RFeW5MUTZNektFU0ZNa0Nxc0VmekZzbjBjS0Y4ekFMYnlNUmhhdkdGTERnd1JQMFlmTDRB?oc=5",
     "source": "الشرق الأوسط",
@@ -246,6 +234,12 @@
     "ts": "2026-12-15T22:45:57.000Z"
    },
    {
+    "title": "وليد الفراج يرد.. اتهامات الكريسماس تحاصر إيفان توني بعد مباراة الاتفاق",
+    "url": "https://news.google.com/rss/articles/CBMioAVBVV95cUxOa1EtRFdfcjctYjl5bi1XWjJUYUZRa2VmMlRPTzhPWkxZcUM3ZGtWTkxiVjJGU0tJWXkxV0Fvc0RoNmNBNnY3WWpidFdQR3RxWGFHMXJGMmIySHRXOGNqRUczZDNnUHZUSDRmakhZSHVDeHF6UHNiTG05Z1hqa1FnNWtLaEUxQWtIVXItQjNZMHgxZzF3VUkxN0Y5U3REajZnejBBR3p0b2owQzJqekJCTTlRMnUweWtyUTJiQlI5SGZLYUc4VHRxYXJlRUloeDFsMWU2d2wxeTNOZzgyZTkzY0k1ZkRhUU1wZnRtMHVWZFJoWmFDUG1kOHh1anoxU1RFTDZSVUl5VkFLbmJDdmtWTFFwRFpBa3NEVU01UFVvNmNHZjhPU1VpWXNLeWRlcnVucUVyalVIaHg0a2o1TlFPb1ltNElfS241cTNGZ3FJUk9UcklTZnpVcG1zTUFPcWN0Z0d3TEhrU1l0YXJ3dkk5ZnVfdm43Sm5JZVpQaWZNZ1ZYYTdmT2xWUG82WGdUZUxGdnRiOUVaNnpESGxKY1BJUWkyUVgwM0JTeldUSUtIb1RMbDI3aElrWEJZUWdNSWtTaTk5akxwSjJrSmhLTHBPb2tQZTNnRzZPc0lvZjU5djBjaFdjYTRVWElJVnJCM3lUM016eGRGSzdxV3VMdE9sU0huSGxTeHdmN1g4V3lwenltTkRJc2NuZE1HdTl1YlpNQ3RpeWcxby1MdFRwU1RYSG1jMDlHdEtyTjJ2bHdTd1BOcHFDN2RzX09HeEJlVGhmREJ6YXVXcTNsVjhFTUN2NWN5M0ZBRHd5STRjUndlRGpLMEQtSVNxQjI2a0JmcGtQdlVxV0w0SUo1cmtCa05rc1RuNXRFRjB3TWVWdHZSamU?oc=5",
+    "source": "Kooora",
+    "ts": "2026-12-15T22:23:33.000Z"
+   },
+   {
     "title": "إيفان توني: أريد تسجيل 40 هدفا في الدوري السعودي",
     "url": "https://news.google.com/rss/articles/CBMimgNBVV95cUxOUGt2SmhnN0gtcm1lOWFnRDZOQndQT2xwcnp6RUJTZU9yZW9DeDlBZWhjX3dIdmdjSUxINmhzVEthSVA1RmtDWVZTXzFTTXY0ZnVyLUFBbXFMVmVfVHR1akdBQjE3SEVUUWdiQUxlcC1jVERCOXNRVVFrb0N6X2RrN1BGZ2dyRmlkcTRES01UTk9iUkNXTWNKNXloOURHLWVrUV9SU1p1Qmx4bllyZTV2TU82ZlQ4U2JBQ2lrTW9yR3lOU0dBNnd3NDdXU2lDRjBTZXZYcVhNWkZySFZVbXVZal9LZ1R2V1VOelFzWG4xUi1zU0ZPME0zYWxvV2E2aXh5aEtuQ080RlAxMzJuUnVuVVNSaGpFZkkwTkNFbWRubzg1RDRhblowWTJEQ3liVzZxWXM4VTlsYjk0dnIwR2dfLWxFZDBuYUozeGxhVUh3WHJLOEMya0RUYkVmZXowelNzbWljbFp6QjlJcE5VRXRKcVVtM2N6dUdsaE5YR0J3OXZyeXhDT3d6SVVnNlJ4NTljWXFOQ2QxQ1J4UQ?oc=5",
     "source": "يلاكورة",
@@ -258,10 +252,10 @@
     "ts": "2026-12-15T22:02:00.000Z"
    },
    {
-    "title": "إيفان توني: أستهدف تسجيل 40 هدفا في الدوري السعودي هذا الموسم",
-    "url": "https://news.google.com/rss/articles/CBMi4gNBVV95cUxNd3RrRXk4U3dYbUhoRDcxYVdUOHhzYVlZZTBMc0dBZm10OGpjT3RSelpDRnZBN3l5QUpOejlsVXBoMFdGWU43blFNOTJEVUE4QXpPS1ItN3F1V1R1bTVZQUlXLUR6TE1fVzIwR2NqbDJ4NWxKUk4wX3JGQUpjVWtpSWNPLXI2cHRRVm40R2NLVEEwTnlMa0ItaENRVTRWVmMwclowSXdlaWJiSjhtanRRSVcwRXkyVC1zdWFKUHBCM2I3NDNnd0tQUlJtczFXMFg0Xy13WEtod25WdHpXSWgxcWNqa2tmNjFZTXc4WGxnSm5SQ3BwZzk1dnUwRUVoa0xVdG9kTGFCZ0JxOC10S2lPNU1sUFh3SVEzb2JKNlBuLUYwbzdXb3RTWnhkUE4xV1RiN1VETWlnU1oyQ2JqTzFmWkVuVHE2ajJHV0NIaXdydUc2WGVlQWlHb1Q4QlNVbDlWLS13TE9DZlg3WW5FSC1pUWprd1Y0UEJfMmFwaElLb1FSZVJKa2pwanhmU3duS0lzUWllOXZlVkNWcm9tUlVtS2hwbmNVVkZsS0U4STUtM0ZlTFFabDB2NFN1MEx4LVBUQ3dwRVRVMTlwS0h1dE1fSHc3eUdXUkFGbmtHRlN4OXdPQdIB5wNBVV95cUxOUXhlaVBOb1BDeHByTlY0V3lCcEVxS3g4UDdNdFBZdUYwSEZZNXZjNUlnMG5mdXU5NDJWdGRhWkc0Ri03bENBR3ZpNWszTHNNV2g0NXFNdHoyTllQY1luUVRfR2xQMld2R1BVb01Na3J4MFBsWFZMQXBITGk3U1lWdUp3U2ttOW5JUmJzQUZINmJLTVZ1emh6Wmx5N3JCNEVoczhEc0dRZDg4c1VfQTl4cVQ3aTUyTkRkQm85UWtZTHQzTXZnQ1Q1R0NScFh4WU9XZmNBMTMtRjNSZFhXTWtNcU9wVFhWUnljRnB4NlYzcHhMdElFZnFVMzVPNVVobjBONTlxLTdhVkdLWm8zSUF0TE56QVltcVJTU1JTOXEzMEpKTDhmVXBfZ3MxLWYxWGtkUmVIUFVsQjE4Q0lVRnB4Ums2MXZSeGY1eDhuRTRrZDBQdDdMQW52TTlrdVlQNjRESGtNd0otSHFwMVdLeEhTZFM1OEdfYy12dGNnSTFLbUxFTWxoNnNPTW1VYl9xUktoaHUyanZfNGM0ODduOHlUNmM4WDBwaEJWNDZXbTk5a1M3YjhTT2NTeWFaRUJWQmJHdkpYYVp1RjhKTnF6X0lBNWRIQ1l5cXVITmdwYkFodUswQU5aZnkw?oc=5",
-    "source": "FilGoal",
-    "ts": "2026-12-15T21:50:00.000Z"
+    "title": "الأهلي... أرقام قياسية وأسئلة فنية قبل «السوبر»",
+    "url": "https://news.google.com/rss/articles/CBMi_ANBVV95cUxNRVJsT202QkgxUlpCdTRVUExOekJQQXBOZ3hiTElVa2ZuYzJ6X3RSeDd0RGJaekdxYkZ4TjREd1hsSzJqVXNkLXNscmRsUUpscXhDV2MyZHBNMk0tdHVNbXNCSFpaLWhHSmgxRXYycTNEQzFNdmFCdkR0QktIenozTFdndWVfeXZyeE1wNzFyNThyYlJwRDI5Rm1yM1dIcHpYNXhaaVYyWTBVMkRCTlJsSVRiWHlPTlpzUThtRDdUbTBraEk2UGVhU3hKV19QaHUzZ0IyZ1hYek9CS0I1WTVDalA5RHFKZEpYWk51X2RJS1ZTdTNFOEhtdnVMT3Y5YnhpdjdPM3JUV3FLZ1VWOWJqRXRKel9JMXItNnRqRFBxSnU1U3pzYmpBcjFBMldBQnpmSjMtU29fZDBEaGJDWFRIdHdHeXFHUDhacVBJM1BMV2dFdmI4R0l4RjMzblhramFSQWFZMnBsVXNrckN5Ym5sYWpibzJmeThHU1M0WUpBeUx5ZUhBRDBaM0JNQ1k3NlNoQkJ4YU95enEtYldCUU0taGM3bXVUQ2dZWlJRa2VNRWdGdjROUGlyZmtMWl9SWkdRQmE3UVM4S2lwWVU2YVhoR1lRdVk0dE5IVWhsRmZXbG9yemVoNmpfVi1KdkhJS19vQzNTTjVWaG1teUp6?oc=5",
+    "source": "الشرق الأوسط",
+    "ts": "2026-12-15T21:47:00.000Z"
    },
    {
     "title": "بقيادة رونالدو وماني.. 8 أجانب في قائمة النصر لمواجهة الفيحاء وشكوك حول سيماكان",
@@ -276,25 +270,49 @@
     "ts": "2026-12-15T21:37:00.000Z"
    },
    {
-    "title": "القادسية يكتسح الحزم بثلاثية كينيونيس ويتصدر الدوري السعودي",
-    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBFdER2MjIwb0VwelhtNnc2eWxlTFZyR2gzTW4tbGxhdEsxZ0tEZ0ozd1pabjZHZmY0YWxoaGRyNVM4RW51VjZUNmNoT0Y0QTA5RFRRYjV2a3JVbHFaVnJxNGR5R2VsMmZ0TEpNWlRtcWszd0hkakNnTk9IOXYtMWc?oc=5",
-    "source": "جريدة القدس",
-    "ts": "2026-12-15T21:27:04.000Z"
+    "title": "بوسيتش يهنئ لاعبي الأهلي ويلومهم بعد ثلاثية الاتفاق.. ووعد السوبر",
+    "url": "https://news.google.com/rss/articles/CBMi_wRBVV95cUxQbHJoWUFkektnWm0yVUQ2SHpwOUtMOVZpN0pkOE9mLTViSjZfUEhiWDNrQ1JPc0ZqaERsaUlvUGUwaGRPWEZnTXo2WjF4RUE3NzJkdkl3MlRWLTA1TUtLY045MU8wcWVrMkE5NWVoY09lLWdvbkFfM0l1Tk1QeEcyQ2FWaDd0NXFXREk3ZVYwbUVCSXFKV1NaY1Q4S0o0eVV0U2lGcUkyV204Nnh0UnZtWWJvUjZSZ0FwLXAwNkd0WUwza1VIWFdKYTB1WkFHcnlZNUxzZVRGajQwaWhoSEhMX2hldmRGdzVKWU1kYmtyblM5RE9TY0d6dGlrZ0VoUWdMeXpiVVYyV2I1ZWE3ZWJKWE8zRFdhTnFsZ3dFVlY3LWJ2cTluVVFJRmYxSXZEdmxPZzlCN1doQzlHT2VxZU9BR194QlR1MWxsb2x2UXF6QTY1aG1CUWRTeF9mVzFMY0ltT0stMTBJeFg2di1Mdk41X0JkLVctZ2dJUzE5d3NHaERmV1I5UW11d3N3cWEwZGFFdjBfdWNVVkpGS3dwM1J5VkZpOTJaV3BQM1VQNUo3S1pOMXZGM0syMGZ3bmhNdU1VZ2NGWGQ3X1lSM3JUelhUMm5iZlJvVElXZjBCYnNiNjlsWGRRVXVQeHhUWkxlVjVYSVNsWnJQZnpjRnpoaWJHWWE4Z1E1Y1E5bjFMSDdoNjNyM0FtZjlpTWo0VnRMdmF4NkYzcXVQSXg2emhzaHFSbDRlbk14TjRBSktSWU1VY21BWWRxYjNqd3p1d0o2NnJrOEZzaW00SlpjazdFcHMxSHBjaGxQNUwwVXA4dUxBNHpQUTdkMnNOd2N3b2NGM3M?oc=5",
+    "source": "Kooora",
+    "ts": "2026-12-15T21:14:01.000Z"
    },
    {
-    "title": "أخطاء تهز التحكيم.. 3 حكام مهددون بالإيقاف بسبب الديربي في الدوري السعودي",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9sdkNMQVk5bkRnQkRlajR4Y3Y3Q1hHdXVmd0xKTklCZjJ5bEZ4ek91ZWs3WlNlWE9KUHpfT3A3SjE2XzhoZnZfQzU2Tkl1d0ZZaTZV?oc=5",
-    "source": "شبكة تواصل الإخبارية",
-    "ts": "2026-12-15T21:23:12.000Z"
+    "title": "بثلاثية كينيونيس.. القادسية يكتسح الحزم ويزاحم الهلال والنصر على صدارة الدوري السعودي",
+    "url": "https://news.google.com/rss/articles/CBMiugJBVV95cUxPdHNSMFlqazZYclY3MG95eGl3WjJOLVV5bjBTZ0Roa0FxRkQ0UDdVdnZfa3hRSW0wT3Ftd1lsUVdqZlpTV01SdFI1M3FtTnN1Mm5WUEVTM0dSb1JSR09INHFVWU9VNUlLbmFiS2luYnhIbWN4dGkwOWpidENnejJnUGppQXpiTHRnUDYtOVdMNTZROWFfTWFJc1NoR1VXRVRqRTMwUVB1ZHloWWhZQ0pJeFZ3X1RnemdETDhqSFlGUVZqWDRqS1dhZG5kYncxX2FuYURvX0llaVZmZ1hHb3Bfb2RVN1RSX0V0aU1oakEzSU0yQkpiVUtzLURrSHlyWC1lMzExMjlwWVQ3Mk56MXQ4dUhZUFVvNXdLTFZ3MHZvX3BYaUhBOWl0T2gzN0dUSzlhUmJhdXRtRExwQQ?oc=5",
+    "source": "الجزيرة نت",
+    "ts": "2026-12-15T21:08:27.000Z"
    },
    {
     "title": "إيفان توني: \"رجل ركلات الجزاء\" يحطم رقم عمر السومة التاريخي مع الأهلي.. وينجو من تصرفاته المشاغبة!",
     "url": "https://news.google.com/rss/articles/CBMiiwVBVV95cUxNOERlZXp4em5BZUhMUXltb0syWDNVYVMzWEgtaFA5MUVGTGlYbEJTdHJjYWhhdDFqUkJJQmJxYUxTYk5IZllBOU4tWkxkMU95SFBxTkFrZEk3RDBIcHJLemRSS2pKWUQtNW5YbEphcnNEc1NqWklrTUhOZ0dGVEoyajdDWDNvbjVJTmU0S3NtbVlaRGZKZDVYSzE3cFN4V2dnNDBjMUR2dklkVHlRU05JQUlFZDJCcjktcm9tcFU3b0VJUWtVaGlTTGNvMGJmdW4yTDl5Znc5Z3k1bFFuX3hYbGliT294SVJmZm1xNHJpZURUam1qREpXRU5iS0xJSFBNUngwaHFKcjZzakNRSlc2aFFINS04T0ltd3NOLV91UEIzRHlKM2cxdWFlY0otM25fRndiSExqWmZfQnJPYldISHhsLXRSbVA0aUZ0NE56c1NNNngzcFJ0SHpWOHROV216WEEyeWhEd09HX1U4OG5FSzhqOTltQWp0V0FTd0JuaUxFc3Q3OC16SU5SRFRybjNzc2xqQzhfQVRpcFhzYmJWRHZLc0wzRXBGblpDLVAwVzZ5MmRKcnBhdjVvb2FNUFR3dW04ZFg4bFdoeUFHUjdvZ2J0ZXZiakx5RE8wd2YzRlA4RnlRc280dHBTRmVsR2ZCMTcwY2pYQl9iY21lSVI4Nk5RRjktZWFNTDI3b1AwaDRwakcyU3RGQ1hKT1U3TVZxS1VBd214SXJuX0NEazctWlpYS09TQWQ0Nkh3LTdJZE5OTllLd29XWWo4X2poVFFlN2JiNzBwaGg1NlVDbWNMeWlpLTNNSXltSkZUc2twTmpmZWh5UV94ZW96a1RhVm1aS3JYZ0xzR2pRTlU?oc=5",
     "source": "Goal.com",
     "ts": "2026-12-15T21:08:04.000Z"
+   },
+   {
+    "title": "مدرب الأهلي السعودي: سنعاني إذا لم نترجم الفرص لأهداف",
+    "url": "https://news.google.com/rss/articles/CBMizwNBVV95cUxQY21YWDdjeDNqeFRkNVR2WEcxZXQ2WjdKNGNKaGF6WVFfcjltSTNDRUhjZldpa1dnZzRDOWVPUDhvM2xHNVpLWjY5bU9UU1FiZ1JRdVZLUkZ5RHVDY1dQYlhkYjczR3NQQTJsZGdjVjczZjZmbFJMU2ZtY0VtVV9YSEYzVm9GRDVyTWxZMFRQcDUzU3p0Q1NvNDQ5SmdzNHNrajcyNEZuX0tveUNZOV9IX2lxeFF3ZGFISER2WTlJWmtKcEwwc3pFOTJJNGxvcmhTUkg4QUZoLVlDQlhLelg4dXhEZWlYRVdRdkFpUHkzNDE0dDdJT1c2UjZvVl9zYy1aV1VHT3dISEw5SEVVTmM4Wnc0MF9DcGtVdVg1OEU2NkNKcURKTk93N1hQLW9VQ01PS3Bua1F4ZVRiSEZzR09hZWJqRkpHTlVmNnhaWWVfV3gzWTBldmplY01VLW9BTnZJWUx6UXhBdkRzX1hpVGpMQ1ZZMW1VSFVlTWFfU1hkMDdncE9YZnhFZllUTWh3YkdDWGMzcE9kei1odHJEQllyX2R0RDJvSUlFaUxxb1RnbEFwd2w0alc3NEd4X2o1XzZ4NFBycnpxOHdfcGRFM3lR0gHUA0FVX3lxTE15UjRWVERzb1p5a0NSZFM4UDNKbDVNY0tzTS1EUF90aWN6QTlCSGVTTVBTeTBaQTRORDdyTVdwbTBoUEoyV3lQOGRHZEstdzlNZW1HVzEwUkJBOE9FOUlPeEU1c25VZ0RRQnhlcVZFMGpoYWczajV6R0pFS21CLUFoRDJCbkpfdW5NMmFnQTlkb1lKVG5UY05TVk1vUzBoWGlUVmF5V29CX3F2MmY4MmppeFlWZDMwek0zdVVka1hzZEQtRzh3OGZFbUFCcHhzVFBjNW5BQkUyaU0xMkxvY1hwYVhTTVRueGZRVXlsNFI1eUstd2F3YXpwekhEWnY3aXljNUVKc2RzRXRFSUJ6anhWTHVOaW52c0podzRFQ1dGeEhyYWF2ekU4WDVZdHRKd2x1ek1Rci1OZ2h1QlBtUEpZcmN2Q3RyeEJPY2FQYmhzMk9DSWFhazBLazhpaUNvZFFqWjRQbUkyM1RfQmdBc2VUakNVY3BSc09GdXphNGFNbnFCOUYzVDRfT05sSUZWczBDU3p0ZlBiQzlyaTdNSTZDejRyb1JOc1A1MFBHWTNmNDVyNEx5cHZwSjVKeEFZQUc0RzBrbDhOXzMxdnFVWV9MOG9SYw?oc=5",
+    "source": "يلاكورة",
+    "ts": "2026-12-15T21:08:00.000Z"
    }
   ],
   "world": [
+   {
+    "title": "إيفرا في تصريح صادم: أتمنى هبوط مانشستر يونايتد.. وهذه أسبابي",
+    "url": "https://news.google.com/rss/articles/CBMi6gNBVV95cUxNLWpyYzRaRVRneEpOSEtiNGJpS1VCQndKajFTSlJDZUw3RDg2VkJBY1I2MFlQUGhEZUNlSTVURmNaYnNHSk11cTBOU2pjSXNHWUV0aENxcW9ZQ2o5YXg0T0ZBdDQxRXJVTUtSb0dvaVJDazFiMlEtVTJ1Y2duR3lSWTVvUzFTUUtkUG0xbklxdDJQM29GQ29lcTVPSUhGdW5meEQtcXJsRGhSNGFPbTJBQWs4YU5mWWdnV1F6SFZZOTgydmtaZ2V5bFJpamVUd3JzM21XeUJyX2FNclc2S2tXdE9UdWVJbkZVeEktdnJyWmoxZWVlOHZjTXNyejExSngySkhnRjJEemFJQ2MxdldZRV94bS1saGZrbjBTamhka0kzZGlZNlg3dDJ6Z25yaTVfYXdyR01WZGhIVEppcTdMdEhHQVQtQW5RVTF4RHV0V0F3UjZpV0oyTkY4cjlENWFNeFhrMG1Sb3QyV2J2eGNRaWpoNHJzaXFpYTM5SmxXTDFNRmVHZ3pDYW1iUE1YTzR4NlNPRmllOUdoQ0M4eHdWUVl6ZUhhakpVbnRXT2RsdG1vLVpVQ3NrY0VOV1BEbnc1X3RKQVJpdVpxaTFTUl9MakJfZXQ2WlpZb3BRYkRIZGxkc2gtSnFrbE9R0gHvA0FVX3lxTE4xR1B1TDRtVjN0cmF5bi1OZElMVENoa2ZIV29qU3AyX3pfYWF0RDBmSHk5MnVtTXJRS05UZnloNHBWRExQbTQxYy0xU3A1Zm9iOWlDa05tYXl2TzBlN1EwaDdnQjNJRWRLRktQbmdFakFzU20zTUhiSjRkYV9KNHNrVGZ4cEI4ald6bHR3Z3d6Q1UteUNMaHduQlBfTmdjZG5TUFZKR1hOOFVZME1oZURYTTRFNFpFUzY5Sk9aNGNvT1JOY1NleFE5UzZLalpHeGFESkZVamZyM1N0QUxsVVc2RlJ6ZnptemEzWDNrRmJNZ216SW9NTTNTNVNhX1JTVmNpaXFGOXVCc3VBUGhVeWtpb0pZc0hqY0YwREt1WDJsUEV1VUxDX1F0WlI3cTNOdlpHSTRmdzhtVmFEcmctLUtiR2Rxb1R5OWtVOUQwZHZmWVNZODc4UnI2V2dBSFJpYldSd3BOYnE2YlNOZHQ5VWEzdGNCUm9QbXYwU3pYU0lkU2dkbUNabTNJVUpsZXg2VjU0aWw2SDBoZ3JoUjAxN1FCRW1WTkNkZzlhQXZ4ZEdKaUtsUmc5ZkRMb0VFT1RjaHZ5ck1qZGEwcEF6VTlfSDZYZDBCOHBiWUo1Umx4N1ZGU2hBOUNkdnJGY0NlZ2Y2cw?oc=5",
+    "source": "العربية",
+    "ts": "2026-12-16T07:24:45.000Z"
+   },
+   {
+    "title": "مانشستر سيتي يبلغ نصف نهائي كأس الرابطة الإنجليزية",
+    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5iRDJrYzF2WGJKVm9zdjZwY3JMR3RNODZ1b2QzbG1zRWM2R1A3amFTeXdBcndtcmNFdDF5UTIzYjRhbVhQcTRZNXdVTVlfWTF4UUd2YUZTTGcyUXc?oc=5",
+    "source": "Sharjah24",
+    "ts": "2026-12-16T07:12:11.000Z"
+   },
+   {
+    "title": "5 مباريات تاريخية على ملعب نهائي باريس وصن داونز.. من ميسي إلى الأهلي",
+    "url": "https://news.google.com/rss/articles/CBMisANBVV95cUxNR0JObnE4REoyNGFZOHdJTkQ3cF9pd3dxRFFqU1hfQ09mb1A5YXJ5a1hqaWtRdDd2UmJiTU84b0FtX2pQaG5tZkxNanJOTTdwbDd2dTNCT1NDYU9IVEpjeloxa2I1b3ZXLXJpMVlIUnpydWVXWTF2eHhVdHlNQU5zRWVYOEFHc2UzNDU4MThZellSWUFYak0yRm5uSldzcUdNRjJXNnNqSVBQVjRvSGdJUF9QMEVadzZTOWpKczNVMS0yUVU0b0dHbGxnTHdydzNvcWItbXFZN1Uyd0p4ZHhsV2NUTGlDV05aUmhHRG9WelRHQXRLRUc4WVNYZzVkTk13OWI0RHpTZ0NpM2MwN3E2aVpMdlQyQjhDdVEzY1RRVVNldlVhVHdaLW1VYWhlWEFyTmhxZHlITlJwcUFETFJodEdfUmFHcDYyLWFkWktHRHYzZ1k3TTRLaFZoMXZyUG9zTFVCQW4tZnRldVFzeENuOW92Vmt3Y1lBSFh3cTN4N092cHRudEtMWkxHX1VaSG5JRklIWDJyc3Q4SS1JRFZiT18wSmQ0MERTejg2VC1LYWzSAasDQVVfeXFMTS1HVTBzSTN5c2paYkFjdXpLY3U0TXc3cTF5LTlIM3pMZk9LSk5qcjVlcnNWdnFuS3dqdGRJSjRQRlB1R2lOQ1E1MkUzUk9EdWNvSldDN0RjdVo1SjlnY051dGdzcmtac0N3ZGIzMXNfZHF1YUJsSUJqYmdpWVN0N2FJd0dFWEs0aDBIdE5FbE53andscXhhMFJReE5zb3IyZjlzbTNSaGhORmk2UlFqQ1FwOHkwS1ZxOTRQSVNtT0F0MmdJSHViREoxZDlGeFRjVG5WWExJV29faVJIY2tYMHZPZmRmSnBpbFBTSGdhekk1d0lhamotVzZaS3VMcDFUUEcyLXBSdFdDWk1ESG5qNXlwcy0wVWd6UnNxbExwZTk0TUc0WUg1UW03RmdSVnBZSGd4Y01OSkVwQ0stTzFDaElDVDZSM0NmYXBPc3NfVXF3SUt2UnpKLUNyUk0yTVRHRW0zRlg5d1h2OTkwb28xYXdMUDBESGdQUkJBTzlDcFQ0cFdqVjlPSG9MZVRQZHN5ZUFtM1NwaUJFeDE4c3Ztb0NzMDBJbWlfRHdXRQ?oc=5",
+    "source": "اليوم السابع",
+    "ts": "2026-12-16T07:00:00.000Z"
+   },
    {
     "title": "أعربت الصحف التايلاندية عن إعجابها بثلاثة ملاعب ضخمة في فيتنام.",
     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxORTIxT0NuUGVlSEdtX0E1cGpXMmhRZlhYTElHdUhKTElVTW56R2ExYzY3QWM4bkFtXzNLaUZ1YzdlU1BlT0ZJb1lOVjczUlNnUVFtdEdrV2hRQWtocl8yb0kzVU1tVlg0c2NUQTVIMlBQREg4SWpLRDBRRGc4Y2dUMGtWa2U1QVd1VjluWUZ3?oc=5",
@@ -312,12 +330,6 @@
     "url": "https://news.google.com/rss/articles/CBMigAVBVV95cUxOSGZsTkNuZm5kaXk1X3FvTG0xelhKN1NuY0xvNUFzcnowajVPLWpjbXpSNkU0azVkVktUeGNvMHFSdVVkVmMxdEY5cmpzS0ZnU3l1SWFFRThjNzctT1ZnZ092WWFGRGRWSmE4d1NZbERpb2FmMWw4SHNQY3pTb1haS09nNWJTdjA2MnMyMlpLWXM0a1RKYzNrc1FVVDh6TmdUYmtXRzl0YlAtTDRUc2NUM1hWUTd0dVZYcUxXbUpqNFN3MlM4NDBQT2hKRHh0TXdtTUhiMUlkejNtdUlFQ1pLMG5obThBdl9rY0UwUTN0LU9Uc3gxcThTQXZFRk9HVlhOamh4SExSQ2hSZnk1bkRGMmJiRGZKTEk2emZLRE9GUWtqVWJfTWlCUC1Nai1MRGl4NkR6czNJNWQ5QnVDdm1EQjI0RzY2TkFBcDBBVGU0SWZOdE1KLXp1YVdxcmVnYjM4d2l0Z1NHQlRKbG41S1Y2ZmlfeEZPV2hRaTdUZDRxdW5oVEFvbHQtNnRYclcwYzFuaXJyRTQ4Z0pfWVp3em8wMXJnRnRERURMZHF3ei1WSUpOeEh6SzNMU0FpZ1FEbVJ3V1JnVFc4TEQtTklVSEwwNlpOM3NXT1pnTFBHVVBXcW0wNGxBX2dRQzVGcWcwRVZFcnZWWk5YOFhhcy1uZG5QT3RKVzJvSnN4Qkd2R1B0cjU5N2hyaVNDWWtpNFBTUGZVLV9DLTRiSnZuWEhFS0E4Zkc4RTJtNXRJdnBuT2doZUQxZ2F1UmpCZkNmR1YxaDVqbExoMVNRakxFZU85YWNHejY3R2MtSWo5NkZ5YjRheHRfcTlkQm1JOXlrLUtpNTJ5?oc=5",
     "source": "صحيفة العرب القطرية",
     "ts": "2026-12-16T05:22:07.000Z"
-   },
-   {
-    "title": "منذ تسع سنوات، فاز ريال مدريد بكأس العالم للأندية السادسة",
-    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQbnVNVzlYM1VEeTl1ZjQwM28yTHZNX3hQSTZhX1FCdnc5SDB4RnhTN01jR2pCaUR5bWh0M0p6ZXVVSEFKNXlpMFNOdnViclFiRS1INk5pQWpybGFnZ1lFUG56UGJ6eFp6YzBIanVZTjdWbENsalY0WG95VVhKQnZpQVJqWl9MMHZiWjFpNWhHRG5QTmRzY0FVS1loQ0loSXVoN21OVnlOUDNGb2E1anZkcmN0cWJEOUE?oc=5",
-    "source": "Real Madrid CF | Web Oficial",
-    "ts": "2026-12-16T05:03:16.000Z"
    },
    {
     "title": "روما-ريال مدريد: المباراة الأخيرة في دور المجموعات من دوري أبطال أوروبا للسيدات",
@@ -354,12 +366,6 @@
     "url": "https://news.google.com/rss/articles/CBMi6ARBVV95cUxQNHNqVGhTd0l4RTdpazljQ3FkMXcwTjhjZENaNlJLR2thZXd4ckkwYmFDNTRuVWFsOVVtRVlLQUVubnNmaTRXaHhqSDkzaHRPcFFldjhWYkp6NWRUcjRoRUN4SEFKdVdkTzJaRnZvVmtSc2stUDM4UzdoeHBKVl9fNlQyMkNMaGdqVmtCdTRiNDg4YlAtVjBkS0Q4em9qeFRORXNtaVdDWVNfNm5yVGZKbkFBNlp6US1kM2NGZEZDUGktNldpSUNWVXJNTmFhX3FLeF9hZnB3ZDEzVUktU05fc0ZWRDRPbG5fU1BnQWtkUFp4d3VNSXBGNjhMVVZNbzl6N3JwMU9rX0c3R0F2VEE1WFlUSllOelo3ZnpYY0JfRzVndWtGdlp2ajZ6akZtLUI4aFNkUUZnMmJSaFdxSnRwdERWUjh0SXN1bU5GcC1vWXFXZDBNcGdObVNqN04zdFFkUEdyR2s3NlFTbWJ6QlVXVXllTDVKbXNFN094eUNwSTFaVFdtOXRiZjVzYl94ZXVLTHp0Mzg4VFY1d2tYQURWUnpGeXhaMmUyeHN4cGdHNVAzMFptTnNjWUd6eHdOSW90bzQ5bHVxRmsyY1drTlotQ2U2eERGQmhGclNLY191MWtyRnExcm9RTG1WZUZkcGNaaWxROEQza05HSDVtNTM2X3BXVkJwYV80c3lYOTl3cklWeC1xQmdXbG1LNTFtVHZPSzNBYjdpREFzdkxXRHdVUUZGX0pqenFIemhSN0VseHNKdUxyblF4M0d5Mi16TE9LbGNqU3NzVk9rZTl0MWdKcUYwUkExVkwt?oc=5",
     "source": "الشرق الأوسط",
     "ts": "2026-12-15T23:24:43.000Z"
-   },
-   {
-    "title": "إبراهيم عادل يتصدر قائمة نخبة نجوم أفريقيا في أوروبا",
-    "url": "https://news.google.com/rss/articles/CBMixgNBVV95cUxOTnpESGUxT1lPTVl1SVRIczZYMjIyZ2V5UjJiYlZnb0lQODhaOTBLemdkQUNGYl9rUG4xVm41aWY2TWQ4blF5U1ZfMFJqcW96bTFKSGJ3b2Y5eERrWHJNLXVMeGg5b3QzTmNsaWRUZ3ZkZTRrT3Z2ejNkbjhGVUgtSU9YWVJtLXp5VzJ2bXdQeWpnQkdnMXRNV2h3aklENHAyZlJmakJfODlOTjR0clpILW9QQlAxcHRSQ25OaC1ob3pHZG9vY1RucmU4MHM3YktoVjFOZGo1dXJkcnI3YnZSR3M1dzBkQ25qNGV5SzRKbjdLd0JQSURhUjdtaGtEaVBvSjJtRTJvejlfcFZsT2traU5yVnlGRmhQZFdxZ19CTXV1TG9FekRSeE9WTTExb0RidENRYUZSSURtVGl1ZmNKRmdVTm92Zy15UXAyaFBLLVZycmVDVkZMTVExeHNHc2x1WXVwbzJjR2U4MUhIUnlqOW8zcFVwZDNDSVViSHpaRkJDeTRoZmt6R2FOMFQ4VEF2M25LMzZzYkMtTlNqR2hxdnl6TW1JcUxYU1B6WlE4MWVzc0pXMjliRnQ2UzFuVWdXTzE0OExR0gHAA0FVX3lxTE11bHY0Uzd3YkVBYTExdHFiaEhFSDJEZjk4aEd2a005cWpLV3B0ei1sVXczQ1pnTk9GNlQ5RFZFT2FEc0ZtU1FPNm1WSTg3SDE5eXZqV1NDNnN4cVhPTGZ2WWhqOVFUWkRHbkllU2RKX2pfcU1aSlpmcElYNDZraDdmQklfekEzUURKdldaWXBpUVlJWTdTLWloM2g2eDU4VlFpckQ0LUJoczVVZm1wVVFpeHZaRE95TWZUNF9HbWQyZEtqTnlfcDQ2aDk5WkVueTFxcHExQlZZV2EtandjdVBpbS11Y3MwZjBWWlR5a0FieTJ6aXpZOWZOY3lfV3p1YWw4ZjRGX2M2YmtUbFVEb2VMQ1JmeExxamd4S1VTamhINk5ZeTVMSXZUd3pxRmdwWXQ0Mk1yNkdKdXl4MmllU2IzMnl5Q2lYRlN6YmlId1VZbXRLZ1FNLXNWNTFjTUVIVDV6QlRiOThVTWxsMkRPcUNSVXEzd0NpX094ekd4UzdlUUc4Sk5BY2pOUlhvbDI5OEtGT1BuMXNBNFA5RFFXZ3c2dUtRZW5mampsVWZIdkJTT19KWUZUZFV3T2lFOGItaWw?oc=5",
-    "source": "اليوم السابع",
-    "ts": "2026-12-15T23:02:38.000Z"
    },
    {
     "title": "صن داونز يحمل حلم إفريقيا أمام باريس سان جيرمان في نهائي القارات",
@@ -432,12 +438,6 @@
     "url": "https://news.google.com/rss/articles/CBMi5gJBVV95cUxQRXI0NXVpVUk2c1BsUEh1ZFFTd0JGOC1GbGl2N3dnSVBod29vMnc3OUJXMFBleUh3RDYtN2ZVS1VIVnV3NTBPRjFTTndmQUlrSjIyNVkyT1BTelFQWTNYVmhVRlVOc3VWZGVlSWRtU3FSb0ZWYmI4bEtVVWhyenFlLXBsWW1ERmtIcnRGd3k0cnBuVmhLZldselB5am5LU1hadnpJSmpOV25nSEQtUmIxRWNMVC1yd1R3cnFEZHJrWnNDRVU4NEhGQm5QTkx0aEU5VDRuRmVVV09wenFGTkJISmhZMEpnVUx6OXFiWmQwd3pPSV9MVk9HUzN3WGluc0d4aVh6NDdGX2N0bTktZHVYT2M1NHBEdk9ua2xSN0h5a0llT1NRUm8tbm5nLThsM1IzaVVMVnpmQkNZejQxQ2hfRkhzS0YzYkZDMHlHcG9QZHp4QVFTWjk2WGhDcDBfemZKV2tfYTVn0gHrAkFVX3lxTE1ObHA2QTd0SG1NMkxvQnVNTmNnUUhhUWVuTDdPWTZKbjNmVWxnWDhZMEh0dk5jREZlNm1Ta0pKNDl4Wlp3MW9sN25FUmJkRkh2RGhEMkFqU1ptSUNRTUE2WXpYc3N2QWdYNlE0OEN4a2V5VzY2THBSZTJDOUdObjZsNVRyeGRQOTZMbmJob1ctdmROSk56RTBDNW9PNVlJU2dmYURNYnh2WFBYWVh2TklpSEM3eGowRVhVRkJHX3hxOGk5WjBuSnZTWXo3Yk9ULU02SGlOOXlVSGZURTYyLUNEdDl6VGowd25pRm5scWxkRlgxbTByVmlBZ1BwakNoN29DZVdFYV84RHphQXBCUDRVSFQ1emtNbWJvRzZIay1lVUMyanRmdUhDdkd0R0pPN2NvaFZIS3ZsZ21jZXpJekZrcC1FMmh4aEFSYjdITjVKaEtjeS12UkNxdHZVOEpwd2E1WVczaExMSnBLTQ?oc=5",
     "source": "العربي الجديد",
     "ts": "2026-12-15T17:41:18.000Z"
-   },
-   {
-    "title": "يد – بعد انتقال ياسر سيف.. ارتفاع عدد المصريين في دوري أبطال أوروبا إلى 8",
-    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9LWHNJbzdhTTlNRjFSbzZnYkZ2TVBxUXBFMDFVc2ZYWXZoRzI1MFhXekg3MWl0eGhpdzlqVVJkRHpwUjYybmhaTGxGOW5fRDBaWUpR?oc=5",
-    "source": "شبكة تواصل الإخبارية",
-    "ts": "2026-12-15T17:28:07.000Z"
    }
   ]
  }
