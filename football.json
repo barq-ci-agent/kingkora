@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T14:22:50.240Z",
+ "generatedAt": "2026-12-16T15:13:14.430Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -131,14 +131,6 @@
   }
  ],
  "fixtures": [
-  {
-   "id": "2561177",
-   "round": 11,
-   "ts": "2026-12-16T15:00:00",
-   "home": "Al-Mokawloon al-Arab",
-   "away": "Modern Sport",
-   "venue": "Al-Mokawloon al-Arab Stadium"
-  },
   {
    "id": "2561178",
    "round": 11,
@@ -637,6 +629,15 @@
   }
  ],
  "results": [
+  {
+   "id": "2561177",
+   "round": 11,
+   "ts": "2026-12-16T15:00:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "Modern Sport",
+   "hs": 0,
+   "as": 0
+  },
   {
    "id": "2561175",
    "round": 11,
@@ -1677,25 +1678,25 @@
   {
    "rank": 7,
    "team": "Al-Mokawloon al-Arab",
-   "played": 10,
+   "played": 11,
    "win": 4,
-   "draw": 3,
+   "draw": 4,
    "loss": 3,
    "gf": 13,
    "ga": 9,
-   "points": 15,
+   "points": 16,
    "gd": 4
   },
   {
    "rank": 8,
    "team": "Modern Sport",
-   "played": 10,
+   "played": 11,
    "win": 4,
-   "draw": 3,
+   "draw": 4,
    "loss": 3,
    "gf": 12,
    "ga": 10,
-   "points": 15,
+   "points": 16,
    "gd": 2
   },
   {
@@ -2257,10 +2258,10 @@
    "ts": "2026-12-16T15:00:00",
    "home": "Al-Mokawloon al-Arab",
    "away": "Modern Sport",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 0,
    "venue": "Al-Mokawloon al-Arab Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561178",
