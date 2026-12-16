@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T22:46:50.041Z",
+ "generatedAt": "2026-12-16T23:18:00.955Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -3586,7 +3586,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561221",
@@ -3597,7 +3597,7 @@
    "hs": null,
    "as": null,
    "venue": "Alexandria Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561222",
@@ -3608,7 +3608,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561223",
@@ -3619,7 +3619,7 @@
    "hs": null,
    "as": null,
    "venue": "Khaled Bichara Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561224",
@@ -3630,7 +3630,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561225",
@@ -3641,7 +3641,7 @@
    "hs": null,
    "as": null,
    "venue": "30 June Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561226",
@@ -3652,7 +3652,7 @@
    "hs": null,
    "as": null,
    "venue": "Suez Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561227",
@@ -3663,7 +3663,7 @@
    "hs": null,
    "as": null,
    "venue": "Asyut Petroleum Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561228",
@@ -3674,7 +3674,7 @@
    "hs": null,
    "as": null,
    "venue": "El Mahalla Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561229",
@@ -3685,7 +3685,7 @@
    "hs": null,
    "as": null,
    "venue": "Cairo International Stadium",
-   "status": ""
+   "status": "NS"
   },
   {
    "id": "2561230",
@@ -3951,7 +3951,7 @@
   },
   {
    "round": 16,
-   "error": "HTTP 429 (not json)"
+   "count": 10
   },
   {
    "round": 17,
