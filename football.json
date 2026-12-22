@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T15:17:50.970Z",
+ "generatedAt": "2026-12-22T16:09:01.650Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -2378,7 +2378,7 @@
    "hs": 0,
    "as": 0,
    "venue": "Alexandria Stadium",
-   "status": "1H"
+   "status": "HT"
   },
   {
    "id": "2561181",
@@ -2389,7 +2389,7 @@
    "hs": 0,
    "as": 0,
    "venue": "Asyut Petroleum Stadium",
-   "status": "1H"
+   "status": "HT"
   },
   {
    "id": "2561182",
