@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-23T07:52:23.686Z",
+ "generatedAt": "2026-12-23T15:19:25.341Z",
  "source": "TheSportsDB",
  "league": {
   "name": "الدوري المصري الممتاز",
@@ -131,14 +131,6 @@
   }
  ],
  "fixtures": [
-  {
-   "id": "2561184",
-   "round": 12,
-   "ts": "2026-12-23T15:00:00",
-   "home": "Al Masry",
-   "away": "El Gouna",
-   "venue": "Suez Stadium"
-  },
   {
    "id": "2561185",
    "round": 12,
@@ -661,6 +653,15 @@
   }
  ],
  "results": [
+  {
+   "id": "2561184",
+   "round": 12,
+   "ts": "2026-12-23T15:00:00",
+   "home": "Al Masry",
+   "away": "El Gouna",
+   "hs": 0,
+   "as": 0
+  },
   {
    "id": "2561182",
    "round": 12,
@@ -1811,6 +1812,18 @@
   },
   {
    "rank": 11,
+   "team": "Al Masry",
+   "played": 12,
+   "win": 3,
+   "draw": 6,
+   "loss": 3,
+   "gf": 13,
+   "ga": 13,
+   "points": 15,
+   "gd": 0
+  },
+  {
+   "rank": 12,
    "team": "Smouha",
    "played": 11,
    "win": 4,
@@ -1819,18 +1832,6 @@
    "gf": 7,
    "ga": 7,
    "points": 15,
-   "gd": 0
-  },
-  {
-   "rank": 12,
-   "team": "Al Masry",
-   "played": 11,
-   "win": 3,
-   "draw": 5,
-   "loss": 3,
-   "gf": 13,
-   "ga": 13,
-   "points": 14,
    "gd": 0
   },
   {
@@ -1920,13 +1921,13 @@
   {
    "rank": 20,
    "team": "El Gouna",
-   "played": 11,
+   "played": 12,
    "win": 0,
-   "draw": 4,
+   "draw": 5,
    "loss": 7,
    "gf": 7,
    "ga": 17,
-   "points": 4,
+   "points": 5,
    "gd": -10
   }
  ],
@@ -2421,10 +2422,10 @@
    "ts": "2026-12-23T15:00:00",
    "home": "Al Masry",
    "away": "El Gouna",
-   "hs": null,
-   "as": null,
+   "hs": 0,
+   "as": 0,
    "venue": "Suez Stadium",
-   "status": "NS"
+   "status": "1H"
   },
   {
    "id": "2561185",
